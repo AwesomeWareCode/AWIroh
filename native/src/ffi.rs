@@ -178,3 +178,135 @@ pub struct std_net_SocketAddrV6 {
     pub scope_id: u32,
 }
 
+#[repr(C, u32)]
+#[derive(Clone, Copy)]
+pub enum std_net_SocketAddr {
+    V4(std_net_SocketAddrV4),
+    V6(std_net_SocketAddrV6),
+}
+
+#[repr(C, u32)]
+#[derive(Clone, Copy)]
+pub enum std_net_IpAddr {
+    V4([u8; 4]),
+    V6([u8; 16]),
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct std_time_Duration {
+    pub secs: u64,
+    pub nanos: u32,
+}
+
+pub fn socket_addr_v4_to_ffi(a: std::net::SocketAddrV4) -> std_net_SocketAddrV4 {
+    std_net_SocketAddrV4 {
+        ip: a.ip().octets(),
+        port: a.port(),
+    }
+}
+
+pub fn socket_addr_v4_from_ffi(a: &std_net_SocketAddrV4) -> std::net::SocketAddrV4 {
+    std::net::SocketAddrV4::new(a.ip.into(), a.port)
+}
+
+pub fn socket_addr_v6_to_ffi(a: std::net::SocketAddrV6) -> std_net_SocketAddrV6 {
+    std_net_SocketAddrV6 {
+        ip: a.ip().octets(),
+        port: a.port(),
+        flowinfo: a.flowinfo(),
+        scope_id: a.scope_id(),
+    }
+}
+
+pub fn socket_addr_v6_from_ffi(a: &std_net_SocketAddrV6) -> std::net::SocketAddrV6 {
+    std::net::SocketAddrV6::new(a.ip.into(), a.port, a.flowinfo, a.scope_id)
+}
+
+pub fn socket_addr_to_ffi(a: std::net::SocketAddr) -> std_net_SocketAddr {
+    match a {
+        std::net::SocketAddr::V4(a) => std_net_SocketAddr::V4(socket_addr_v4_to_ffi(a)),
+        std::net::SocketAddr::V6(a) => std_net_SocketAddr::V6(socket_addr_v6_to_ffi(a)),
+    }
+}
+
+pub fn socket_addr_from_ffi(a: &std_net_SocketAddr) -> std::net::SocketAddr {
+    match a {
+        std_net_SocketAddr::V4(a) => std::net::SocketAddr::V4(socket_addr_v4_from_ffi(a)),
+        std_net_SocketAddr::V6(a) => std::net::SocketAddr::V6(socket_addr_v6_from_ffi(a)),
+    }
+}
+
+pub fn ip_addr_to_ffi(a: std::net::IpAddr) -> std_net_IpAddr {
+    match a {
+        std::net::IpAddr::V4(a) => std_net_IpAddr::V4(a.octets()),
+        std::net::IpAddr::V6(a) => std_net_IpAddr::V6(a.octets()),
+    }
+}
+
+pub fn ip_addr_from_ffi(a: &std_net_IpAddr) -> std::net::IpAddr {
+    match a {
+        std_net_IpAddr::V4(a) => std::net::IpAddr::V4((*a).into()),
+        std_net_IpAddr::V6(a) => std::net::IpAddr::V6((*a).into()),
+    }
+}
+
+pub fn duration_to_ffi(d: std::time::Duration) -> std_time_Duration {
+    std_time_Duration {
+        secs: d.as_secs(),
+        nanos: d.subsec_nanos(),
+    }
+}
+
+pub fn duration_from_ffi(d: &std_time_Duration) -> std::time::Duration {
+    std::time::Duration::new(d.secs, d.nanos)
+}
+
+static EPOCH: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+
+pub fn epoch() -> std::time::Instant {
+    *EPOCH.get_or_init(std::time::Instant::now)
+}
+
+pub fn instant_to_ffi(i: std::time::Instant) -> std_time_Duration {
+    duration_to_ffi(i.saturating_duration_since(epoch()))
+}
+
+pub fn instant_from_ffi(d: &std_time_Duration) -> std::time::Instant {
+    epoch() + duration_from_ffi(d)
+}
+
+pub unsafe fn slice_from_raw<'a, T>(ptr: *const T, len: usize) -> &'a [T] {
+    if len == 0 {
+        return &[];
+    }
+    unsafe { std::slice::from_raw_parts(ptr, len) }
+}
+
+pub unsafe fn slice_from_raw_mut<'a, T>(ptr: *mut T, len: usize) -> &'a mut [T] {
+    if len == 0 {
+        return &mut [];
+    }
+    unsafe { std::slice::from_raw_parts_mut(ptr, len) }
+}
+
+#[repr(C)]
+pub struct awiroh_Tuple3<A, B, C> {
+    pub _0: A,
+    pub _1: B,
+    pub _2: C,
+}
+
+pub fn ipv4_addr_from_ffi(a: &std_net_IpAddr) -> std::net::Ipv4Addr {
+    match ip_addr_from_ffi(a) {
+        std::net::IpAddr::V4(v) => v,
+        std::net::IpAddr::V6(v) => v.to_ipv4_mapped().expect("expected an IPv4 address"),
+    }
+}
+
+pub fn ipv6_addr_from_ffi(a: &std_net_IpAddr) -> std::net::Ipv6Addr {
+    match ip_addr_from_ffi(a) {
+        std::net::IpAddr::V4(v) => v.to_ipv6_mapped(),
+        std::net::IpAddr::V6(v) => v,
+    }
+}
