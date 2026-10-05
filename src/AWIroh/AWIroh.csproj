@@ -1,0 +1,114 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>AWIroh</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <IrohTargetOS Condition="'$(IrohTargetOS)' == '' and $(RuntimeIdentifier.StartsWith('win'))">windows</IrohTargetOS>
+    <IrohTargetOS Condition="'$(IrohTargetOS)' == '' and $(RuntimeIdentifier.StartsWith('linux'))">linux</IrohTargetOS>
+    <IrohTargetOS Condition="'$(IrohTargetOS)' == '' and $(RuntimeIdentifier.StartsWith('osx'))">macos</IrohTargetOS>
+    <IrohTargetOS Condition="'$(IrohTargetOS)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">windows</IrohTargetOS>
+    <IrohTargetOS Condition="'$(IrohTargetOS)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">macos</IrohTargetOS>
+    <IrohTargetOS Condition="'$(IrohTargetOS)' == ''">linux</IrohTargetOS>
+
+    <IrohHostOS Condition="$([MSBuild]::IsOSPlatform('Windows'))">windows</IrohHostOS>
+    <IrohHostOS Condition="$([MSBuild]::IsOSPlatform('OSX'))">macos</IrohHostOS>
+    <IrohHostOS Condition="'$(IrohHostOS)' == ''">linux</IrohHostOS>
+
+    <DefineConstants Condition="'$(IrohTargetOS)' == 'windows'">$(DefineConstants);WINDOWS</DefineConstants>
+
+    <OutputPath>bin\$(Configuration)\$(IrohTargetOS)\</OutputPath>
+    <IntermediateOutputPath>obj\$(Configuration)\$(IrohTargetOS)\</IntermediateOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AWIrohServices" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <IrohCargoProfile Condition="'$(IrohCargoProfile)' == ''">release</IrohCargoProfile>
+    <IrohCargoFeatures Condition="'$(IrohCargoFeatures)' == ''"></IrohCargoFeatures>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <IrohSourceDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'iroh'))</IrohSourceDir>
+    <IrohNativeDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'native'))</IrohNativeDir>
+    <IrohBuildDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'build', 'cargo'))</IrohBuildDir>
+    <_IrohProfileDir Condition="'$(IrohCargoProfile)' == 'dev'">debug</_IrohProfileDir>
+    <_IrohProfileDir Condition="'$(IrohCargoProfile)' != 'dev'">$(IrohCargoProfile)</_IrohProfileDir>
+    <_IrohCargoArgs>--manifest-path &quot;$(IrohNativeDir)Cargo.toml&quot; --target-dir &quot;$(IrohBuildDir.TrimEnd('\/'))&quot; --profile $(IrohCargoProfile) --locked</_IrohCargoArgs>
+    <_IrohCargoArgs Condition="'$(IrohCargoFeatures)' != ''">$(_IrohCargoArgs) --features &quot;$(IrohCargoFeatures)&quot;</_IrohCargoArgs>
+
+    <IrohLibName Condition="'$(IrohHostOS)' == 'linux'">libawiroh_native.so</IrohLibName>
+    <IrohLibName Condition="'$(IrohHostOS)' == 'macos'">libawiroh_native.dylib</IrohLibName>
+    <IrohLibName Condition="'$(IrohHostOS)' == 'windows'">awiroh_native.dll</IrohLibName>
+
+    <IrohCrossWindows Condition="'$(IrohTargetOS)' == 'windows' and '$(IrohHostOS)' != 'windows'">true</IrohCrossWindows>
+    <IrohCrossTriple Condition="'$(IrohCrossTriple)' == ''">x86_64-pc-windows-gnu</IrohCrossTriple>
+    <IrohMinGWPrefix Condition="'$(IrohMinGWPrefix)' == ''">x86_64-w64-mingw32-</IrohMinGWPrefix>
+
+    <_IrohRequestedArgsStamp>$(IrohBuildDir)awiroh-requested-args.txt</_IrohRequestedArgsStamp>
+    <_IrohBuiltStamp>$(IrohBuildDir)awiroh-built-$(IrohCargoProfile).stamp</_IrohBuiltStamp>
+    <_IrohCrossRequestedArgsStamp>$(IrohBuildDir)awiroh-cross-requested-args.txt</_IrohCrossRequestedArgsStamp>
+    <_IrohCrossBuiltStamp>$(IrohBuildDir)awiroh-cross-built-$(IrohCargoProfile).stamp</_IrohCrossBuiltStamp>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <_IrohSourceInputs Include="$(IrohNativeDir)src/**/*;$(IrohNativeDir)Cargo.toml;$(IrohNativeDir)Cargo.lock" />
+    <_IrohSourceInputs Include="$(IrohSourceDir)**/*.rs;$(IrohSourceDir)**/Cargo.toml" Exclude="$(IrohSourceDir).git/**;$(IrohSourceDir)target/**" />
+  </ItemGroup>
+
+  <Target Name="_IrohComputeCargoArgs">
+    <Error Condition="!Exists('$(IrohSourceDir)Cargo.toml')"
+           Text="iroh is missing from $(IrohSourceDir). Run: git submodule update --init" />
+    <Exec Command="cargo --version" StandardOutputImportance="low" IgnoreExitCode="true">
+      <Output TaskParameter="ExitCode" PropertyName="_IrohCargoMissing" />
+    </Exec>
+    <Error Condition="'$(_IrohCargoMissing)' != '0'"
+           Text="Building AWIroh needs a Rust toolchain to compile iroh, and cargo isn't on PATH. Install it from https://rustup.rs." />
+
+    <MakeDir Directories="$(IrohBuildDir)" />
+    <WriteLinesToFile File="$(_IrohRequestedArgsStamp)" Lines="$(_IrohCargoArgs)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <WriteLinesToFile Condition="'$(IrohCrossWindows)' == 'true'" File="$(_IrohCrossRequestedArgsStamp)" Lines="$(_IrohCargoArgs) --target $(IrohCrossTriple)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+
+  <Target Name="_IrohBuildHost" DependsOnTargets="_IrohComputeCargoArgs" Condition="'$(IrohCrossWindows)' != 'true'"
+          Inputs="@(_IrohSourceInputs);$(_IrohRequestedArgsStamp)" Outputs="$(_IrohBuiltStamp)">
+    <Exec Command="cargo build $(_IrohCargoArgs)" />
+    <Touch Files="$(_IrohBuiltStamp)" AlwaysCreate="true" />
+  </Target>
+
+  <Target Name="_IrohBuildCrossWindows" DependsOnTargets="_IrohComputeCargoArgs" Condition="'$(IrohCrossWindows)' == 'true'"
+          Inputs="@(_IrohSourceInputs);$(_IrohCrossRequestedArgsStamp)" Outputs="$(_IrohCrossBuiltStamp)">
+    <Exec Command="command -v $(IrohMinGWPrefix)gcc" StandardOutputImportance="low" IgnoreExitCode="true">
+      <Output TaskParameter="ExitCode" PropertyName="_IrohMinGWMissing" />
+    </Exec>
+    <Error Condition="'$(_IrohMinGWMissing)' != '0'"
+           Text="Building for Windows needs MinGW-w64 to cross-compile iroh, and $(IrohMinGWPrefix)gcc isn't on PATH. Install it (Fedora: mingw64-gcc, Debian/Ubuntu: mingw-w64, macOS: brew install mingw-w64), or set IrohMinGWPrefix." />
+    <Exec Command="rustup target list --installed" ConsoleToMSBuild="true" StandardOutputImportance="low" IgnoreExitCode="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_IrohInstalledTargets" />
+    </Exec>
+    <Error Condition="!$(_IrohInstalledTargets.Contains('$(IrohCrossTriple)'))"
+           Text="Building for Windows needs Rust's $(IrohCrossTriple) target. Run: rustup target add $(IrohCrossTriple)" />
+    <Exec Command="cargo build $(_IrohCargoArgs) --target $(IrohCrossTriple)" />
+    <Touch Files="$(_IrohCrossBuiltStamp)" AlwaysCreate="true" />
+  </Target>
+
+  <Target Name="BuildIrohNative" DependsOnTargets="_IrohBuildHost;_IrohBuildCrossWindows" />
+
+  <Target Name="AddIrohNativeItems" BeforeTargets="AssignTargetPaths" DependsOnTargets="BuildIrohNative">
+    <Warning Condition="'$(IrohTargetOS)' != '$(IrohHostOS)' and '$(IrohCrossWindows)' != 'true'"
+             Text="Can't cross-compile iroh for $(IrohTargetOS) from $(IrohHostOS); the build will have no native awiroh library, and networking won't work in it. Build it on $(IrohTargetOS)." />
+    <ItemGroup>
+      <None Condition="'$(IrohTargetOS)' == '$(IrohHostOS)'" Include="$(IrohBuildDir)$(_IrohProfileDir)/$(IrohLibName)" Link="$(IrohLibName)" CopyToOutputDirectory="PreserveNewest" />
+      <None Condition="'$(IrohCrossWindows)' == 'true'" Include="$(IrohBuildDir)$(IrohCrossTriple)/$(_IrohProfileDir)/awiroh_native.dll" Link="awiroh_native.dll" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
+</Project>
