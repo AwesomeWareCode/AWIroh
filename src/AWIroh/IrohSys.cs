@@ -174,4 +174,157 @@ public abstract partial class IrohSys
         return addr;
     }
 
+    public static std_net_SocketAddr FromIPEndPoint(IPEndPoint endpoint)
+    {
+        std_net_SocketAddr addr = default;
+        if (endpoint.AddressFamily == AddressFamily.InterNetwork)
+        {
+            addr.tag = std_net_SocketAddr_Tag.V4;
+            addr.u.V4 = FromIPEndPointV4(endpoint);
+        }
+        else
+        {
+            addr.tag = std_net_SocketAddr_Tag.V6;
+            addr.u.V6 = FromIPEndPointV6(endpoint);
+        }
+        return addr;
+    }
+
+    public static unsafe IPAddress ToIPAddress(std_net_IpAddr addr)
+    {
+        return addr.tag == std_net_IpAddr_Tag.V4
+            ? new IPAddress(new ReadOnlySpan<byte>(addr.u.V4, 4))
+            : new IPAddress(new ReadOnlySpan<byte>(addr.u.V6, 16));
+    }
+
+    public static unsafe std_net_IpAddr FromIPAddress(IPAddress address)
+    {
+        std_net_IpAddr addr = default;
+        if (address.AddressFamily == AddressFamily.InterNetwork)
+        {
+            addr.tag = std_net_IpAddr_Tag.V4;
+            address.TryWriteBytes(new Span<byte>(addr.u.V4, 4), out _);
+        }
+        else
+        {
+            addr.tag = std_net_IpAddr_Tag.V6;
+            address.TryWriteBytes(new Span<byte>(addr.u.V6, 16), out _);
+        }
+        return addr;
+    }
+
+    public static TimeSpan ToTimeSpan(std_time_Duration duration)
+    {
+        return TimeSpan.FromTicks((long)(duration.secs * TimeSpan.TicksPerSecond) + duration.nanos / 100);
+    }
+
+    public static std_time_Duration FromTimeSpan(TimeSpan span)
+    {
+        if (span < TimeSpan.Zero)
+            throw new ArgumentOutOfRangeException(nameof(span), "a Duration can't be negative");
+        long ticks = span.Ticks;
+        return new std_time_Duration
+        {
+            secs = (ulong)(ticks / TimeSpan.TicksPerSecond),
+            nanos = (uint)(ticks % TimeSpan.TicksPerSecond * 100),
+        };
+    }
+
+    public static string ToManagedString(awiroh_String s)
+    {
+        unsafe
+        {
+            return s.len == 0 ? "" : Encoding.UTF8.GetString(s.ptr, (int)s.len);
+        }
+    }
+
+    [ThreadStatic]
+    private static string? pendingPanic;
+
+    [DllImport(Lib)] private static extern unsafe void awiroh_set_panic_handler(delegate* unmanaged<awiroh_String*, void> handler);
+
+    [UnmanagedCallersOnly]
+    private static unsafe void OnPanic(awiroh_String* message)
+    {
+        pendingPanic = ToManagedString(*message);
+    }
+
+    internal static void CheckPanic()
+    {
+        string? message = pendingPanic;
+        if (message != null)
+        {
+            pendingPanic = null;
+            throw new IrohPanicException(message);
+        }
+    }
+
+    internal sealed unsafe class Arena : IDisposable
+    {
+        private List<IntPtr>? allocations;
+        private List<object>? kept;
+
+        public void* Alloc(nuint size)
+        {
+            void* p = NativeMemory.AllocZeroed(size == 0 ? 1 : size);
+            (allocations ??= new List<IntPtr>()).Add((IntPtr)p);
+            return p;
+        }
+
+        public awiroh_String String(string s)
+        {
+            int n = Encoding.UTF8.GetByteCount(s);
+            byte* p = (byte*)Alloc((nuint)n);
+            Encoding.UTF8.GetBytes(s, new Span<byte>(p, n));
+            return new awiroh_String { ptr = p, len = (nuint)n, cap = 0 };
+        }
+
+        public T* Box<T>(T value)
+            where T : unmanaged
+        {
+            T* p = (T*)Alloc((nuint)sizeof(T));
+            *p = value;
+            return p;
+        }
+
+        public T Keep<T>(T o)
+            where T : class
+        {
+            (kept ??= new List<object>()).Add(o);
+            return o;
+        }
+
+        public void Dispose()
+        {
+            if (allocations != null)
+            {
+                foreach (IntPtr p in allocations)
+                    NativeMemory.Free((void*)p);
+                allocations = null;
+            }
+            if (kept != null)
+            {
+                GC.KeepAlive(kept);
+                kept = null;
+            }
+        }
+    }
+
+    public const uint AWIROH_COMPLETED = 0;
+    public const uint AWIROH_CANCELLED = 1;
+    public const uint AWIROH_PANICKED = 2;
+
+    public struct awiroh_Task
+    {
+    }
+
+    [DllImport(Lib)] public static extern unsafe void awiroh_Task_abort(awiroh_Task* task);
+
+    [DllImport(Lib)] public static extern unsafe void awiroh_Task_free(awiroh_Task* task);
+
+    internal abstract class PendingBase
+    {
+        internal abstract void Complete(uint status, IntPtr result, string? panic);
+    }
+
 }
