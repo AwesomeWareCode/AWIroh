@@ -461,4 +461,186 @@ public abstract partial class IrohSys
 
     [DllImport(Lib)] public static extern unsafe void awiroh_reply(void* reply, uint status, void* value, awiroh_String* err);
 
+    internal static unsafe class Callbacks
+    {
+        public static void* NewUser(object target)
+        {
+            return (void*)GCHandle.ToIntPtr(GCHandle.Alloc(target));
+        }
+
+        public static T Get<T>(void* user)
+        {
+            return (T)GCHandle.FromIntPtr((IntPtr)user).Target!;
+        }
+
+        [UnmanagedCallersOnly]
+        public static void Drop(void* user)
+        {
+            GCHandle.FromIntPtr((IntPtr)user).Free();
+        }
+
+        [UnmanagedCallersOnly]
+        public static void CancelToken(void* token)
+        {
+            try
+            {
+                ((CancellationTokenSource)GCHandle.FromIntPtr((IntPtr)token).Target!).Cancel();
+            }
+            catch (Exception e)
+            {
+                Report(e);
+            }
+        }
+
+        [UnmanagedCallersOnly]
+        public static void ReleaseToken(void* token)
+        {
+            GCHandle.FromIntPtr((IntPtr)token).Free();
+        }
+
+        public static void Report(Exception e)
+        {
+            try
+            {
+                global::AWIroh.IrohCallbacks.RaiseUnhandledException(e);
+            }
+            catch
+            {
+            }
+        }
+
+        public static void Status(nint reply, uint status)
+        {
+            awiroh_reply((void*)reply, status, null, null);
+            ClearPanic();
+        }
+
+        public static void Fail(nint reply, bool fallible, Exception e)
+        {
+            if (!fallible)
+            {
+                Report(e);
+                Status(reply, AWIROH_REPLY_DEFAULT);
+                return;
+            }
+            using var a = new Arena();
+            awiroh_String m = a.String(e.Message);
+            awiroh_reply((void*)reply, AWIROH_REPLY_ERR, null, &m);
+            ClearPanic();
+        }
+
+        public static void ClearPanic()
+        {
+            try
+            {
+                CheckPanic();
+            }
+            catch (Exception e)
+            {
+                Report(e);
+            }
+        }
+
+        public static void* Sync<T>(nint reply, bool fallible, Func<T> body, delegate*<nint, T, void> ok)
+        {
+            T v;
+            try
+            {
+                v = body();
+            }
+            catch (Exception e)
+            {
+                Fail(reply, fallible, e);
+                return null;
+            }
+            Answer(reply, fallible, v, ok);
+            return null;
+        }
+
+        public static void* Sync(nint reply, bool fallible, Action body)
+        {
+            try
+            {
+                body();
+            }
+            catch (Exception e)
+            {
+                Fail(reply, fallible, e);
+                return null;
+            }
+            Status(reply, AWIROH_REPLY_OK);
+            return null;
+        }
+
+        public static void* Async<T>(nint reply, bool fallible, Func<CancellationToken, Task<T>> body, delegate*<nint, T, void> ok)
+        {
+            var cts = new CancellationTokenSource();
+            void* token = NewUser(cts);
+            Task<T> task;
+            try
+            {
+                task = body(cts.Token);
+            }
+            catch (Exception e)
+            {
+                Fail(reply, fallible, e);
+                return token;
+            }
+            IntPtr okp = (IntPtr)ok;
+            task.ContinueWith(t =>
+            {
+                if (t.IsCanceled)
+                    Status(reply, AWIROH_REPLY_CANCELLED);
+                else if (t.IsFaulted)
+                    Fail(reply, fallible, t.Exception!.InnerExceptions.Count == 1 ? t.Exception.InnerException! : t.Exception);
+                else
+                    Answer(reply, fallible, t.Result, (delegate*<nint, T, void>)okp);
+            }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+            return token;
+        }
+
+        public static void* Async(nint reply, bool fallible, Func<CancellationToken, Task> body)
+        {
+            var cts = new CancellationTokenSource();
+            void* token = NewUser(cts);
+            Task task;
+            try
+            {
+                task = body(cts.Token);
+            }
+            catch (Exception e)
+            {
+                Fail(reply, fallible, e);
+                return token;
+            }
+            task.ContinueWith(t =>
+            {
+                if (t.IsCanceled)
+                    Status(reply, AWIROH_REPLY_CANCELLED);
+                else if (t.IsFaulted)
+                    Fail(reply, fallible, t.Exception!.InnerExceptions.Count == 1 ? t.Exception.InnerException! : t.Exception);
+                else
+                    Status(reply, AWIROH_REPLY_OK);
+            }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+            return token;
+        }
+
+        private static void Answer<T>(nint reply, bool fallible, T v, delegate*<nint, T, void> ok)
+        {
+            bool answered = false;
+            try
+            {
+                ok(reply, v);
+                answered = true;
+                ClearPanic();
+            }
+            catch (Exception e)
+            {
+                if (!answered)
+                    Fail(reply, fallible, e);
+                else
+                    Report(e);
+            }
+        }
+    }
 }
