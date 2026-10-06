@@ -327,4 +327,138 @@ public abstract partial class IrohSys
         internal abstract void Complete(uint status, IntPtr result, string? panic);
     }
 
+    internal sealed unsafe class Pending<T> : PendingBase
+    {
+        private readonly TaskCompletionSource<T> tcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly Func<IntPtr, T> take;
+        private readonly CancellationToken cancellationToken;
+        private GCHandle self;
+        private List<object>? kept;
+        private List<MemoryHandle>? pins;
+        private awiroh_Task* task;
+        private bool completed;
+        private CancellationTokenRegistration registration;
+
+        public Pending(Func<IntPtr, T> take, CancellationToken cancellationToken)
+        {
+            this.take = take;
+            this.cancellationToken = cancellationToken;
+            self = GCHandle.Alloc(this);
+        }
+
+        public Task<T> Task => tcs.Task;
+
+        public void* UserData => (void*)GCHandle.ToIntPtr(self);
+
+        public TObj Keep<TObj>(TObj o)
+            where TObj : class
+        {
+            (kept ??= new List<object>()).Add(o);
+            return o;
+        }
+
+        public byte* Pin(ReadOnlyMemory<byte> memory)
+        {
+            MemoryHandle h = memory.Pin();
+            (pins ??= new List<MemoryHandle>()).Add(h);
+            return (byte*)h.Pointer;
+        }
+
+        public void Start(awiroh_Task* started)
+        {
+            if (started == null)
+            {
+                Release();
+                CheckPanic();
+                throw new InvalidOperationException("iroh call failed to start");
+            }
+            lock (this)
+            {
+                if (completed)
+                {
+                    awiroh_Task_free(started);
+                    return;
+                }
+                task = started;
+            }
+            if (cancellationToken.CanBeCanceled)
+                registration = cancellationToken.Register(Abort);
+        }
+
+        private void Abort()
+        {
+            lock (this)
+            {
+                if (!completed && task != null)
+                    awiroh_Task_abort(task);
+            }
+        }
+
+        internal override void Complete(uint status, IntPtr result, string? panic)
+        {
+            try
+            {
+                switch (status)
+                {
+                    case AWIROH_COMPLETED:
+                        tcs.TrySetResult(take(result));
+                        break;
+                    case AWIROH_CANCELLED:
+                        tcs.TrySetCanceled(cancellationToken);
+                        break;
+                    default:
+                        tcs.TrySetException(new IrohPanicException(panic ?? "panic"));
+                        break;
+                }
+            }
+            catch (Exception e)
+            {
+                tcs.TrySetException(e);
+            }
+            finally
+            {
+                lock (this)
+                {
+                    completed = true;
+                    if (task != null)
+                    {
+                        awiroh_Task_free(task);
+                        task = null;
+                    }
+                }
+                registration.Dispose();
+                Release();
+            }
+        }
+
+        private void Release()
+        {
+            if (pins != null)
+            {
+                foreach (MemoryHandle h in pins)
+                    h.Dispose();
+                pins = null;
+            }
+            kept = null;
+            if (self.IsAllocated)
+                self.Free();
+        }
+    }
+
+    [UnmanagedCallersOnly]
+    internal static unsafe void OnComplete(void* user, uint status, void* result, awiroh_String* panic)
+    {
+        var op = (PendingBase)GCHandle.FromIntPtr((IntPtr)user).Target!;
+        op.Complete(status, (IntPtr)result, panic == null ? null : ToManagedString(*panic));
+    }
+
+    public const uint AWIROH_REPLY_OK = 0;
+    public const uint AWIROH_REPLY_ERR = 1;
+    public const uint AWIROH_REPLY_DEFAULT = 2;
+    public const uint AWIROH_REPLY_CANCELLED = 3;
+
+    [DllImport(Lib)] private static extern unsafe void awiroh_set_callback_handlers(delegate* unmanaged<void*, void> cancel, delegate* unmanaged<void*, void> release);
+
+    [DllImport(Lib)] public static extern unsafe void awiroh_reply(void* reply, uint status, void* value, awiroh_String* err);
+
 }
