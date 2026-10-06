@@ -115,3 +115,154 @@ def item(key):
     return J[key[0]]['index'][str(key[1])]
 
 
+OPAQUE = '''
+iroh::tls::CaTlsConfig
+iroh::address_lookup::dns::DnsAddressLookup
+iroh::address_lookup::dns::DnsAddressLookupBuilder
+iroh::address_lookup::memory::MemoryLookup
+iroh::address_lookup::pkarr::PkarrPublisherBuilder
+iroh::address_lookup::pkarr::PkarrPublisher
+iroh::address_lookup::pkarr::PkarrResolverBuilder
+iroh::address_lookup::pkarr::PkarrResolver
+iroh::address_lookup::pkarr::PkarrRelayClient
+iroh::address_lookup::pkarr::PkarrRelayClientBuilder
+iroh::address_lookup::Error
+iroh::address_lookup::Item
+iroh::address_lookup::AddressLookupServices
+iroh::endpoint_info::EndpointData
+iroh::endpoint_info::AddrFilter
+iroh::endpoint_info::UserData
+iroh::endpoint_info::MaxLengthExceededError
+iroh::endpoint::Path
+iroh::endpoint::PathEventStream
+iroh::endpoint::PathList
+iroh::endpoint::PathListIter
+iroh::endpoint::PathListStream
+iroh::endpoint::RemoteInfo
+iroh::endpoint::TransportAddrInfo
+iroh::endpoint::BindOpts
+iroh::endpoint::Accept
+iroh::endpoint::Accepting
+iroh::endpoint::Connecting
+iroh::endpoint::Connection
+iroh::endpoint::Incoming
+iroh::endpoint::RemoteEndpointIdError
+iroh::endpoint::RetryError
+iroh::endpoint::WeakConnectionHandle
+iroh::endpoint::AcceptBi
+iroh::endpoint::AcceptUni
+iroh::endpoint::AckFrequencyConfig
+iroh::endpoint::ClosedStream
+iroh::endpoint::CryptoError
+iroh::endpoint::ExportKeyingMaterialError
+iroh::endpoint::IncomingAlpns
+iroh::endpoint::MtuDiscoveryConfig
+iroh::endpoint::OpenBi
+iroh::endpoint::OpenUni
+iroh::endpoint::QuicTransportConfig
+iroh::endpoint::QuicTransportConfigBuilder
+iroh::endpoint::ReadDatagram
+iroh::endpoint::Stopped
+iroh::endpoint::ReadManyDatagrams
+iroh::endpoint::RecvStream
+iroh::endpoint::RttEstimator
+iroh::endpoint::SendDatagram
+iroh::endpoint::SendStream
+iroh::endpoint::ServerConfig
+iroh::endpoint::ServerConfigBuilder
+iroh::endpoint::TokenReuseError
+iroh::endpoint::TransportParameters
+iroh::endpoint::UnorderedRecvStream
+iroh::endpoint::UnsupportedVersion
+iroh::endpoint::ValidationTokenConfig
+iroh::endpoint::VarIntBoundsExceeded
+iroh::endpoint::Builder
+iroh::endpoint::Endpoint
+iroh::endpoint::ConnectOptions
+iroh::endpoint::EndpointClosed
+iroh::endpoint::RelayStatus
+iroh::protocol::Router
+iroh::protocol::RouterBuilder
+iroh::unstable_net_report::RelayLatencies
+iroh::dns::StaggeredError
+iroh::dns::Builder
+iroh::dns::NameserverConfig
+iroh::dns::DnsResolver
+iroh::dns::TxtRecordData
+iroh::SecretKey
+iroh::RelayUrl
+iroh::RelayUrlParseError
+iroh::SignatureError
+iroh::RelayMap
+iroh::CustomAddr
+iroh_services::api_secret::ApiSecret
+iroh_services::caps::Caps
+iroh_services::caps::OpenSshKeyError
+iroh_services::ClientHost
+iroh_services::ApiToken
+iroh_services::Client
+iroh_services::ClientBuilder
+iroh_services::IrohServicesPreset
+iroh_services::PresetBuilder
+iroh::endpoint::CubicConfig
+iroh::endpoint::Cubic
+iroh::endpoint::NewRenoConfig
+iroh::endpoint::NewReno
+iroh::endpoint::Bbr3Config
+iroh::endpoint::Bbr3
+'''.split()
+
+VALUE = '''
+iroh::EndpointAddr
+iroh::RelayConfig
+iroh::RelayQuicConfig
+iroh::endpoint_info::EndpointInfo
+iroh::endpoint::DirectAddr
+iroh::endpoint::NetReportConfig
+iroh::endpoint::ApplicationClose
+iroh::endpoint::Chunk
+iroh::endpoint::Closed
+iroh::endpoint::ConnectionClose
+iroh::endpoint::ConnectionStats
+iroh::endpoint::ControllerMetrics
+iroh::endpoint::FrameStats
+iroh::endpoint::PathStats
+iroh::endpoint::UdpStats
+iroh::endpoint::TransportError
+iroh::unstable_net_report::NetReport
+iroh::address_lookup::ServiceLabels
+iroh::metrics::AddressLookupMetrics
+iroh::metrics::NetReportMetrics
+iroh::metrics::SocketMetrics
+iroh::metrics::EndpointMetrics
+iroh_services::net_diagnostics::PortMapProbe
+iroh_services::Pong
+iroh_services::net_diagnostics::DiagnosticsReport
+'''.split()
+
+NEWTYPE = {
+    'iroh::PublicKey': [('bytes', '[u8; 32]', 'byte[32]', 'byte[]')],
+    'iroh::Signature': [('bytes', '[u8; 64]', 'byte[64]', 'byte[]')],
+    'iroh::endpoint::VarInt': [('value', 'u64', 'ulong', 'ulong')],
+    'iroh::endpoint::PathId': [('value', 'u32', 'uint', 'uint')],
+    'iroh::endpoint::StreamId': [('value', 'u64', 'ulong', 'ulong')],
+    'iroh::endpoint::TransportErrorCode': [('value', 'u64', 'ulong', 'ulong')],
+    'iroh::endpoint::IdleTimeout': [('value', 'VarInt', None, None)],
+    'iroh::endpoint::StreamInfo': [('value', 'u8', 'byte', 'byte')],
+    'iroh::endpoint::DatagramInfo': [('value', 'u8', 'byte', 'byte')],
+}
+
+CENUM = '''
+iroh::endpoint::DirectAddrType
+iroh::endpoint::TransportAddrUsage
+iroh::endpoint::PortmapperConfig
+iroh::endpoint::BeforeConnectOutcome
+iroh::protocol::IncomingFilterOutcome
+iroh::unstable_net_report::Probe
+iroh::dns::FallbackMode
+iroh::dns::DnsProtocol
+iroh::RelayProtocolVersion
+iroh::endpoint::Dir
+iroh::endpoint::Side
+'''.split()
+
