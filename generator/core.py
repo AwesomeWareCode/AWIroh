@@ -556,3 +556,170 @@ def m_stringly():
     return m
 
 
+def mt(t, crate):
+    k, v = first(t)
+    if k == 'primitive':
+        if v == 'str':
+            return m_string()
+        return m_prim(v)
+    if k == 'borrowed_ref':
+        inner = v['type']
+        if first(inner)[0] == 'slice':
+            return m_vec(mt(first(inner)[1], crate), container='slice')
+        return mt(inner, crate)
+    if k == 'tuple':
+        return m_tuple([mt(x, crate) for x in v])
+    if k == 'dyn_trait':
+        if any(x['trait']['path'].split('::')[-1] in ('Error', 'StdError', 'Display') for x in v['traits']):
+            return m_stringly()
+        raise Unmapped('dyn ' + '+'.join(x['trait']['path'] for x in v['traits']))
+    if k == 'array':
+        e = mt(v['type'], crate)
+        n = int(v['len'])
+        m = M(f'[{e.rs}; {v["len"]}]', None, e.wr + '[]', fixed=(e.cs, n),
+              to=lambda x: x, frm=lambda x: f'*{x}')
+        if e.cs == e.wr:
+            m.take = lambda x: f'global::System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(ref {x}[0], {n}).ToArray()'
+        return m
+    if k == 'generic' and v == 'Self' and CURRENT_SELF[0] is not None:
+        return m_bound(CURRENT_SELF[0])
+    if k != 'resolved_path':
+        raise Unmapped(f'type {k}')
+    args = []
+    if v.get('args') and 'angle_bracketed' in v['args']:
+        args = [a['type'] for a in v['args']['angle_bracketed']['args'] if 'type' in a]
+    c2, it = canon(crate, v['id']) if v['id'] is not None else (crate, None)
+    if it is not None and '_ext' not in it:
+        key = (c2, it['id'])
+        if key in BYKEY:
+            for a in args:
+                ak, av = first(a)
+                if ak == 'resolved_path' and av['path'].split('::')[-1] not in IMPL_ARGS_OK:
+                    raise Unmapped(f'{BYKEY[key].name}<{av["path"]}>')
+            return m_bound(BYKEY[key])
+        ik, iv = first(it['inner'])
+        if ik == 'type_alias':
+            return mt(iv['type'], c2)
+    ep = ext_path(crate, v['id']) if v['id'] is not None else None
+    last = (ep[1][-1] if ep else v['path'].split('::')[-1])
+    if last in ('String',):
+        return m_string()
+    if last == 'Url':
+        return m_url()
+    if last == 'Vec':
+        return m_vec(mt(args[0], crate))
+    if last in ('BTreeSet', 'HashSet'):
+        return m_vec(mt(args[0], crate), container=f'std::collections::{last}<_>')
+    if last == 'Bytes':
+        return m_vec(m_prim('u8'), bytes_=True)
+    if last == 'Option':
+        return m_option(mt(args[0], crate))
+    if last == 'Box':
+        if first(args[0])[0] == 'slice':
+            return m_vec(mt(first(args[0])[1], crate), container='Box<[_]>')
+        inner = mt(args[0], crate)
+        if inner.ptr:
+            return inner
+        wr = inner.wr if inner.ref else f'global::System.Runtime.CompilerServices.StrongBox<{inner.wr}>'
+        m = M(f'awiroh_Box<{inner.rs}>', f'{inner.cs}*', wr, ptr=True, pod=False, err=inner.err, ref=True)
+        m.box = not inner.ref
+        m.inner = inner
+        m.to = compose(lambda e: f'awiroh_Box::new({inner.to("*" + e)})', inner.to)
+        m.frm = compose(lambda e: f'Box::new({inner.frm("unsafe { " + e + ".as_ref() }")})', inner.frm)
+        if m.box:
+            m.take = lambda e: f'new {wr}({inner.take("(*" + e + ")")})'
+            m.tosys = lambda e, a: f'{a}.Box({inner.tosys(e + ".Value", a)})'
+        else:
+            m.take = lambda e: f'{inner.take("(*" + e + ")")}'
+            m.tosys = lambda e, a: f'{a}.Box({inner.tosys(e, a)})'
+        return m
+    if last == 'Arc':
+        inner = mt(args[0], crate)
+        m = M(inner.rs, inner.cs, inner.wr, ptr=inner.ptr, pod=inner.pod, err=inner.err, ref=inner.ref,
+              fixed=inner.fixed, conv=inner.conv, take=inner.take, tosys=inner.tosys)
+        m.box, m.inner, m.opaque = inner.box, inner.inner, inner.opaque
+        if inner.opaque is not None:
+            o = inner.opaque
+            m.to = (lambda e: f'awiroh_Box::new((*{e}).clone())') if implements(o, 'Clone') else None
+            m.frm = compose(lambda e: f'std::sync::Arc::new({inner.frm(e)})', inner.frm)
+        elif inner.err and inner.wr == 'string':
+            m.to = lambda e: f'awiroh_String::new(({e}).to_string())'
+        elif inner.byref:
+            m.to = compose(lambda e: inner.to(f'*{e}'), inner.to)
+        else:
+            m.to = compose(lambda e: inner.to(f'(*{e}).clone()'), inner.to)
+            m.frm = compose(lambda e: f'std::sync::Arc::new({inner.frm(e)})', inner.frm)
+        return m
+    if last in STD:
+        return STD[last]
+    if last in ('Meta', 'Family'):
+        return SKIP
+    if last == 'Counter':
+        m = m_prim('u64')
+        m.to = lambda e: f'({e}).get()'
+        m.frm = None
+        return m
+    if last == 'StatusCode':
+        m = m_prim('u16')
+        m.to = lambda e: f'({e}).as_u16()'
+        m.frm = None
+        return m
+    if last in STRINGLY:
+        return m_stringly()
+    raise Unmapped(f'type {v["path"]}')
+
+
+class Unmapped(Exception):
+    pass
+
+
+IMPL_ARGS_OK = {'HandshakeCompleted', 'DnsError'}
+
+DISABLED_FEATURES = {'qlog', 'platform-verifier', 'test-utils', 'server', 'unstable-custom-transports',
+                     'tls-aws-lc-rs', 'axum', 'simple-dns'}
+
+
+def cfg_disabled(it):
+    for a in it.get('attrs', []):
+        s = a.get('other', str(a)) if isinstance(a, dict) else str(a)
+        if 'CfgTrace' not in s and '#[cfg' not in s:
+            continue
+        for f in re.findall(r'name: "feature", value: Some\("([^"]+)"\)', s) + re.findall(r'feature\s*=\s*"([^"]+)"', s):
+            if f in DISABLED_FEATURES:
+                return True
+        if re.search(r'name: "test", value: None', s) and 'Any(' not in s and 'Not(' not in s:
+            return True
+    return False
+
+
+CURRENT_SELF = [None]
+
+
+def m_unit():
+    return M('awiroh_Unit', 'awiroh_Unit', 'void', to=lambda e: 'awiroh_Unit::default()', frm=lambda e: '()',
+             take=lambda e: '', tosys=lambda e, a: 'default')
+
+
+def m_result(ok, err):
+    okcs = 'awiroh_Unit' if ok is None else ok.cs
+    n = 'awiroh_Result_' + mono_name(okcs) + '_' + mono_name(err.cs)
+    MONO[n] = ('result', (ok, err))
+    okrs = 'awiroh_Unit' if ok is None else ok.rs
+    m = M(f'awiroh_Result<{okrs}, {err.rs}>', n, 'void' if ok is None else ok.wr, pod=False)
+    okto = (lambda e: 'awiroh_Unit::default()') if ok is None else ok.to
+    m.to = compose(lambda e: f'awiroh_Result::new(({e}).map(|v| {okto("v")}).map_err(|e| {err.to("e")}))', okto, err.to)
+    m.take = lambda e: f'IrohSys.Take_{n}(ref {e})'
+    m.result = (ok, err)
+    return m
+
+
+def implements(b, trait):
+    d = J[b.key[0]]
+    _, v = first(b.item['inner'])
+    for iid in v.get('impls', []):
+        im = d['index'][str(iid)]['inner']['impl']
+        if im['trait'] is not None and im['trait']['path'].split('::')[-1] == trait and not im.get('is_synthetic') and im.get('blanket_impl') is None:
+            return True
+    return False
+
+
