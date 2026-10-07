@@ -723,3 +723,183 @@ def implements(b, trait):
     return False
 
 
+def m_bound(b):
+    if b.kind == 'opaque':
+        m = M(f'awiroh_Box<{b.sys}>', f'{b.sys}*', b.wr, ptr=True, pod=False, err=b.name.endswith('Error'), ref=True)
+        m.opaque = b
+        m.to = lambda e: f'awiroh_Box::new({e})'
+        m.frm = (lambda e: f'unsafe {{ ({e}).as_ref() }}.clone()') if implements(b, 'Clone') else None
+        m.take = lambda e: f'{b.wr}.Take(ref {e})'
+        m.tosys = lambda e, a: f'{a}.Keep({e}).Ptr'
+        return m
+    if b.kind == 'cenum':
+        constructible = all(not any('non_exhaustive' in str(a) for a in v['attrs']) for v in variants_of(b))
+        return M(b.sys, b.sys, b.wr, conv=(lambda e: f'({b.wr}){e}', lambda e: f'(IrohSys.{b.sys}){e}'),
+                 to=lambda e: f'{b.sys}_to({e})', frm=(lambda e: f'{b.sys}_from({e})') if constructible else None,
+                 take=lambda e: f'({b.wr}){e}', tosys=lambda e, a: f'(IrohSys.{b.sys}){e}')
+    pod = is_pod(b)
+    conv = None
+    if pod:
+        conv = (lambda e: f'new {b.wr}({e})', lambda e: f'{e}.inner')
+    m = M(b.sys, b.sys, b.wr, pod=bool(pod), err=b.is_error, ref=False, conv=conv)
+    m.byref = is_byref(b)
+    if m.byref:
+        m.to = (lambda e: f'{b.sys}_to(&{e})') if conv_to_ok(b) else None
+    else:
+        m.to = (lambda e: f'{b.sys}_to({e})') if conv_to_ok(b) else None
+    m.frm = (lambda e: f'{b.sys}_from({e})') if conv_from_ok(b) else None
+    if pod:
+        m.take = lambda e: f'new {b.wr}({e})'
+        m.tosys = lambda e, a: f'{e}.inner'
+    else:
+        m.take = lambda e: f'{b.wr}.Take(ref {e})'
+        m.tosys = lambda e, a: f'{e}.ToSys({a})'
+    return m
+
+
+def is_private_field(f):
+    k, v = first(f[3])
+    if k != 'resolved_path' or v['id'] is None:
+        return False
+    d = J[f[4]]
+    if str(v['id']) in d['paths']:
+        return False
+    it = d['index'].get(str(v['id']))
+    return it is None or it.get('visibility') != 'public'
+
+
+def is_byref(b):
+    return b.kind == 'value' and not implements(b, 'Clone')
+
+
+def fields_of(b):
+    d = J[b.key[0]]['index']
+    kind = b.item['inner']['struct']['kind']
+    if 'plain' not in kind:
+        return []
+    return [(d[str(f)]['name'], d[str(f)]['docs'], d[str(f)]['attrs'], d[str(f)]['inner']['struct_field'], b.key[0])
+            for f in kind['plain']['fields']]
+
+
+def all_fields(b):
+    if b.kind == 'value':
+        return fields_of(b)
+    if b.kind == 'tagged':
+        return [f for v in variants_of(b) for f in v['fields']]
+    return []
+
+
+def is_pod(b):
+    if b.pod is not None:
+        return b.pod
+    if b.kind == 'newtype':
+        b.pod = True
+    elif b.kind in ('value', 'tagged'):
+        b.pod = 'computing'
+        ok = True
+        for (_, _, _, ft, cr) in all_fields(b):
+            m = mt(ft, cr)
+            if m is SKIP:
+                continue
+            if not m.pod or m.conv is None or (b.kind == 'tagged' and m.fixed is not None):
+                ok = False
+        b.pod = ok
+    else:
+        b.pod = False
+    return b.pod
+
+
+CONV_TO = {}
+CONV_FROM = {}
+
+NEWTYPE_CONV = {
+    'iroh::PublicKey': ('*v.as_bytes()', 'iroh::PublicKey::from_bytes(&v.bytes).expect("invalid PublicKey")'),
+    'iroh::Signature': ('v.to_bytes()', 'iroh::Signature::from_bytes(&v.bytes)'),
+    'iroh::endpoint::VarInt': ('v.into_inner()', 'iroh::endpoint::VarInt::from_u64(v.value).expect("VarInt out of range")'),
+    'iroh::endpoint::PathId': ('crate::rt::path_id_u32(v)', 'iroh::endpoint::PathId::from(v.value)'),
+    'iroh::endpoint::StreamId': ('u64::from(v)', 'iroh::endpoint::StreamId::from(iroh::endpoint::VarInt::from_u64(v.value).expect("StreamId out of range"))'),
+    'iroh::endpoint::TransportErrorCode': ('u64::from(v)', 'iroh::endpoint::TransportErrorCode::from(iroh::endpoint::VarInt::from_u64(v.value).expect("TransportErrorCode out of range"))'),
+    'iroh::endpoint::IdleTimeout': ('unsafe { std::mem::transmute::<iroh::endpoint::IdleTimeout, iroh::endpoint::VarInt>(v) }', 'iroh::endpoint::IdleTimeout::from(iroh_endpoint_VarInt_from(&v.value))'),
+    'iroh::endpoint::StreamInfo': ('unsafe { std::mem::transmute::<noq_proto::StreamInfo, u8>(v) }', None),
+    'iroh::endpoint::DatagramInfo': ('unsafe { std::mem::transmute::<noq_proto::DatagramInfo, u8>(v) }', None),
+}
+
+
+def is_non_exhaustive(it):
+    return any(a == 'non_exhaustive' or 'non_exhaustive' in str(a) for a in it.get('attrs', []))
+
+
+def conv_to_ok(b):
+    if b.path in CONV_TO:
+        return CONV_TO[b.path]
+    if b.kind == 'newtype':
+        CONV_TO[b.path] = NEWTYPE_CONV[b.path][0] is not None
+        return CONV_TO[b.path]
+    CONV_TO[b.path] = True
+    ok = True
+    for (_, _, _, ft, cr) in all_fields(b):
+        m = mt(ft, cr)
+        if m is SKIP:
+            continue
+        if m.to is None:
+            ok = False
+    if b.kind == 'value' and b.item['inner']['struct']['kind'].get('plain', {}).get('has_stripped_fields'):
+        pass
+    CONV_TO[b.path] = ok
+    return ok
+
+
+def conv_from_ok(b):
+    if b.path in CONV_FROM:
+        return CONV_FROM[b.path]
+    if b.kind == 'newtype':
+        CONV_FROM[b.path] = NEWTYPE_CONV[b.path][1] is not None
+        return CONV_FROM[b.path]
+    if b.path in FROM_OVERRIDE:
+        CONV_FROM[b.path] = True
+        return True
+    CONV_FROM[b.path] = True
+    ok = True
+    if b.kind == 'value':
+        kind = b.item['inner']['struct']['kind']
+        if kind.get('plain', {}).get('has_stripped_fields'):
+            ok = False
+        elif is_non_exhaustive(b.item):
+            ok = implements(b, 'Default')
+            if ok:
+                FROM_DEFAULT.add(b.path)
+    if b.kind == 'tagged':
+        for v in variants_of(b):
+            vi = v
+            if any('non_exhaustive' in str(a) for a in v['attrs']):
+                ok = False
+    for (_, _, _, ft, cr) in all_fields(b):
+        m = mt(ft, cr)
+        if m is SKIP or m.frm is None:
+            ok = False
+    CONV_FROM[b.path] = ok
+    return ok
+
+
+FROM_DEFAULT = set()
+
+FROM_OVERRIDE = {
+    'iroh::EndpointAddr': 'iroh::EndpointAddr::from_parts({id}, {addrs})',
+}
+
+
+BYWR = {t.wr: t for t in TYPES.values()}
+WRNAMES = {}
+for t in TYPES.values():
+    WRNAMES.setdefault(t.name, t)
+
+
+def pascal(s):
+    s = s.strip('_')
+    return ''.join(p[:1].upper() + p[1:] for p in s.split('_') if p)
+
+
+def esc(s):
+    return s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+
