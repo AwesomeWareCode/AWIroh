@@ -1069,3 +1069,58 @@ def rsdoc(md, indent):
     return [indent + ('/// ' + l if l.strip() else '///') for l in md.split('\n')]
 
 
+def variants_of(b):
+    d = J[b.key[0]]['index']
+    out = []
+    for vid in b.item['inner']['enum']['variants']:
+        vi = d[str(vid)]
+        vk = vi['inner']['variant']['kind']
+        fields = []
+        tup = False
+        if vk == 'plain':
+            pass
+        elif 'tuple' in vk:
+            tup = True
+            for n, f in enumerate(vk['tuple']):
+                if f is None:
+                    raise SystemExit(f'private tuple field in {b.path}::{vi["name"]}')
+                fi = d[str(f)]
+                fields.append((f'_{n}', fi['docs'], fi['attrs'], fi['inner']['struct_field'], b.key[0]))
+        else:
+            for f in vk['struct']['fields']:
+                fi = d[str(f)]
+                fields.append((fi['name'], fi['docs'], fi['attrs'], fi['inner']['struct_field'], b.key[0]))
+        disc = vi['inner']['variant'].get('discriminant')
+        out.append(dict(name=vi['name'], docs=vi['docs'], attrs=vi['attrs'], fields=fields, tuple=tup,
+                        disc=disc['value'] if disc else None))
+    return out
+
+
+def mapped(fields):
+    out = []
+    for (n, docs, attrs, ft, cr) in fields:
+        m = mt(ft, cr)
+        if m is SKIP:
+            continue
+        out.append((n, docs, attrs, m))
+    return out
+
+
+def error_fmt(attrs):
+    for a in attrs:
+        s = a.get('other', str(a)) if isinstance(a, dict) else str(a)
+        mo = re.match(r'^#\[error\((.*)\)\]$', s, re.S)
+        if mo:
+            inner = mo.group(1).strip()
+            if inner.startswith('"'):
+                return ('fmt', json.loads(re.match(r'^("(?:[^"\\]|\\.)*")', inner).group(1)))
+            if inner == 'transparent':
+                return ('transparent', None)
+    return None
+
+
+def is_source(n, attrs, m):
+    s = ' '.join(str(a) for a in attrs)
+    return n == 'source' or '#[from]' in s or '#[source]' in s or 'error(from)' in s or 'error(source)' in s
+
+
