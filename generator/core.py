@@ -903,3 +903,169 @@ def esc(s):
     return s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
 
 
+def rust_ref_to_cs(target):
+    t = target.strip().strip('`')
+    t = re.sub(r'\(\)$', '', t)
+    t = re.sub(r'!$', '', t)
+    t = re.sub(r'^(struct|enum|fn|mod|trait|type|macro|method|const|tymethod)@', '', t)
+    segs = [s for s in t.split('::') if s not in ('crate', 'self', 'super', 'Self', 'iroh', 'iroh_base', 'iroh_relay', 'iroh_dns', 'noq', 'noq_proto', 'endpoint', 'address_lookup', 'protocol', 'dns', 'tls', 'metrics', 'endpoint_info', 'defaults', 'pkarr', 'memory', 'net_report', 'unstable_net_report', 'proto')]
+    if not segs:
+        return None, t
+    if len(segs) == 1 and segs[0] in WRNAMES:
+        return WRNAMES[segs[0]].wr[len('global::'):], None
+    out = []
+    for i, s in enumerate(segs):
+        if s[:1].islower() and '_' in s or (i > 0 and s[:1].islower()):
+            out.append(pascal(s))
+        else:
+            out.append(s)
+    return None, '.'.join(out)
+
+
+def link(text, target):
+    cref, code = rust_ref_to_cs(target)
+    plain = text.strip('`')
+    is_code = text.startswith('`')
+    if cref is not None:
+        if plain == target.strip('`') or plain == cref.split('.')[-1]:
+            return f'<see cref="{cref}"/>'
+        return f'<see cref="{cref}">{esc(plain)}</see>'
+    if re.match(r'^https?://', target):
+        return f'<see href="{esc(target)}">{esc(plain)}</see>'
+    if is_code or plain == target:
+        if plain == target.strip('`'):
+            return f'<c>{esc(code)}</c>'
+        return f'<c>{esc(plain)}</c>'
+    return esc(plain)
+
+
+def inline(s, refs):
+    out = []
+    i = 0
+    pat = re.compile(r'\[((?:`[^`]*`|[^\]\[])+)\](?:\(([^)\s]+)\)|\[([^\]]*)\])?|`([^`]+)`|<(https?://[^>]+)>')
+    for mo in pat.finditer(s):
+        out.append(esc(s[i:mo.start()]))
+        i = mo.end()
+        if mo.group(4) is not None:
+            out.append(f'<c>{esc(mo.group(4))}</c>')
+        elif mo.group(5) is not None:
+            out.append(f'<see href="{esc(mo.group(5))}"/>')
+        else:
+            text, url, ref = mo.group(1), mo.group(2), mo.group(3)
+            if url is not None:
+                out.append(link(text, url))
+            elif ref is not None:
+                tgt = refs.get(ref or text, ref or text)
+                out.append(link(text, tgt))
+            elif text in refs:
+                out.append(link(text, refs[text]))
+            elif text.startswith('`') or '::' in text:
+                out.append(link(text, text))
+            else:
+                out.append(esc(mo.group(0)))
+    out.append(esc(s[i:]))
+    return ''.join(out)
+
+
+def md_blocks(md):
+    lines = md.split('\n')
+    refs = {}
+    body = []
+    for ln in lines:
+        mo = re.match(r'^\s*\[([^\]]+)\]:\s*(\S+)\s*$', ln)
+        if mo:
+            refs[mo.group(1)] = mo.group(2)
+        else:
+            body.append(ln)
+    blocks = []
+    i = 0
+    while i < len(body):
+        ln = body[i]
+        if ln.strip().startswith('```'):
+            lang = ln.strip()[3:].strip()
+            code = []
+            i += 1
+            while i < len(body) and not body[i].strip().startswith('```'):
+                code.append(body[i])
+                i += 1
+            i += 1
+            if lang in ('', 'rust', 'no_run', 'ignore', 'rust,no_run', 'rust,ignore', 'should_panic', 'compile_fail') or lang.startswith('rust'):
+                code = [c for c in code if not re.match(r'^\s*#(\s|$)', c)]
+            blocks.append(('code', code))
+            continue
+        if not ln.strip():
+            i += 1
+            continue
+        if re.match(r'^\s*([-*]|\d+\.)\s+', ln):
+            items = []
+            while i < len(body) and body[i].strip():
+                mo = re.match(r'^\s*([-*]|\d+\.)\s+(.*)$', body[i])
+                if mo:
+                    items.append([mo.group(2)])
+                else:
+                    items[-1].append(body[i].strip())
+                i += 1
+            ordered = re.match(r'^\s*\d+\.', ln) is not None
+            blocks.append(('list', ordered, [' '.join(x) for x in items]))
+            continue
+        if ln.lstrip().startswith('#'):
+            blocks.append(('head', ln.lstrip('# ').strip()))
+            i += 1
+            continue
+        para = []
+        while i < len(body) and body[i].strip() and not body[i].strip().startswith('```') and not re.match(r'^\s*([-*]|\d+\.)\s+', body[i]) and not body[i].lstrip().startswith('#'):
+            para.append(body[i].strip())
+            i += 1
+        blocks.append(('para', ' '.join(para)))
+    return blocks, refs
+
+
+def xml_block(b, refs):
+    if b[0] == 'para':
+        return [inline(b[1], refs)]
+    if b[0] == 'head':
+        return ['<b>' + inline(b[1], refs) + '</b>']
+    if b[0] == 'code':
+        return ['<code>'] + [esc(c) for c in b[1]] + ['</code>']
+    if b[0] == 'list':
+        out = [f'<list type="{"number" if b[1] else "bullet"}">']
+        for it in b[2]:
+            out.append(f'<item><description>{inline(it, refs)}</description></item>')
+        out.append('</list>')
+        return out
+
+
+def xmldoc(md, indent):
+    if not md or not md.strip():
+        return []
+    blocks, refs = md_blocks(md)
+    if not blocks:
+        return []
+    out = []
+    if blocks[0][0] == 'para':
+        out.append('<summary>')
+        out += xml_block(blocks[0], refs)
+        out.append('</summary>')
+        rest = blocks[1:]
+    else:
+        out.append('<summary>')
+        out.append('</summary>')
+        rest = blocks
+    if rest:
+        out.append('<remarks>')
+        for b in rest:
+            if b[0] in ('para', 'head'):
+                out.append('<para>')
+                out += xml_block(b, refs)
+                out.append('</para>')
+            else:
+                out += xml_block(b, refs)
+        out.append('</remarks>')
+    return [indent + '/// ' + l if l else indent + '///' for l in out]
+
+
+def rsdoc(md, indent):
+    return []
+    return [indent + ('/// ' + l if l.strip() else '///') for l in md.split('\n')]
+
+
