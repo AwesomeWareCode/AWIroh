@@ -266,3 +266,181 @@ iroh::endpoint::Dir
 iroh::endpoint::Side
 '''.split()
 
+TAGGED = '''
+iroh::TransportAddr
+iroh::endpoint::RelayMode
+iroh::endpoint::PathEvent
+iroh::endpoint::LocalTransportAddr
+iroh::endpoint::IncomingAddr
+iroh::endpoint::AfterHandshakeOutcome
+iroh::endpoint::ZeroRttStatus
+iroh::endpoint::ConnectionError
+iroh::endpoint::FrameType
+iroh::endpoint::MaybeFrame
+iroh::endpoint::ReadError
+iroh::endpoint::ReadExactError
+iroh::endpoint::ReadToEndError
+iroh::endpoint::ResetError
+iroh::endpoint::SendDatagramError
+iroh::endpoint::StoppedError
+iroh::endpoint::WriteError
+iroh::endpoint::QuicConnectError
+iroh::tls::TlsConfigError
+iroh::address_lookup::pkarr::PkarrError
+iroh::address_lookup::ParseError
+iroh::address_lookup::AddressLookupBuilderError
+iroh::address_lookup::AddressLookupFailed
+iroh::endpoint::BindError
+iroh::endpoint::InvalidSocketAddr
+iroh::endpoint::AlpnError
+iroh::endpoint::AuthenticationError
+iroh::endpoint::ConnectingError
+iroh::endpoint::ConnectWithOptsError
+iroh::endpoint::ConnectError
+iroh::endpoint::EndpointError
+iroh::protocol::AcceptError
+iroh::KeyParsingError
+iroh::dns::DnsError
+iroh::dns::LookupError
+iroh_services::PresetError
+iroh_services::BuildError
+iroh_services::Error
+iroh_services::ValidateNameError
+iroh_services::api_secret::FromEnvError
+iroh_services::ValidateAttributesError
+iroh_services::RemoteError
+'''.split()
+
+EXTRA = {
+    'iroh::CustomAddr': ('iroh_base', ['iroh_base', 'endpoint_addr', 'CustomAddr']),
+    'iroh::RelayQuicConfig': ('iroh_relay', ['iroh_relay', 'relay_map', 'RelayQuicConfig']),
+    'iroh::endpoint::MaybeFrame': ('noq_proto', ['noq_proto', 'frame', 'MaybeFrame']),
+    'iroh::endpoint::StreamInfo': ('noq_proto', ['noq_proto', 'frame', 'StreamInfo']),
+    'iroh::endpoint::DatagramInfo': ('noq_proto', ['noq_proto', 'frame', 'DatagramInfo']),
+    'iroh::endpoint::Stopped': ('noq', ['noq', 'send_stream', 'Stopped']),
+    'iroh::endpoint::CubicConfig': ('noq_proto', ['noq_proto', 'congestion', 'cubic', 'CubicConfig']),
+    'iroh::endpoint::Cubic': ('noq_proto', ['noq_proto', 'congestion', 'cubic', 'Cubic']),
+    'iroh::endpoint::NewRenoConfig': ('noq_proto', ['noq_proto', 'congestion', 'new_reno', 'NewRenoConfig']),
+    'iroh::endpoint::NewReno': ('noq_proto', ['noq_proto', 'congestion', 'new_reno', 'NewReno']),
+    'iroh::endpoint::Bbr3Config': ('noq_proto', ['noq_proto', 'congestion', 'bbr3', 'Bbr3Config']),
+    'iroh::endpoint::Bbr3': ('noq_proto', ['noq_proto', 'congestion', 'bbr3', 'Bbr3']),
+}
+for p, (c, path) in EXTRA.items():
+    for k, v in J[c]['paths'].items():
+        if v['crate_id'] == 0 and v['path'] == path and k in J[c]['index']:
+            BYPATH[p] = (c, int(k))
+            break
+    else:
+        raise SystemExit('extra not found ' + p)
+
+
+class T:
+    def __init__(self, path, kind):
+        self.path = path
+        self.kind = kind
+        self.key = BYPATH[path]
+        self.item = item(self.key)
+        segs = path.split('::')
+        self.name = segs[-1]
+        self.mods = mods_of(segs)
+        self.sys = '_'.join(segs)
+        self.ns = ns_for(self.mods)
+        self.wr = 'global::' + self.ns + '.' + self.name
+        self.is_error = False
+        self.pod = None
+
+
+TYPES = OrderedDict()
+for lst, kind in [(OPAQUE, 'opaque'), (VALUE, 'value'), (list(NEWTYPE), 'newtype'), (CENUM, 'cenum'), (TAGGED, 'tagged')]:
+    for p in lst:
+        if p in TYPES:
+            raise SystemExit('dup ' + p)
+        TYPES[p] = T(p, kind)
+BYKEY = {}
+for t in TYPES.values():
+    if t.key in BYKEY:
+        raise SystemExit(f'two paths for one type: {t.path} {BYKEY[t.key].path}')
+    BYKEY[t.key] = t
+
+
+class DynT(T):
+    def __init__(self, path, rust, trait, docs):
+        self.path = path
+        self.kind = 'opaque'
+        self.key = ('iroh', None)
+        self.item = {'docs': docs, 'attrs': [], 'inner': {'struct': {'impls': [], 'generics': {'params': []},
+                                                                      'kind': {'plain': {'fields': [], 'has_stripped_fields': True}}}}}
+        segs = path.split('::')
+        self.name = segs[-1]
+        self.mods = mods_of(segs)
+        self.sys = '_'.join(segs)
+        self.ns = ns_for(self.mods)
+        self.wr = 'global::' + self.ns + '.' + self.name
+        self.is_error = False
+        self.pod = None
+        self.rust = rust
+        self.dyn_trait = trait
+
+
+DYN = {
+    'iroh::endpoint::DynController': ('Box<dyn noq_proto::congestion::Controller>', 'Controller'),
+}
+for p, (rust, trait) in DYN.items():
+    TYPES[p] = DynT(p, rust, trait, f'A congestion controller implemented in Rust, such as one built by a <see cref="ControllerFactory"/>.')
+
+for t in TYPES.values():
+    if t.kind == 'tagged':
+        d = J[t.key[0]]['index']
+        for vid in t.item['inner']['enum']['variants']:
+            if any('#[error(' in str(a) for a in d[str(vid)]['attrs']):
+                t.is_error = True
+
+
+class M:
+    def __init__(self, rs, cs, wr, ptr=False, pod=True, err=False, ref=False, fixed=None, conv=None,
+                 to=None, frm=None, take=None, tosys=None, iroh=None):
+        self.rs, self.cs, self.wr, self.ptr, self.pod, self.err, self.ref = rs, cs, wr, ptr, pod, err, ref
+        self.fixed = fixed
+        self.conv = conv
+        self.box = False
+        self.inner = None
+        self.to, self.frm, self.take, self.tosys = to, frm, take, tosys
+        self.iroh = iroh
+        self.opaque = None
+        self.byref = False
+
+
+PRIM = {
+    'u8': ('u8', 'byte', 'byte'), 'u16': ('u16', 'ushort', 'ushort'), 'u32': ('u32', 'uint', 'uint'),
+    'u64': ('u64', 'ulong', 'ulong'), 'i8': ('i8', 'sbyte', 'sbyte'), 'i16': ('i16', 'short', 'short'),
+    'i32': ('i32', 'int', 'int'), 'i64': ('i64', 'long', 'long'), 'usize': ('usize', 'nuint', 'nuint'),
+    'isize': ('isize', 'nint', 'nint'), 'bool': ('bool', 'bool', 'bool'), 'f32': ('f32', 'float', 'float'),
+    'f64': ('f64', 'double', 'double'),
+}
+
+MONO = OrderedDict()
+
+
+def mono_name(s):
+    return s.replace('*', '_ptr').replace('.', '_')
+
+
+def opt(f, *a):
+    return None if f is None else f
+
+
+def compose(outer, *inner):
+    if any(i is None for i in inner):
+        return None
+    return outer
+
+
+def m_prim(name):
+    if name not in PRIM:
+        raise Unmapped(f'primitive {name}')
+    r, c, w = PRIM[name]
+    return M(r, c, w, conv=(lambda e: e, lambda e: e),
+             to=lambda e: e, frm=lambda e: f'*{e}',
+             take=lambda e: e, tosys=lambda e, a: e)
+
+
