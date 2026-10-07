@@ -444,3 +444,115 @@ def m_prim(name):
              take=lambda e: e, tosys=lambda e, a: e)
 
 
+def m_string():
+    return M('awiroh_String', 'awiroh_String', 'string', pod=False, ref=True,
+             to=lambda e: f'awiroh_String::new(String::from({e}))',
+             frm=lambda e: f'unsafe {{ ({e}).as_str() }}.to_owned()',
+             take=lambda e: f'IrohSys.ToManagedString({e})',
+             tosys=lambda e, a: f'{a}.String({e})')
+
+
+def m_vec(inner, bytes_=False, container='Vec<_>'):
+    n = 'awiroh_Vec_' + mono_name(inner.cs)
+    MONO[n] = ('vec', inner)
+    if bytes_:
+        to = lambda e: f'awiroh_Vec::new(Vec::from({e}))'
+        frm = lambda e: f'bytes::Bytes::copy_from_slice(unsafe {{ ({e}).as_slice() }})'
+    else:
+        to = compose(lambda e: f'awiroh_Vec::new(({e}).into_iter().map(|x| {inner.to("x")}).collect())', inner.to)
+        frm = None if container == 'slice' else compose(
+            lambda e: f'unsafe {{ ({e}).as_slice() }}.iter().map(|x| {inner.frm("x")}).collect::<{container}>()', inner.frm)
+    return M(f'awiroh_Vec<{inner.rs}>', n, inner.wr + '[]', pod=False, ref=True, to=to, frm=frm,
+             take=lambda e: f'IrohSys.Take_{n}(ref {e})', tosys=lambda e, a: f'IrohSys.ToSys_{n}({e}, {a})')
+
+
+def m_option(inner):
+    if inner.ptr:
+        m = M(inner.rs, inner.cs, inner.wr + '?', ptr=True, pod=False, err=inner.err, ref=True)
+        m.box, m.inner, m.opaque = inner.box, inner.inner, inner.opaque
+        m.to = compose(lambda e: f'match {e} {{ Some(x) => {inner.to("x")}, None => awiroh_Box::null() }}', inner.to)
+        m.frm = compose(lambda e: f'if ({e}).is_null() {{ None }} else {{ Some({inner.frm(e)}) }}', inner.frm)
+        m.take = lambda e: f'({e} == null ? null : {inner.take(e)})'
+        m.tosys = lambda e, a: f'({e} == null ? null : {inner.tosys(e if not inner.box else e, a)})'
+        return m
+    n = 'awiroh_Option_' + mono_name(inner.cs)
+    MONO[n] = ('option', inner)
+    conv = None
+    if inner.pod and inner.conv:
+        tw, ts = inner.conv
+        conv = (lambda e, tw=tw: f'({e}.is_some ? {tw(e + ".value")} : null)',
+                lambda e, ts=ts, n=n: f'({e} is {{ }} __v ? new IrohSys.{n} {{ is_some = true, value = {ts("__v")} }} : default)')
+    m = M(f'awiroh_Option<{inner.rs}>', n, inner.wr + '?', pod=inner.pod, err=inner.err, ref=inner.ref, conv=conv)
+    m.to = compose(lambda e: f'awiroh_Option::new(({e}).map(|x| {inner.to("x")}))', inner.to)
+    m.frm = compose(lambda e: f'unsafe {{ ({e}).as_option() }}.map(|x| {inner.frm("x")})', inner.frm)
+    m.take = lambda e: f'IrohSys.Take_{n}(ref {e})'
+    m.tosys = lambda e, a: f'IrohSys.ToSys_{n}({e}, {a})'
+    return m
+
+
+def m_tuple(items):
+    n = 'awiroh_Tuple' + str(len(items)) + '_' + '_'.join(mono_name(i.cs) for i in items)
+    MONO[n] = ('tuple', items)
+    m = M(f'awiroh_Tuple{len(items)}<{", ".join(i.rs for i in items)}>', n,
+          '(' + ', '.join(i.wr for i in items) + ')', pod=False, ref=False)
+    if all(i.to for i in items):
+        names = [f't{i}' for i in range(len(items))]
+        m.to = lambda e: (f'{{ let ({", ".join(names)}) = {e}; awiroh_Tuple{len(items)} {{ '
+                          + ', '.join(f'_{i}: {it.to(names[i])}' for i, it in enumerate(items)) + ' } }')
+    if all(i.frm for i in items):
+        m.frm = lambda e: '(' + ', '.join(it.frm(f'&{e}._{i}') for i, it in enumerate(items)) + ')'
+    m.take = lambda e: f'IrohSys.Take_{n}(ref {e})'
+    m.tosys = lambda e, a: f'IrohSys.ToSys_{n}({e}, {a})'
+    return m
+
+
+def m_std(rs, wr, rto, rfrm, cto, cfrm, pod=True, ref=True):
+    return M(rs, rs, wr, pod=pod, ref=ref, conv=(cto, cfrm),
+             to=lambda e: f'{rto}({e})', frm=lambda e: f'{rfrm}({e})',
+             take=cto, tosys=lambda e, a: cfrm(e))
+
+
+STD = {
+    'SocketAddr': m_std('std_net_SocketAddr', 'global::System.Net.IPEndPoint', 'socket_addr_to_ffi', 'socket_addr_from_ffi',
+                        lambda e: f'IrohSys.ToIPEndPoint({e})', lambda e: f'IrohSys.FromIPEndPoint({e})'),
+    'SocketAddrV4': m_std('std_net_SocketAddrV4', 'global::System.Net.IPEndPoint', 'socket_addr_v4_to_ffi', 'socket_addr_v4_from_ffi',
+                          lambda e: f'IrohSys.ToIPEndPoint({e})', lambda e: f'IrohSys.FromIPEndPointV4({e})'),
+    'SocketAddrV6': m_std('std_net_SocketAddrV6', 'global::System.Net.IPEndPoint', 'socket_addr_v6_to_ffi', 'socket_addr_v6_from_ffi',
+                          lambda e: f'IrohSys.ToIPEndPoint({e})', lambda e: f'IrohSys.FromIPEndPointV6({e})'),
+    'IpAddr': m_std('std_net_IpAddr', 'global::System.Net.IPAddress', 'ip_addr_to_ffi', 'ip_addr_from_ffi',
+                    lambda e: f'IrohSys.ToIPAddress({e})', lambda e: f'IrohSys.FromIPAddress({e})'),
+    'Ipv4Addr': M('std_net_IpAddr', 'std_net_IpAddr', 'global::System.Net.IPAddress', pod=True, ref=True,
+                  conv=(lambda e: f'IrohSys.ToIPAddress({e})', lambda e: f'IrohSys.FromIPAddress({e})'),
+                  to=lambda e: f'ip_addr_to_ffi(std::net::IpAddr::V4({e}))', frm=lambda e: f'ipv4_addr_from_ffi({e})',
+                  take=lambda e: f'IrohSys.ToIPAddress({e})', tosys=lambda e, a: f'IrohSys.FromIPAddress({e})'),
+    'Ipv6Addr': M('std_net_IpAddr', 'std_net_IpAddr', 'global::System.Net.IPAddress', pod=True, ref=True,
+                  conv=(lambda e: f'IrohSys.ToIPAddress({e})', lambda e: f'IrohSys.FromIPAddress({e})'),
+                  to=lambda e: f'ip_addr_to_ffi(std::net::IpAddr::V6({e}))', frm=lambda e: f'ipv6_addr_from_ffi({e})',
+                  take=lambda e: f'IrohSys.ToIPAddress({e})', tosys=lambda e, a: f'IrohSys.FromIPAddress({e})'),
+    'Duration': m_std('std_time_Duration', 'global::System.TimeSpan', 'duration_to_ffi', 'duration_from_ffi',
+                      lambda e: f'IrohSys.ToTimeSpan({e})', lambda e: f'IrohSys.FromTimeSpan({e})', ref=False),
+    'Instant': m_std('std_time_Duration', 'global::System.TimeSpan', 'instant_to_ffi', 'instant_from_ffi',
+                     lambda e: f'IrohSys.ToTimeSpan({e})', lambda e: f'IrohSys.FromTimeSpan({e})', ref=False),
+}
+
+STRINGLY = {'Error', 'JoinError', 'AnyError', 'Utf8Error', 'AddrParseError', 'Infallible', 'NoInitialCipherSuite',
+            'SignedPacketVerifyError', 'EncodingError', 'RemoteStateActorStoppedError', 'ParseError'}
+
+SKIP = object()
+
+
+def m_url():
+    m = m_string()
+    m.to = lambda e: f'awiroh_String::new(({e}).to_string())'
+    m.frm = lambda e: f'url::Url::parse(unsafe {{ ({e}).as_str() }}).expect("invalid URL")'
+    return m
+
+
+def m_stringly():
+    m = m_string()
+    m.err = True
+    m.to = lambda e: f'awiroh_String::new(({e}).to_string())'
+    m.frm = None
+    return m
+
+
