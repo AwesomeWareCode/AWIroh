@@ -600,3 +600,75 @@ def private_const(t, name):
     return None
 
 
+def error_members(t, vs):
+    msg = []
+    inner = []
+    for v in vs:
+        fs = mapped(v['fields'])
+        byname = {n: (prop_name(n, v['name'] + 'Body'), m) for (n, _, _, m) in fs}
+
+        def ref(n, v=v, byname=byname):
+            p, m = byname[n]
+            e = f'{v["name"]}.{p}'
+            return e + '.Value' if m.box else e
+        src = [(n, m) for (n, _, attrs, m) in fs if is_source(n, attrs, m)]
+        fmt = error_fmt(v['attrs'])
+        if fmt is not None and fmt[0] == 'fmt':
+            s = fmt[1]
+
+            def sub(mo):
+                k = mo.group(1)
+                k = '_' + k if k.isdigit() else k
+                if k not in byname:
+                    from consts import MODULE_CONSTS
+                    c = MODULE_CONSTS.get((t.path.split('::')[0], k))
+                    if c is not None:
+                        return '{IrohSys.' + c.sys + '}'
+                    lit = private_const(t, k)
+                    if lit is None:
+                        raise SystemExit(f'{t.path}::{v["name"]}: format names unknown field {k}')
+                    return lit.replace('{', '{{').replace('}', '}}')
+                return '{' + ref(k) + '}'
+            s = re.sub(r'(?<!\{)\{(:[^}]*)?\}(?!\})', '', s)
+            s = s.replace('\\', '\\\\').replace('"', '\\"')
+            s = re.sub(r'(?<!\{)\{([A-Za-z_0-9]+)(?::[^}]*)?\}(?!\})', sub, s)
+            expr = '$"' + s + '"'
+        elif fmt is not None and src:
+            expr = ref(src[0][0]) + '.ToString()!'
+        else:
+            expr = '"' + v['name'] + '"'
+        msg.append(f'            case Kind.{v["name"]}:')
+        msg.append(f'                return {expr};')
+        for (n, m) in src:
+            e = ref(n)
+            base = m.inner if m.box else m
+            if base.wr == 'string':
+                ie = f'new global::AWIroh.IrohException({e})'
+            elif base.wr == 'string?':
+                ie = f'({e} is null ? null : new global::AWIroh.IrohException({e}))'
+            elif BYWR.get(base.wr.rstrip('?')) is not None and BYWR[base.wr.rstrip('?')].is_error:
+                if base.wr.endswith('?'):
+                    ie = f'({e} is {{ }} __s ? global::AWIroh.IrohException.From(__s) : null)'
+                else:
+                    ie = f'global::AWIroh.IrohException.From({e})'
+            elif BYWR.get(base.wr.rstrip('?')) is not None and BYWR[base.wr.rstrip('?')].kind == 'opaque' and implements(BYWR[base.wr.rstrip('?')], 'Display'):
+                w = base.wr.rstrip('?')
+                if base.wr.endswith('?'):
+                    ie = f'({e} is {{ }} __s ? new global::AWIroh.IrohException<{w}>(__s, __s.ToString()!) : null)'
+                else:
+                    ie = f'new global::AWIroh.IrohException<{w}>({e}, {e}.ToString()!)'
+            else:
+                continue
+            inner.append(f'            case Kind.{v["name"]}:')
+            inner.append(f'                return {ie};')
+            break
+    o = ['', '    public override readonly string ToString()', '    {', '        switch (Tag)', '        {']
+    o += msg
+    o += ['            default:', '                return Tag.ToString();', '        }', '    }', '']
+    o += ['    public readonly global::System.Exception? ToInnerException()', '    {']
+    if inner:
+        o += ['        switch (Tag)', '        {'] + inner + ['        }']
+    o += ['        return null;', '    }']
+    return o
+
+
