@@ -484,3 +484,119 @@ def wr_type(t):
 DISPLAY_AS_NUMBER = set()
 
 
+def wr_tagged(t, doc):
+    vs = variants_of(t)
+    pod = is_pod(t)
+    bodies = [v for v in vs if mapped(v['fields'])]
+    for v in vs:
+        if v['name'] in ('Tag', 'Kind', t.name):
+            raise SystemExit(f'variant name clash in {t.path}: {v["name"]}')
+    o = list(doc)
+    o.append(f'public unsafe partial struct {t.name}' + (' : global::AWIroh.IIrohError' if t.is_error else ''))
+    o.append('{')
+    o.append('    public enum Kind : uint')
+    o.append('    {')
+    for v in vs:
+        o += xmldoc(v['docs'], '        ')
+        o.append(f'        {v["name"]} = IrohSys.{t.sys}_Tag.{v["name"]},')
+    o.append('    }')
+    for v in bodies:
+        o.append('')
+        bn = v['name'] + 'Body'
+        fs = mapped(v['fields'])
+        if pod:
+            o.append(f'    public unsafe struct {bn}')
+            o.append('    {')
+            o.append(f'        internal IrohSys.{t.sys}_{v["name"]}_Body inner;')
+            o.append('')
+            o.append(f'        internal {bn}(IrohSys.{t.sys}_{v["name"]}_Body inner)')
+            o.append('        {')
+            o.append('            this.inner = inner;')
+            o.append('        }')
+            for (n, docs, attrs, m) in fs:
+                o.append('')
+                o += xmldoc(docs, '        ')
+                tw, ts = m.conv
+                o.append(f'        public {m.wr} {prop_name(n, bn)}')
+                o.append('        {')
+                o.append(f'            readonly get {{ return {tw("inner." + n)}; }}')
+                o.append(f'            set {{ inner.{n} = {ts("value")}; }}')
+                o.append('        }')
+            o.append('    }')
+        else:
+            o.append(f'    public struct {bn}')
+            o.append('    {')
+            for i, (n, docs, attrs, m) in enumerate(fs):
+                if i:
+                    o.append('')
+                o += xmldoc(docs, '        ')
+                o.append(f'        public {m.wr} {prop_name(n, bn)};')
+            o.append('    }')
+    o.append('')
+    if pod:
+        o.append(f'    internal IrohSys.{t.sys} inner;')
+        o.append('')
+        o.append(f'    internal {t.name}(IrohSys.{t.sys} inner)')
+        o.append('    {')
+        o.append('        this.inner = inner;')
+        o.append('    }')
+        o.append('')
+        o.append('    public Kind Tag')
+        o.append('    {')
+        o.append('        readonly get { return (Kind)inner.tag; }')
+        o.append(f'        set {{ inner.tag = (IrohSys.{t.sys}_Tag)value; }}')
+        o.append('    }')
+        for v in bodies:
+            o.append('')
+            o += xmldoc(v['docs'], '    ')
+            o.append(f'    public {v["name"]}Body {v["name"]}')
+            o.append('    {')
+            o.append(f'        readonly get {{ return new {v["name"]}Body(inner.u.{v["name"]}); }}')
+            o.append(f'        set {{ inner.u.{v["name"]} = value.inner; }}')
+            o.append('    }')
+    else:
+        o.append('    public Kind Tag;')
+        for v in bodies:
+            o.append('')
+            o += xmldoc(v['docs'], '    ')
+            o.append(f'    public {v["name"]}Body {v["name"]};')
+        o += tagged_conv(t, vs)
+    if t.is_error:
+        o += error_members(t, vs)
+    o.append('}')
+    return o
+
+
+_CRATE_SRC = {}
+
+
+def crate_sources():
+    if not _CRATE_SRC:
+        import json, subprocess
+        host = re.search(r'^host: (\S+)', subprocess.run(['rustc', '-vV'], check=True, capture_output=True, text=True).stdout, re.M).group(1)
+        meta = json.loads(subprocess.run(['cargo', 'metadata', '--offline', '--format-version', '1', '--filter-platform', host], cwd=os.path.join(ROOT, 'native'),
+                                         check=True, capture_output=True, text=True).stdout)
+        for pk in meta['packages']:
+            _CRATE_SRC[pk['name']] = (os.path.dirname(pk['manifest_path']), [d['name'] for d in pk['dependencies']])
+    return _CRATE_SRC
+
+
+def private_const(t, name):
+    srcs = crate_sources()
+    pkg = t.path.split('::')[0].replace('_', '-')
+    if pkg not in srcs:
+        return None
+    pat = re.compile(r'\bconst\s+' + re.escape(name) + r'\s*:\s*[^=]+=\s*([0-9_]+|"(?:[^"\\]|\\.)*")\s*;')
+    for p in [pkg] + srcs[pkg][1]:
+        if p not in srcs:
+            continue
+        for d, _, files in os.walk(os.path.join(srcs[p][0], 'src')):
+            for f in sorted(files):
+                if f.endswith('.rs'):
+                    mo = pat.search(open(os.path.join(d, f)).read())
+                    if mo:
+                        v = mo.group(1)
+                        return v[1:-1].replace('\\"', '"') if v.startswith('"') else v.replace('_', '')
+    return None
+
+
