@@ -265,3 +265,116 @@ def mono_helpers(n, kind, a):
     return o
 
 
+def result_struct(n, a):
+    ok, err = a
+    o = [f'    public enum {n}_Tag : uint', '    {', '        Ok,', '        Err,', '    }', '',
+         '    [StructLayout(LayoutKind.Explicit)]', f'    public unsafe struct {n}_Union', '    {',
+         f'        [FieldOffset(0)] public {"awiroh_Unit" if ok is None else ok.cs} Ok;',
+         f'        [FieldOffset(0)] public {err.cs} Err;', '    }', '',
+         '    [StructLayout(LayoutKind.Sequential)]', f'    public struct {n}', '    {',
+         f'        public {n}_Tag tag;', f'        public {n}_Union u;', '    }']
+    return o
+
+
+def exception_for(m, e):
+    if m.wr == 'string':
+        return f'new global::AWIroh.IrohException({e})'
+    b = BYWR.get(m.wr)
+    if b is not None and b.kind == 'tagged' and b.is_error:
+        return f'global::AWIroh.IrohException.From({e})'
+    if b is not None and b.kind == 'opaque' and implements(b, 'Display'):
+        return f'new global::AWIroh.IrohException<{m.wr}>({e}, {e}.ToString()!)'
+    return f'new global::AWIroh.IrohException<{m.wr}>({e}, "{(b.name if b else m.wr)}")'
+
+
+def wr_handle(t):
+    s = f'IrohSys.{t.sys}'
+    o = [f'public sealed unsafe partial class {t.name} : global::System.IDisposable', '{',
+         '    private nint handle;',
+         '    private bool borrowed;', '',
+         f'    internal {t.name}({s}* handle)', '    {', '        this.handle = (nint)handle;', '    }', '',
+         f'    ~{t.name}()', '    {', '        Free();', '    }', '',
+         '    public void Dispose()', '    {', '        Free();', '        global::System.GC.SuppressFinalize(this);', '    }', '',
+         '    private void Free()', '    {',
+         '        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);', '        if (h != 0 && !borrowed)',
+         f'            IrohSys.{t.sys}_free(({s}*)h);', '    }', '',
+         f'    internal {s}* Ptr', '    {', '        get', '        {', '            nint h = handle;', '            if (h == 0)',
+         f'                throw new global::System.ObjectDisposedException(nameof({t.name}));',
+         f'            return ({s}*)h;', '        }', '    }', '',
+         f'    internal {s}* Release()', '    {',
+         '        if (borrowed)',
+         f'            throw new global::System.InvalidOperationException("This {t.name} is only borrowed for the duration of a callback, and can\'t be moved into iroh.");',
+         '        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);', '        if (h == 0)',
+         f'            throw new global::System.ObjectDisposedException(nameof({t.name}));',
+         '        global::System.GC.SuppressFinalize(this);', f'        return ({s}*)h;', '    }', '',
+         f'    internal static {t.wr} Take(ref {s}* p)', '    {', f'        var r = new {t.wr}(p);', '        p = null;', '        return r;', '    }', '',
+         f'    internal static {t.wr} Borrow({s}* p)', '    {', f'        var r = new {t.wr}(p);', '        r.borrowed = true;',
+         '        global::System.GC.SuppressFinalize(r);', '        return r;', '    }', '',
+         '    internal void Invalidate()', '    {', '        handle = 0;', '    }',
+         '}']
+    return o
+
+
+def record_conv(t):
+    fs = mapped(fields_of(t))
+    o = ['', f'    internal static {t.wr} Take(ref IrohSys.{t.sys} s)', '    {', f'        return new {t.wr}', '        {']
+    for (n, docs, attrs, m) in fs:
+        if m.take is None:
+            raise SystemExit(f"{t.path}.{n}: no take for {m.wr}")
+        o.append(f'            {prop_name(n, t.name)} = {m.take("s." + n)},')
+    o += ['        };', '    }', '', f'    internal IrohSys.{t.sys} ToSys(IrohSys.Arena a)', '    {',
+          f'        var r = new IrohSys.{t.sys}', '        {']
+    for (n, docs, attrs, m) in fs:
+        if not m.fixed:
+            o.append(f'            {n} = {m.tosys(prop_name(n, t.name), "a")},')
+    o.append('        };')
+    for (n, docs, attrs, m) in fs:
+        if m.fixed:
+            o.append(f'        global::System.MemoryExtensions.AsSpan({prop_name(n, t.name)}, 0, global::System.Math.Min({prop_name(n, t.name)}.Length, {m.fixed[1]})).CopyTo(global::System.Runtime.InteropServices.MemoryMarshal.CreateSpan(ref r.{n}[0], {m.fixed[1]}));')
+    o += ['        return r;', '    }']
+    return o
+
+
+def tagged_conv(t, vs):
+    o = ['', f'    internal static {t.wr} Take(ref IrohSys.{t.sys} s)', '    {', f'        var r = new {t.wr} {{ Tag = (Kind)s.tag }};',
+         '        switch (s.tag)', '        {']
+    for v in vs:
+        fs = mapped(v['fields'])
+        if not fs:
+            continue
+        o.append(f'            case IrohSys.{t.sys}_Tag.{v["name"]}:')
+        for (n, docs, attrs, m) in fs:
+            o.append(f'                r.{v["name"]}.{prop_name(n, v["name"] + "Body")} = {m.take("s.u." + v["name"] + "." + n)};')
+        o.append('                break;')
+    o += ['        }', '        return r;', '    }', '',
+          f'    internal readonly IrohSys.{t.sys} ToSys(IrohSys.Arena a)', '    {',
+          f'        var s = new IrohSys.{t.sys} {{ tag = (IrohSys.{t.sys}_Tag)Tag }};', '        switch (Tag)', '        {']
+    for v in vs:
+        fs = mapped(v['fields'])
+        if not fs:
+            continue
+        o.append(f'            case Kind.{v["name"]}:')
+        for (n, docs, attrs, m) in fs:
+            o.append(f'                s.u.{v["name"]}.{n} = {m.tosys(v["name"] + "." + prop_name(n, v["name"] + "Body"), "a")};')
+        o.append('                break;')
+    o += ['        }', '        return s;', '    }']
+    return o
+
+
+EXC_MEMBERS = {'Message', 'Source', 'Data', 'HelpLink', 'HResult', 'StackTrace', 'TargetSite', 'InnerException'}
+
+
+def prop_name(n, owner, is_exc=False):
+    if re.match(r'^_\d+$', n):
+        p = 'Item' + str(int(n[1:]) + 1)
+    else:
+        p = pascal(n)
+    if p == owner or (is_exc and p in EXC_MEMBERS):
+        p += 'Value'
+    return p
+
+
+def ns_of(t):
+    return t.ns
+
+
