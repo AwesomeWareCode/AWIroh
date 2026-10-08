@@ -378,3 +378,109 @@ def ns_of(t):
     return t.ns
 
 
+def wr_type(t):
+    o = []
+    doc = xmldoc(t.item['docs'], '')
+    if t.kind == 'opaque':
+        o += doc
+        o += wr_handle(t)
+    elif t.kind == 'cenum':
+        o += doc
+        o.append(f'public enum {t.name} : uint')
+        o.append('{')
+        for v in variants_of(t):
+            o += xmldoc(v['docs'], '    ')
+            o.append(f'    {v["name"]} = IrohSys.{t.sys}.{v["name"]},')
+        o.append('}')
+    elif t.kind == 'newtype':
+        o += doc
+        o.append(f'public unsafe partial struct {t.name}')
+        o.append('{')
+        o.append(f'    internal IrohSys.{t.sys} inner;')
+        o.append('')
+        o.append(f'    internal {t.name}(IrohSys.{t.sys} inner)')
+        o.append('    {')
+        o.append('        this.inner = inner;')
+        o.append('    }')
+        for (n, r, c, w) in NEWTYPE[t.path]:
+            o.append('')
+            if r == 'VarInt':
+                o.append(f'    public global::AWIroh.Endpoint.VarInt {pascal(n)}')
+                o.append('    {')
+                o.append(f'        readonly get {{ return new global::AWIroh.Endpoint.VarInt(inner.{n}); }}')
+                o.append(f'        set {{ inner.{n} = value.inner; }}')
+                o.append('    }')
+            elif c.endswith(']'):
+                ln = int(c[:-1].split('[')[1])
+                o.append(f'    public byte[] {pascal(n)}')
+                o.append('    {')
+                o.append('        readonly get')
+                o.append('        {')
+                o.append(f'            byte[] result = new byte[{ln}];')
+                o.append(f'            fixed (byte* src = inner.{n})')
+                o.append(f'                new ReadOnlySpan<byte>(src, {ln}).CopyTo(result);')
+                o.append('            return result;')
+                o.append('        }')
+                o.append('        set')
+                o.append('        {')
+                o.append(f'            if (value.Length != {ln})')
+                o.append(f'                throw new ArgumentException("expected {ln} bytes", nameof(value));')
+                o.append(f'            fixed (byte* dst = inner.{n})')
+                o.append(f'                value.CopyTo(new Span<byte>(dst, {ln}));')
+                o.append('        }')
+                o.append('    }')
+            else:
+                o.append(f'    public {w} {pascal(n)}')
+                o.append('    {')
+                o.append(f'        readonly get {{ return inner.{n}; }}')
+                o.append(f'        set {{ inner.{n} = value; }}')
+                o.append('    }')
+        if t.path in DISPLAY_AS_NUMBER:
+            o.append('')
+            o.append(f'    public override readonly string ToString()')
+            o.append('    {')
+            o.append(f'        return inner.{NEWTYPE[t.path][0][0]}.ToString();')
+            o.append('    }')
+        o.append('}')
+    elif t.kind == 'value' and is_pod(t):
+        o += doc
+        o.append(f'public unsafe partial struct {t.name}')
+        o.append('{')
+        o.append(f'    internal IrohSys.{t.sys} inner;')
+        o.append('')
+        o.append(f'    internal {t.name}(IrohSys.{t.sys} inner)')
+        o.append('    {')
+        o.append('        this.inner = inner;')
+        o.append('    }')
+        for (n, docs, attrs, m) in mapped(fields_of(t)):
+            o.append('')
+            o += xmldoc(docs, '    ')
+            p = prop_name(n, t.name)
+            tw, ts = m.conv
+            o.append(f'    public {m.wr} {p}')
+            o.append('    {')
+            o.append(f'        readonly get {{ return {tw("inner." + n)}; }}')
+            o.append(f'        set {{ inner.{n} = {ts("value")}; }}')
+            o.append('    }')
+        o.append('}')
+    elif t.kind == 'value':
+        o += doc
+        o.append(f'public sealed unsafe partial record {t.name}')
+        o.append('{')
+        first_ = True
+        for (n, docs, attrs, m) in mapped(fields_of(t)):
+            if not first_:
+                o.append('')
+            first_ = False
+            o += xmldoc(docs, '    ')
+            o.append(f'    public required {m.wr} {prop_name(n, t.name)} {{ get; init; }}')
+        o += record_conv(t)
+        o.append('}')
+    elif t.kind == 'tagged':
+        o += wr_tagged(t, doc)
+    return o
+
+
+DISPLAY_AS_NUMBER = set()
+
+
