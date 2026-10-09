@@ -175,3 +175,185 @@ def unref(t):
     return t, None
 
 
+def in_param(name, t, crate, generics, is_async, preset=None):
+    p = In()
+    rn = 'a_' + name
+    cn = '@' + name
+    inner, refk = unref(t)
+    k, v = first(inner)
+
+    from traits import closure_of, closure_param
+    clo = closure_of(t, crate, generics)
+    if clo is not None:
+        f = CURRENT_FN[0]
+        key = f'{f.owner.path}::{f.rust_name}' if f.owner else f'{f.module}::{f.rust_name}'
+        return closure_param(p, name, clo, key)
+
+    tr, wrap = param_trait(t, generics, crate)
+    if tr is not None and trait_bounds_of(inner, generics) is None:
+        if preset is None:
+            raise Skip(f'parameter {name}: {tr}')
+        from traits import choice_param
+        return choice_param(p, name, preset, wrap, is_async)
+    bounds = trait_bounds_of(inner, generics)
+    if bounds is not None:
+        names = [path_last(b) for b in bounds]
+        if tr is not None:
+            if preset is None:
+                raise Skip(f'parameter {name}: {tr}')
+            if isinstance(preset, str):
+                p.rs_arg = f'{PRESET_PATH}::{preset}'
+                p.cs_param = f'global::AWIroh.Endpoint.Presets.{preset} {cn}'
+                return p
+            from traits import choice_param
+            return choice_param(p, name, preset, wrap, is_async)
+        if 'Into' in names:
+            b = bounds[names.index('Into')]
+            target = angle_args(b)['args'][0]['type']
+            return in_param(name, target, crate, generics, is_async)
+        if 'AsRef' in names:
+            b = bounds[names.index('AsRef')]
+            target = angle_args(b)['args'][0]['type']
+            if first(target) == ('slice', {'primitive': 'u8'}):
+                return in_param(name, {'borrowed_ref': {'lifetime': None, 'is_mutable': False, 'type': target}}, crate, generics, is_async)
+            if first(target) == ('primitive', 'str'):
+                return in_param(name, {'borrowed_ref': {'lifetime': None, 'is_mutable': False, 'type': target}}, crate, generics, is_async)
+            raise Skip(f'parameter {name}: AsRef<{ty_str(target)}>')
+        if 'IntoIterator' in names:
+            item = assoc_output(bounds[names.index('IntoIterator')], 'Item')
+            if item is None:
+                raise Skip(f'parameter {name}: IntoIterator without an Item')
+            item = concrete(item, generics)
+            borrowed = first(item)[0] == 'borrowed_ref'
+            elem = first(item)[1]['type'] if borrowed else item
+            vec = {'resolved_path': {'path': 'Vec', 'id': None, 'args': {'angle_bracketed': {'args': [{'type': elem}], 'constraints': []}}}}
+            p = in_param(name, vec, crate, generics, is_async)
+            if borrowed:
+                p.rs_arg = f'{p.rs_arg}.iter()' + ('.map(|x| x.as_str())' if first(elem) == ('primitive', 'str') else '')
+            return p
+        if 'ToSocketAddr' in names:
+            return in_param(name, {'resolved_path': {'path': 'SocketAddr', 'id': None, 'args': None}}, crate, generics, is_async)
+        if names == ['ToString'] or names == ['Display']:
+            return in_param(name, {'borrowed_ref': {'lifetime': None, 'is_mutable': False, 'type': {'primitive': 'str'}}}, crate, generics, is_async)
+        raise Skip(f'parameter {name}: ' + '+'.join(names))
+
+    if k == 'slice' and first(v) == ('primitive', 'u8') and refk is not None:
+        mut = refk == '&mut'
+        p.rs_params = [f'{rn}_ptr: *{"mut" if mut else "const"} u8', f'{rn}_len: usize']
+        p.cs_sys = [f'byte* {rn}_ptr', f'nuint {rn}_len']
+        if is_async:
+            p.rs_prep.append(f'let {rn}_ptr = crate::rt::SendPtr({rn}_ptr as *mut u8);')
+            p.rs_inner.append(f'let {rn} = unsafe {{ slice_from_raw{"_mut" if mut else ""}({rn}_ptr.get(), {rn}_len) }};')
+            p.cs_param = f'global::System.{"Memory" if mut else "ReadOnlyMemory"}<byte> {cn}'
+            p.cs_prep.append(f'byte* __{rn} = __op.Pin({cn});')
+            p.cs_args = [f'__{rn}', f'(nuint){cn}.Length']
+        else:
+            p.rs_inner.append(f'let {rn} = unsafe {{ slice_from_raw{"_mut" if mut else ""}({rn}_ptr, {rn}_len) }};')
+            p.cs_param = f'global::System.{"Span" if mut else "ReadOnlySpan"}<byte> {cn}'
+            p.cs_fixed.append(f'fixed (byte* __{rn} = {cn})')
+            p.cs_args = [f'__{rn}', f'(nuint){cn}.Length']
+        p.rs_arg = rn
+        return p
+
+    if k == 'resolved_path':
+        c2, it = canon(crate, v['id'])
+        b = BYKEY.get((c2, it['id'])) if it is not None and '_ext' not in it else None
+        if b is None and path_last(v) == 'Arc':
+            a0 = angle_args(v)['args'][0]['type']
+            ik, iv = first(a0)
+            if ik == 'resolved_path':
+                c3, it3 = canon(crate, iv['id'])
+                b3 = BYKEY.get((c3, it3['id'])) if it3 is not None and '_ext' not in it3 else None
+                if b3 is not None and b3.kind == 'opaque':
+                    if not implements(b3, 'Clone'):
+                        raise Skip(f'parameter {name}: Arc<{b3.name}> needs Clone')
+                    p.rs_params = [f'{rn}: *const {b3.sys}']
+                    p.cs_sys = [f'{b3.sys}* {rn}']
+                    p.rs_prep.append(f'let {rn} = std::sync::Arc::new(unsafe {{ (*{rn}).clone() }});')
+                    p.rs_arg = rn
+                    p.cs_param = f'{b3.wr} {cn}'
+                    p.cs_args = [f'{"__op" if is_async else "__a"}.Keep({cn}).Ptr']
+                    return p
+        if b is not None and b.kind == 'opaque':
+            p.cs_param = f'{b.wr} {cn}'
+            if refk is None:
+                p.rs_params = [f'{rn}: *mut {b.sys}']
+                p.cs_sys = [f'{b.sys}* {rn}']
+                p.rs_prep.append(f'let {rn} = unsafe {{ *Box::from_raw({rn}) }};')
+                p.rs_arg = rn
+                p.cs_args = [f'{cn}.Release()']
+                return p
+            mut = refk == '&mut'
+            p.rs_params = [f'{rn}: *{"mut" if mut else "const"} {b.sys}']
+            p.cs_sys = [f'{b.sys}* {rn}']
+            if is_async:
+                if not mut and implements(b, 'Clone'):
+                    p.rs_prep.append(f'let {rn} = unsafe {{ (*{rn}).clone() }};')
+                    p.rs_arg = f'&{rn}'
+                else:
+                    p.rs_prep.append(f'let {rn} = crate::rt::SendPtr({rn} as *mut {b.sys});')
+                    p.rs_inner.append(f'let {rn} = unsafe {{ &{"mut " if mut else ""}*{rn}.get() }};')
+                    p.rs_arg = rn
+                p.cs_args = [f'__op.Keep({cn}).Ptr']
+            else:
+                p.rs_inner.append(f'let {rn} = unsafe {{ &{"mut " if mut else ""}*{rn} }};')
+                p.rs_arg = rn
+                p.cs_args = [f'__a.Keep({cn}).Ptr']
+            return p
+
+    if k == 'array' and first(v['type']) == ('primitive', 'u8'):
+        n = int(v['len'])
+        p.rs_params = [f'{rn}_ptr: *const u8']
+        p.cs_sys = [f'byte* {rn}_ptr']
+        p.rs_prep.append(f'let {rn} = unsafe {{ *({rn}_ptr as *const [u8; {n}]) }};')
+        p.rs_arg = f'&{rn}' if refk else rn
+        p.cs_param = f'byte[] {cn}'
+        p.cs_prep.append(f'if ({cn}.Length != {n}) throw new global::System.ArgumentException("expected {n} bytes", nameof({cn}));')
+        p.cs_fixed.append(f'fixed (byte* __{rn} = {cn})')
+        p.cs_args = [f'__{rn}']
+        if is_async:
+            raise Skip(f'parameter {name}: array in an async call')
+        return p
+    if refk == '&mut':
+        raise Skip(f'parameter {name}: &mut {ty_str(inner)}')
+    m = m_vec(mt(v, crate)) if k == 'slice' else mt(inner, crate)
+    if m is not SKIP and (m.tosys is None or m.take is None):
+        raise Skip(f'parameter {name}: {ty_str(inner)} has no C# conversion')
+    if m is SKIP:
+        raise Skip(f'parameter {name}: {ty_str(inner)}')
+    if m.frm is None:
+        raise Skip(f'parameter {name}: {ty_str(inner)} can\'t be built from C#')
+    if m.ptr:
+        if m.opaque is None:
+            raise Skip(f'parameter {name}: {ty_str(inner)} (boxed)')
+        p.rs_params = [f'{rn}: *mut {m.opaque.sys}']
+        p.cs_sys = [f'{m.opaque.sys}* {rn}']
+        p.rs_prep.append(f'let {rn} = std::mem::ManuallyDrop::new(awiroh_Box({rn}));')
+        src = f'&*{rn}'
+        by_value = True
+    else:
+        by_value = m.pod
+        p.rs_params = [f'{rn}: {m.rs if by_value else "*const " + m.rs}']
+        p.cs_sys = [f'{m.cs} {rn}' if by_value else f'{m.cs}* {rn}']
+        src = f'&{rn}' if by_value else f'unsafe {{ &*{rn} }}'
+    p.rs_prep.append(f'let {rn} = {m.frm(src)};')
+    if refk is not None:
+        sv = first(inner)
+        if sv[0] == 'primitive' and sv[1] == 'str' and first(t)[1].get('lifetime') == "'static":
+            p.rs_arg = f'Box::leak({rn}.into_boxed_str())'
+        elif sv[0] == 'primitive' and sv[1] == 'str':
+            p.rs_arg = f'{rn}.as_str()'
+        else:
+            p.rs_arg = f'&{rn}'
+    else:
+        p.rs_arg = rn
+    p.cs_param = f'{m.wr} {cn}'
+    arena = '__a'
+    if by_value:
+        p.cs_args = [m.tosys(cn, arena)]
+    else:
+        p.cs_prep.append(f'var __{rn} = {m.tosys(cn, arena)};')
+        p.cs_args = [f'&__{rn}']
+    return p
+
+
