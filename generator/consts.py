@@ -182,3 +182,50 @@ def cs_string(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n') + '"'
 
 
+PRIM_CS = {k: v[1] for k, v in PRIM.items()}
+
+
+def sys_const(c):
+    kind, d = const_shape(c)
+    doc = xmldoc(c.docs, '    ')
+    if kind == 'str':
+        s = bytes.fromhex(c.value).decode('utf-8')
+        return doc + [f'    public const string {c.sys} = {cs_string(s)};']
+    if kind == 'bytes':
+        items = ', '.join(f'0x{b:02x}' for b in bytes.fromhex(c.value))
+        return doc + [f'    public static global::System.ReadOnlySpan<byte> {c.sys} => new byte[] {{ {items} }};']
+    if kind == 'int':
+        return doc + [f'    public const {PRIM_CS[d]} {c.sys} = {c.value};']
+    if kind == 'duration':
+        secs, nanos = c.value.split()
+        return doc + [f'    public static readonly std_time_Duration {c.sys} = new std_time_Duration {{ secs = {secs}, nanos = {nanos} }};']
+    if kind == 'self' and d.kind == 'newtype':
+        field = NEWTYPE[d.path][0][0]
+        return doc + [f'    public static readonly {d.sys} {c.sys} = new {d.sys} {{ {field} = {c.value} }};']
+    if kind == 'self' and d.kind == 'cenum':
+        return doc + [f'    public const {d.sys} {c.sys} = {d.sys}.{c.value};']
+    if kind == 'self_slice':
+        items = ', '.join(f'{d.sys}.{v}' for v in c.value.split())
+        return doc + [f'    public static readonly {d.sys}[] {c.sys} = {{ {items} }};']
+
+
+def wr_const(c, indent):
+    kind, d = const_shape(c)
+    doc = xmldoc(c.docs, indent)
+    n = screaming_to_pascal(c.name)
+    if kind == 'str':
+        return doc + [f'{indent}public const string {n} = IrohSys.{c.sys};']
+    if kind == 'bytes':
+        return doc + [f'{indent}public static global::System.ReadOnlySpan<byte> {n} => IrohSys.{c.sys};']
+    if kind == 'int':
+        return doc + [f'{indent}public const {PRIM_CS[d]} {n} = IrohSys.{c.sys};']
+    if kind == 'duration':
+        return doc + [f'{indent}public static readonly global::System.TimeSpan {n} = IrohSys.ToTimeSpan(IrohSys.{c.sys});']
+    if kind == 'self' and d.kind == 'newtype':
+        return doc + [f'{indent}public static readonly {d.wr} {n} = new {d.wr}(IrohSys.{c.sys});']
+    if kind == 'self' and d.kind == 'cenum':
+        return doc + [f'{indent}public const {d.wr} {n} = ({d.wr})IrohSys.{c.sys};']
+    if kind == 'self_slice':
+        return doc + [f'{indent}public static readonly {d.wr}[] {n} = global::System.Array.ConvertAll(IrohSys.{c.sys}, v => ({d.wr})v);']
+
+
