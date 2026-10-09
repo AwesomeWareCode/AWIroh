@@ -538,3 +538,136 @@ def has_lifetime(b):
     return any('lifetime' in g['kind'] for g in v.get('generics', {}).get('params', []))
 
 
+def has_own_methods(b):
+    d = J[b.key[0]]
+    _, v = first(b.item['inner'])
+    for iid in v.get('impls', []):
+        im = d['index'][str(iid)]['inner']['impl']
+        if im['trait'] is None and any('function' in d['index'][str(x)]['inner'] for x in im['items']):
+            return True
+    return False
+
+
+def returned_future(ret_t, crate):
+    if ret_t is None:
+        return None
+    k, v = first(ret_t)
+    if k == 'impl_trait':
+        for b in v:
+            if 'trait_bound' in b and path_last(b['trait_bound']['trait']) == 'Future':
+                return ('impl', assoc_output(b['trait_bound']['trait'], 'Output'), crate)
+        return None
+    if k != 'resolved_path' or v['id'] is None:
+        return None
+    c2, it = canon(crate, v['id'])
+    if it is None or '_ext' in it:
+        return None
+    b = BYKEY.get((c2, it['id']))
+    if b is None or b.kind != 'opaque':
+        return None
+    out, d = future_output(b)
+    if out is None or has_own_methods(b):
+        return None
+    return ('type', out, b.key[0])
+
+
+def impl_applies(im):
+    for a in angle_args(first(im['for'])[1]).get('args', []) if first(im['for'])[0] == 'resolved_path' else []:
+        if 'type' in a:
+            ak, av = first(a['type'])
+            if ak == 'resolved_path' and path_last(av) not in IMPL_ARGS_OK:
+                return False
+    return True
+
+
+def impl_trait_fns(t, trait, rp):
+    from traits import TRAITS
+    tr = TRAITS[trait]
+    out = []
+    for me in tr.methods:
+        try:
+            sk, _ = self_kind_of(me.sig)
+        except Skip as e:
+            SKIPPED.append((f'{t.path}::{me.name} ({trait})', str(e)))
+            continue
+        if isinstance(t, DynT):
+            recv = {'ref': '&**{0}', 'mut': '&mut **{0}'}.get(sk)
+            if recv is None:
+                SKIPPED.append((f'{t.path}::{me.name}', f'self: {sk} on a trait object'))
+                continue
+            call = lambda this, args, n=me.name, recv=recv: f'{tr.path_rs}::{n}({", ".join([recv.format(this)] + args)})'
+        else:
+            call = lambda this, args, n=me.name: f'<{rp} as {tr.path_rs}>::{n}({", ".join([this] + args)})'
+        f = Fn(t, me.name, me.docs, me.sig, me.generics, me.async_kind is not None, tr.crate, call,
+               f'{t.sys}_{trait}_{me.name}', pascal(me.name), self_kind=sk, ret_t=me.sig['output'], static=False)
+        f.deprecation = None
+        f.is_unsafe = False
+        f.iface = trait
+        out.append(f)
+    return out
+
+
+def collect():
+    fns = []
+    for t in TYPES.values():
+        d = J[t.key[0]]
+        _, v = first(t.item['inner'])
+        rp = rust_type_path(t)
+        traits_seen = {}
+        for iid in v.get('impls', []):
+            im = d['index'][str(iid)]['inner']['impl']
+            if im.get('is_synthetic') or im.get('blanket_impl') is not None or not impl_applies(im):
+                continue
+            tr = path_last(im['trait']) if im['trait'] is not None else None
+            if tr is None:
+                for x in im['items']:
+                    xi = d['index'][str(x)]
+                    if 'function' not in xi['inner'] or xi['visibility'] != 'public':
+                        continue
+                    if cfg_disabled(xi) or cfg_disabled(d['index'][str(iid)]):
+                        SKIPPED.append((f'{t.path}::{xi["name"]}', 'behind a disabled cargo feature'))
+                        continue
+                    f = xi['inner']['function']
+                    gens = {'params': im['generics']['params'] + f['generics']['params'],
+                            'where_predicates': im['generics']['where_predicates'] + f['generics']['where_predicates']}
+                    try:
+                        sk, _ = self_kind_of(f['sig'])
+                    except Skip as e:
+                        SKIPPED.append((f'{t.path}::{xi["name"]}', str(e)))
+                        continue
+                    name = xi['name']
+                    trs = [param_trait(pt, gens, t.key[0])[0] for _, pt in f['sig']['inputs']]
+                    trs = [x for x in trs if x is not None]
+                    if len(trs) > 1:
+                        SKIPPED.append((f'{t.path}::{xi["name"]}', 'more than one trait-typed parameter'))
+                        continue
+                    for preset in (choices_for(trs[0]) if trs else [None]):
+                        call = (lambda this, args, name=name: f'{this}.{name}({", ".join(args)})') if sk else \
+                               (lambda this, args, name=name, rp=rp: f'{rp}::{name}({", ".join(args)})')
+                        fns.append(Fn(t, name, xi['docs'], f['sig'], gens, f['header']['is_async'], t.key[0], call,
+                                      f'{t.sys}_{name}' + (f'_{choice_name(preset)}' if preset else ''), pascal(name),
+                                      self_kind=sk, ret_t=f['sig']['output'], static=sk is None, preset=preset))
+                        fns[-1].deprecation = xi.get('deprecation')
+                        fns[-1].is_unsafe = f['header']['is_unsafe']
+                continue
+            from traits import IMPLEMENTABLE
+            if tr in IMPLEMENTABLE and t.kind == 'opaque':
+                fns += impl_trait_fns(t, tr, rp)
+                continue
+            fns += trait_fns(t, tr, im, d, rp, traits_seen)
+        if isinstance(t, DynT):
+            fns += impl_trait_fns(t, t.dyn_trait, rp)
+    for (crate, it, path) in module_functions():
+        if cfg_disabled(it):
+            SKIPPED.append(('::'.join(path), 'behind a disabled cargo feature'))
+            continue
+        f = it['inner']['function']
+        rp = '::'.join(path)
+        fns.append(Fn(None, path[-1], it['docs'], f['sig'], f['generics'], f['header']['is_async'], crate,
+                      lambda this, args, rp=rp: f'{rp}({", ".join(args)})', '_'.join(path), pascal(path[-1]),
+                      ret_t=f['sig']['output'], static=True, module=ns_for(mods_of(path))))
+        fns[-1].deprecation = it.get('deprecation')
+        fns[-1].is_unsafe = f['header']['is_unsafe']
+    return fns
+
+
