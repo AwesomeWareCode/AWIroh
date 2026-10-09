@@ -357,3 +357,184 @@ def in_param(name, t, crate, generics, is_async, preset=None):
     return p
 
 
+def dyn_handle_of(t):
+    k, v = first(t)
+    if k != 'resolved_path' or path_last(v) != 'Box' or not angle_args(v):
+        return None
+    ik, iv = first(angle_args(v)['args'][0]['type'])
+    if ik != 'dyn_trait':
+        return None
+    names = [path_last(x['trait']) for x in iv['traits']]
+    for d in TYPES.values():
+        if isinstance(d, DynT) and d.dyn_trait in names:
+            return d
+    return None
+
+
+def out_conv(t, crate, generics):
+    if t is None:
+        return None, None
+    d = dyn_handle_of(t)
+    if d is not None:
+        m = m_bound(d)
+        return m, m.to
+    k, v = first(t)
+    if k == 'tuple' and not v:
+        return None, None
+    if k == 'borrowed_ref':
+        it = v['type']
+        ik, iv = first(it)
+        if ik == 'slice':
+            m = m_vec(mt(iv, crate))
+            if m.to is None:
+                raise Skip(f'return &[{ty_str(iv)}]')
+            return m, lambda e: m.to(f'{e}.to_vec()')
+        if ik == 'primitive' and iv == 'str':
+            m = m_string()
+            return m, lambda e: m.to(e)
+        if ik == 'array':
+            return out_conv(it, crate, generics)
+        m = mt(it, crate)
+        if m is SKIP or m.to is None:
+            raise Skip(f'return &{ty_str(it)}')
+        if m.opaque is not None and not implements(m.opaque, 'Clone'):
+            raise Skip(f'return &{m.opaque.name} needs Clone')
+        if m.byref:
+            return m, lambda e: m.to(f'(*{e})')
+        return m, lambda e: m.to(f'{e}.clone()')
+    if k == 'tuple' and v:
+        parts = [out_conv(x, crate, generics) for x in v]
+        if any(pm is None for pm, _ in parts):
+            raise Skip('return tuple with ()')
+        m = m_tuple([pm for pm, _ in parts])
+        names = [f't{i}' for i in range(len(parts))]
+        return m, lambda e: (f'{{ let ({", ".join(names)}) = {e}; awiroh_Tuple{len(parts)} {{ '
+                             + ', '.join(f'_{i}: {pc(names[i])}' for i, (_, pc) in enumerate(parts)) + ' } }')
+    if k == 'array':
+        m = m_vec(mt(v['type'], crate))
+        if m.to is None:
+            raise Skip(f'return [{ty_str(v["type"])}; N]')
+        return m, lambda e: f'awiroh_Vec::new({e}.to_vec())'
+    if k == 'impl_trait':
+        bounds = [b['trait_bound']['trait'] for b in v if 'trait_bound' in b]
+        names = [path_last(b) for b in bounds]
+        if 'Watcher' in names:
+            from traits import watcher_m
+            m = watcher_m(assoc_output(bounds[names.index('Watcher')], 'Value'), crate)
+            return m, m.to
+        if 'Stream' in names:
+            from traits import rstream_m
+            m = rstream_m(assoc_output(bounds[names.index('Stream')], 'Item'), crate)
+            return m, m.to
+        if 'Display' in names:
+            m = m_string()
+            return m, lambda e: f'awiroh_String::new(({e}).to_string())'
+        if 'Iterator' in names:
+            item_t = assoc_output(bounds[names.index('Iterator')], 'Item')
+            im, ic = out_conv(item_t, crate, generics)
+            if im is None:
+                raise Skip('return impl Iterator<Item = ()>')
+            m = m_vec(im)
+            return m, lambda e: f'awiroh_Vec::new({e}.map(|x| {ic("x")}).collect())'
+        raise Skip('return impl ' + '+'.join(names))
+    if k == 'resolved_path':
+        last = path_last(v)
+        args = angle_args(v)['args']
+        if last == 'BoxStream' and args:
+            from traits import rstream_m
+            m = rstream_m(args[0]['type'], crate)
+            return m, m.to
+        if last == 'Option' and args and first(args[0]['type'])[0] == 'resolved_path' and path_last(first(args[0]['type'])[1]) == 'BoxStream':
+            from traits import rstream_m
+            m = m_option(rstream_m(angle_args(first(args[0]['type'])[1])['args'][0]['type'], crate))
+            return m, m.to
+        if last == 'Result' and args:
+            okm, okc = out_conv(args[0]['type'], crate, generics)
+            errm, errc = out_conv(args[1]['type'], crate, generics) if len(args) > 1 else (None, None)
+            if errm is None:
+                raise Skip('return Result<_, ()>')
+            m = m_result(okm, errm)
+            okc2 = okc if okm is not None else (lambda e: 'awiroh_Unit::default()')
+            return m, lambda e: f'awiroh_Result::new({e}.map(|v| {okc2("v")}).map_err(|e| {errc("e")}))'
+        if last == 'Option' and args:
+            a0 = args[0]['type']
+            direct = None
+            if first(a0)[0] != 'borrowed_ref':
+                try:
+                    direct = mt(t, crate)
+                except Unmapped:
+                    direct = None
+                if direct is SKIP or (direct is not None and (direct.to is None or direct.take is None)):
+                    direct = None
+            if first(a0)[0] == 'borrowed_ref' or direct is None:
+                im, ic = out_conv(a0, crate, generics)
+                m = m_option(im)
+                if m.to is None:
+                    raise Skip(f'return Option<{ty_str(a0)}>')
+                if im.ptr:
+                    return m, lambda e: f'match {e} {{ Some(x) => {ic("x")}, None => awiroh_Box::null() }}'
+                return m, lambda e: f'awiroh_Option::new({e}.map(|x| {ic("x")}))'
+    m = mt(t, crate)
+    if m is SKIP or m.to is None or m.take is None:
+        raise Skip(f'return {ty_str(t)}')
+    return m, m.to
+
+
+class Fn:
+    def __init__(self, owner, rust_name, docs, sig, generics, is_async, crate, call, export, cs_name,
+                 self_kind=None, ret_t=None, static=False, module=None, trait=None, preset=None, trait_args=None):
+        self.owner = owner
+        self.rust_name = rust_name
+        self.docs = docs
+        self.sig = sig
+        self.generics = generics
+        self.is_async = is_async
+        self.crate = crate
+        self.call = call
+        self.export = export
+        self.cs_name = cs_name
+        self.self_kind = self_kind
+        self.ret_t = ret_t
+        self.static = static
+        self.module = module
+        self.trait = trait
+        self.preset = preset
+        self.iface = None
+        self.deprecation = None
+        self.is_unsafe = False
+
+
+def self_kind_of(sig):
+    if not sig['inputs']:
+        return None, []
+    n, t = sig['inputs'][0]
+    if n != 'self':
+        return None, sig['inputs']
+    k, v = first(t)
+    if k == 'generic' and v == 'Self':
+        return 'value', sig['inputs'][1:]
+    if k == 'borrowed_ref' and first(v['type']) == ('generic', 'Self'):
+        return ('mut' if v['is_mutable'] else 'ref'), sig['inputs'][1:]
+    if k == 'resolved_path' and path_last(v) == 'Arc' and first(angle_args(v)['args'][0]['type']) == ('generic', 'Self'):
+        return 'arc', sig['inputs'][1:]
+    raise Skip('self: ' + ty_str(t))
+
+
+def future_output(b):
+    d = J[b.key[0]]
+    _, v = first(b.item['inner'])
+    for iid in v.get('impls', []):
+        im = d['index'][str(iid)]['inner']['impl']
+        if im['trait'] is not None and path_last(im['trait']) in ('Future', 'IntoFuture') and im.get('blanket_impl') is None:
+            for x in im['items']:
+                xi = d['index'][str(x)]
+                if 'assoc_type' in xi['inner'] and xi['name'] == 'Output':
+                    return xi['inner']['assoc_type']['type'], d
+    return None, None
+
+
+def has_lifetime(b):
+    _, v = first(b.item['inner'])
+    return any('lifetime' in g['kind'] for g in v.get('generics', {}).get('params', []))
+
+
