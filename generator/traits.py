@@ -179,3 +179,181 @@ def future_of(t):
     return None
 
 
+def implementable_in(t):
+    k, v = first(t)
+    if k == 'impl_trait':
+        for b in v:
+            if 'trait_bound' in b:
+                n = path_last(b['trait_bound']['trait'])
+                if n in IMPLEMENTABLE:
+                    return n, 'impl'
+    if path_name(t) == 'Box':
+        ik, iv = first(type_args(t)[0])
+        if ik == 'dyn_trait':
+            for x in iv['traits']:
+                n = path_last(x['trait'])
+                n = DYN_ALIAS.get(n, n)
+                if n in IMPLEMENTABLE:
+                    return n, 'box'
+    return None
+
+
+def arg_of(name, t, crate, generics, is_async):
+    a = Arg()
+    a.name = name.lstrip('_') or name
+    a.rs_name = name
+    try:
+        m, conv = out_conv(t, crate, generics)
+    except (Skip, Unmapped):
+        m = None
+    if m is not None:
+        a.kind = 'value'
+        a.m, a.conv = m, conv
+        a.copy = first(t)[0] == 'borrowed_ref' or (m.pod and m.opaque is None)
+        return a
+    inner, refk = unref(t)
+    b = bound_of(inner, crate)
+    if refk == '&' and b is not None and b.kind == 'opaque':
+        if is_async:
+            raise Skip(f'parameter {name}: borrowed {b.name} in an async method')
+        a.kind = 'borrow'
+        a.b = b
+        a.copy = True
+        return a
+    raise Skip(f'parameter {name}: {ty_str(t)}')
+
+
+def ret_of(t, crate, generics):
+    r = Ret()
+    if t is None or first(t) == ('tuple', []):
+        r.kind = 'unit'
+        return r
+    imp = implementable_in(t)
+    if imp is not None:
+        r.kind = 'trait'
+        r.trait, r.wrap = imp
+        return r
+    if path_name(t) == 'BoxIter':
+        r.kind = 'iter'
+        r.m = m_vec(mt(type_args(t)[0], crate))
+        if r.m.frm is None:
+            raise Skip('iterator of unconvertible items')
+        return r
+    if path_name(t) == 'Option' and path_name(type_args(t)[0]) == 'BoxStream':
+        r.kind = 'cstream'
+        r.stream = cstream_for(type_args(type_args(t)[0])[0], crate)
+        return r
+    b = bound_of(t, crate)
+    if b is not None and b.kind == 'opaque':
+        r.kind = 'handle'
+        r.b = b
+        return r
+    m = mt(t, crate)
+    if m is SKIP or m.frm is None or m.tosys is None:
+        raise Skip(f'return {ty_str(t)}')
+    r.kind = 'value'
+    r.m = m
+    return r
+
+
+def default_uses_self(it):
+    span = it.get('span')
+    if not span or not os.path.exists(span['filename']):
+        return False
+    lines = open(span['filename']).read().split('\n')[span['begin'][0] - 1:span['end'][0]]
+    text = '\n'.join(lines)
+    body = text[text.find('{', text.find(')')) + 1:] if ')' in text else ''
+    return re.search(r'\bself\b', body) is not None
+
+
+def analyse(tr, it):
+    d = J[tr.crate]
+    f = it['inner']['function']
+    me = Method()
+    me.name = it['name']
+    me.docs = it['docs']
+    me.has_body = f['has_body'] and not default_uses_self(it)
+    me.generics = f['generics']
+    me.sig = f['sig']
+    me.self_t = f['sig']['inputs'][0][1]
+    sk, sv = first(me.self_t)
+    me.self_kind = 'value' if sk == 'generic' else (path_last(sv).lower() if sk == 'resolved_path' else 'ref')
+    params = f['sig']['inputs'][1:]
+    out = f['sig']['output']
+    me.native = None
+    if path_name(out) == 'Box' and first(type_args(out)[0])[0] == 'dyn_trait' and \
+            [path_last(x['trait']) for x in first(type_args(out)[0])[1]['traits']] == ['Any']:
+        me.native = 'self'
+        me.args, me.ret, me.async_kind, me.fallible = [], None, None, False
+        return me
+    fut = future_of(out)
+    me.async_kind = fut[0] if fut else None
+    me.out_t = fut[1] if fut else out
+    me.fallible = path_name(me.out_t) == 'Result'
+    if me.fallible:
+        ok_t, err_t = type_args(me.out_t)
+        eb = bound_of(err_t, tr.crate)
+        if eb is None or eb.path not in ERR_FROM_MSG:
+            raise Skip(f'error type {ty_str(err_t)}')
+        me.err = ERR_FROM_MSG[eb.path]
+        me.ret = ret_of(ok_t, tr.crate, me.generics)
+    else:
+        me.ret = ret_of(me.out_t, tr.crate, me.generics)
+    me.args = [arg_of(n, t, tr.crate, me.generics, me.async_kind is not None) for n, t in params]
+    return me
+
+
+def find_trait(crate, name):
+    d = J[crate]
+    for k, v in d['index'].items():
+        if 'trait' in v['inner'] and v['name'] == name and v.get('crate_id') == 0:
+            return v
+    raise SystemExit(f'no trait {name}')
+
+
+def collect_traits():
+    out = OrderedDict()
+    for name, (crate, path) in IMPLEMENTABLE.items():
+        tr = Trait()
+        tr.name, tr.crate, tr.path = name, crate, path
+        tr.item = find_trait(crate, name)
+        tr.docs = tr.item['docs']
+        mods = mods_of(path.split('::'))
+        tr.ns = ns_for(mods)
+        tr.sys = '_'.join(path.split('::'))
+        tr.vt = tr.sys + '_VTable'
+        tr.adapter = tr.sys + '_Adapter'
+        tr.dummy = tr.sys + '_Default'
+        tr.cs_iface = f'global::{tr.ns}.{name}'
+        tr.path_rs = RUST_TRAIT_PATHS.get(path, path)
+        tr.cs_adapter = f'global::{tr.ns}.{name}Adapter'
+        tr.methods = []
+        tr.natives = []
+        tr.items = [J[crate]['index'][str(i)] for i in tr.item['inner']['trait']['items']]
+        out[name] = tr
+    for tr in out.values():
+        for it in tr.items:
+            if 'function' not in it['inner']:
+                continue
+            try:
+                me = analyse(tr, it)
+            except (Skip, Unmapped) as e:
+                raise SystemExit(f'{tr.path}::{it["name"]}: {e}')
+            (tr.natives if me.native else tr.methods).append(me)
+    return out
+
+
+TRAITS = OrderedDict()
+
+
+def cstream_for(item_t, crate):
+    ok_t, err_t = type_args(item_t)
+    eb = bound_of(err_t, crate)
+    ob = bound_of(ok_t, crate)
+    if eb is None or eb.path not in ERR_FROM_MSG or ob is None or ob.kind != 'opaque':
+        raise Skip('stream item')
+    n = 'awiroh_CStream_' + ob.sys
+    STREAMS.setdefault(n, ('c', ob, ERR_FROM_MSG[eb.path], rs_ty(item_t, crate)))
+    return n
+
+
