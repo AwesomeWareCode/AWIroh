@@ -809,3 +809,133 @@ class Bound:
     pass
 
 
+def bind(f):
+    CURRENT_SELF[0] = f.owner
+    CURRENT_FN[0] = f
+    crate = getattr(f, 'crate_override', None) or f.crate
+    _, params = self_kind_of(f.sig) if f.sig['inputs'] and f.sig['inputs'][0][0] == 'self' else (None, f.sig['inputs'])
+    if f.trait is not None:
+        params = [p for p in f.sig['inputs'] if p[0] != 'self']
+    ret_t = f.ret_t
+    is_async = f.is_async
+    fut = None if is_async else returned_future(ret_t, f.crate)
+    if fut is not None:
+        is_async = True
+        ret_t = fut[1]
+        crate = fut[2]
+    if f.owner is not None and f.owner.kind != 'opaque' and f.self_kind == 'mut':
+        raise Skip('&mut self on a value type')
+    ins = [in_param(n, t, f.crate, f.generics, is_async, f.preset) for (n, t) in params]
+    this = In()
+    o = f.owner
+    if f.self_kind is not None:
+        if o.kind == 'opaque':
+            this.rs_params = [f'this: *{"mut" if f.self_kind != "ref" else "const"} {o.sys}']
+            this.cs_sys = [f'{o.sys}* self']
+            if f.self_kind == 'value':
+                this.rs_prep.append('let this = unsafe { *Box::from_raw(this) };')
+                this.cs_args = ['Release()']
+                this.rs_arg = 'this'
+            elif f.self_kind == 'arc':
+                if not implements(o, 'Clone'):
+                    raise Skip(f'self: Arc<{o.name}> needs Clone')
+                this.rs_prep.append('let this = std::sync::Arc::new(unsafe { (*this).clone() });')
+                this.cs_args = ['Ptr']
+                this.rs_arg = 'this'
+            elif is_async:
+                if f.self_kind == 'ref' and implements(o, 'Clone'):
+                    this.rs_prep.append('let this = unsafe { (*this).clone() };')
+                    this.rs_arg = '(&this)'
+                else:
+                    this.rs_prep.append(f'let this = crate::rt::SendPtr(this as *mut {o.sys});')
+                    this.rs_inner.append(f'let this = unsafe {{ &{"mut " if f.self_kind == "mut" else ""}*this.get() }};')
+                    this.rs_arg = 'this'
+                this.cs_args = ['Ptr']
+            else:
+                this.rs_inner.append(f'let this = unsafe {{ &{"mut " if f.self_kind == "mut" else ""}*this }};')
+                this.rs_arg = 'this'
+                this.cs_args = ['Ptr']
+        else:
+            m = m_bound(o)
+            if m.frm is None:
+                raise Skip(f'self: {o.name} can\'t be built from C#')
+            by_value = m.pod
+            this.rs_params = [f'this: {m.rs if by_value else "*const " + m.rs}']
+            this.cs_sys = [f'{m.cs} self' if by_value else f'{m.cs}* self']
+            this.rs_prep.append(f'let this = {m.frm("&this" if by_value else "unsafe { &*this }")};')
+            this.rs_arg = 'this' if f.self_kind == 'value' else '(&this)'
+            if by_value:
+                this.cs_args = ['inner']
+            else:
+                this.cs_prep.append('var __self = ToSys(__a);')
+                this.cs_args = ['&__self']
+    rm, rconv = out_conv(ret_t, crate, f.generics)
+    if is_async and fut is not None and fut[0] == 'type':
+        call = lambda: f'{f.call(this.rs_arg, [i.rs_arg for i in ins])}.await'
+    elif is_async and getattr(f, 'future_self', False):
+        call = lambda: f.call(this.rs_arg, [i.rs_arg for i in ins])
+    elif is_async:
+        call = lambda: f'{f.call(this.rs_arg, [i.rs_arg for i in ins])}.await'
+    else:
+        call = lambda: f.call(this.rs_arg, [i.rs_arg for i in ins])
+    b = Bound()
+    b.f, b.ins, b.this, b.rm, b.rconv, b.is_async, b.call = f, ins, this, rm, rconv, is_async, call()
+    if f.is_unsafe:
+        b.call = f'unsafe {{ {b.call} }}'
+    return b
+
+
+def rs_fn(b):
+    f = b.f
+    params = [p for i in [b.this] + b.ins for p in i.rs_params]
+    prep = [s for i in [b.this] + b.ins for s in i.rs_prep]
+    inner = [s for i in [b.this] + b.ins for s in i.rs_inner]
+    o = ['#[unsafe(no_mangle)]']
+    if b.is_async:
+        params.append(CB_RS)
+        o.append(f'pub unsafe extern "C" fn {f.export}({", ".join(params)}) -> *mut crate::rt::awiroh_Task {{')
+        o.append('    crate::rt::sync(|| {')
+        o += ['        ' + s for s in prep]
+        o.append('        crate::rt::spawn(cb, user, async move {')
+        o += ['            ' + s for s in inner]
+        o.append(f'            let r = {b.call};')
+        o.append(f'            {b.rconv("r") if b.rm is not None else "let _ = r; awiroh_Unit::default()"}')
+        o.append('        })')
+        o.append('    })')
+        o.append('}')
+    else:
+        ret = f' -> {b.rm.rs}' if b.rm is not None else ''
+        o.append(f'pub unsafe extern "C" fn {f.export}({", ".join(params)}){ret} {{')
+        o.append('    crate::rt::sync(|| {')
+        o += ['        ' + s for s in prep + inner]
+        if b.rm is not None:
+            o.append(f'        let r = {b.call};')
+            o.append(f'        {b.rconv("r")}')
+        else:
+            o.append(f'        {b.call};')
+        o.append('    })')
+        o.append('}')
+    return o
+
+
+CS_PRIMS = {'bool', 'byte', 'sbyte', 'short', 'ushort', 'int', 'uint', 'long', 'ulong', 'nint', 'nuint', 'float', 'double'}
+
+
+def raw_cs(cs):
+    return cs if cs in CS_PRIMS else 'IrohSys.' + cs
+
+
+def needs_drop(m):
+    return m is not None and not m.pod and not m.ptr
+
+
+def cs_sys_fn(b):
+    f = b.f
+    params = [p for i in [b.this] + b.ins for p in i.cs_sys]
+    if b.is_async:
+        params.append(CB_CS)
+        return [f'    [DllImport(Lib)] public static extern awiroh_Task* {f.export}({", ".join(params)});']
+    ret = b.rm.cs if b.rm is not None else 'void'
+    return [f'    [DllImport(Lib)] public static extern {ret} {f.export}({", ".join(params)});']
+
+
