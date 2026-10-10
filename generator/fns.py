@@ -671,3 +671,141 @@ def collect():
     return fns
 
 
+def trait_fns(t, tr, im, d, rp, seen):
+    out = []
+    sig_of = lambda name: next((d['index'][str(x)] for x in im['items'] if d['index'][str(x)]['name'] == name), None)
+    targs = angle_args(im['trait'])['args']
+
+    def mk(rust_name, call, export, cs_name, sig, self_kind, ret_t, static, docs=None, is_async=False):
+        f = Fn(t, rust_name, docs, sig, im['generics'], is_async, t.key[0], call, export, cs_name, self_kind=self_kind,
+               ret_t=ret_t, static=static, trait=tr)
+        return f
+
+    self_ref = {'borrowed_ref': {'lifetime': None, 'is_mutable': False, 'type': {'generic': 'Self'}}}
+    string_t = {'resolved_path': {'path': 'String', 'id': STRING_ID[1], 'args': None}}
+    if tr == 'Display':
+        if t.kind == 'tagged' and t.is_error:
+            return []
+        out.append(mk('to_string', lambda this, a: f'{this}.to_string()', f'{t.sys}_to_string', 'ToString',
+                      {'inputs': [['self', self_ref]], 'output': string_t}, 'ref', string_t, False))
+    elif tr == 'FromStr':
+        err = next((d['index'][str(x)]['inner']['assoc_type']['type'] for x in im['items']
+                    if 'assoc_type' in d['index'][str(x)]['inner'] and d['index'][str(x)]['name'] == 'Err'), None)
+        res = {'resolved_path': {'path': 'Result', 'id': None, 'args': {'angle_bracketed': {'args': [{'type': {'generic': 'Self'}}, {'type': err}], 'constraints': []}}}}
+        strref = {'borrowed_ref': {'lifetime': None, 'is_mutable': False, 'type': {'primitive': 'str'}}}
+        out.append(mk('from_str', lambda this, a: f'<{rp} as std::str::FromStr>::from_str({a[0]})', f'{t.sys}_from_str', 'Parse',
+                      {'inputs': [['s', strref]], 'output': res}, None, res, True))
+    elif tr == 'Clone' and t.kind == 'opaque':
+        out.append(mk('clone', lambda this, a: f'{this}.clone()', f'{t.sys}_clone', 'Clone',
+                      {'inputs': [['self', self_ref]], 'output': {'generic': 'Self'}}, 'ref', {'generic': 'Self'}, False))
+    elif tr == 'PartialEq' and t.kind in ('opaque', 'newtype') and (not targs or first(targs[0]['type']) == ('generic', 'Self')
+                                                                    or (first(targs[0]['type'])[0] == 'resolved_path' and canon(t.key[0], first(targs[0]['type'])[1]['id'])[1] is t.item)):
+        out.append(mk('eq', lambda this, a: f'PartialEq::eq({this}, {a[0]})', f'{t.sys}_eq', 'Equals',
+                      {'inputs': [['self', self_ref], ['other', self_ref]], 'output': {'primitive': 'bool'}}, 'ref', {'primitive': 'bool'}, False))
+    elif tr == 'Hash' and t.kind in ('opaque', 'newtype'):
+        out.append(mk('hash', lambda this, a: f'{{ use std::hash::{{Hash, Hasher}}; let mut h = std::collections::hash_map::DefaultHasher::new(); {this}.hash(&mut h); h.finish() }}',
+                      f'{t.sys}_hash', 'GetHashCode', {'inputs': [['self', self_ref]], 'output': {'primitive': 'u64'}}, 'ref', {'primitive': 'u64'}, False))
+    elif tr == 'Ord' and t.kind in ('opaque', 'newtype'):
+        out.append(mk('cmp', lambda this, a: f'(Ord::cmp({this}, {a[0]}) as i8)', f'{t.sys}_cmp', 'CompareTo',
+                      {'inputs': [['self', self_ref], ['other', self_ref]], 'output': {'primitive': 'i8'}}, 'ref', {'primitive': 'i8'}, False))
+    elif tr == 'Default':
+        out.append(mk('default', lambda this, a: f'<{rp} as Default>::default()', f'{t.sys}_default', 'Default',
+                      {'inputs': [], 'output': {'generic': 'Self'}}, None, {'generic': 'Self'}, True))
+    elif tr in ('From', 'TryFrom') and targs and not im['generics']['params']:
+        src = targs[0]['type']
+        n = seen.setdefault(tr, 0)
+        seen[tr] = n + 1
+        snake = 'from' if tr == 'From' else 'try_from'
+        if tr == 'From':
+            ret = {'generic': 'Self'}
+        else:
+            err = next((d['index'][str(x)]['inner']['assoc_type']['type'] for x in im['items']
+                        if 'assoc_type' in d['index'][str(x)]['inner'] and d['index'][str(x)]['name'] == 'Error'), None)
+            ret = {'resolved_path': {'path': 'Result', 'id': None, 'args': {'angle_bracketed': {'args': [{'type': {'generic': 'Self'}}, {'type': err}], 'constraints': []}}}}
+        out.append(mk(snake, lambda this, a, tr=tr: f'<{rp} as {tr}<_>>::{"from" if tr == "From" else "try_from"}({a[0]})',
+                      f'{t.sys}_{snake}_{n}', 'From' if tr == 'From' else 'TryFrom',
+                      {'inputs': [['value', src]], 'output': ret}, None, ret, True))
+    elif tr in ('Future', 'IntoFuture') and t.kind == 'opaque' and has_own_methods(t) and not has_lifetime(t):
+        o, _ = future_output(t)
+        if o is not None:
+            out.append(mk('await', lambda this, a: f'{this}.await' if tr == 'Future' else f'{this}.into_future().await', f'{t.sys}_await', 'Await',
+                          {'inputs': [['self', {'generic': 'Self'}]], 'output': o}, 'value', o, False, is_async=True,
+                          docs=None))
+            out[-1].future_self = True
+    elif tr == 'Iterator' and t.kind == 'opaque':
+        item_t = next((d['index'][str(x)]['inner']['assoc_type']['type'] for x in im['items']
+                       if 'assoc_type' in d['index'][str(x)]['inner'] and d['index'][str(x)]['name'] == 'Item'), None)
+        opt_t = {'resolved_path': {'path': 'Option', 'id': OPTION_ID[1], 'args': {'angle_bracketed': {'args': [{'type': item_t}], 'constraints': []}}}}
+        out.append(mk('next', lambda this, a: f'Iterator::next({this})', f'{t.sys}_next', 'Next',
+                      {'inputs': [['self', {'borrowed_ref': {'lifetime': None, 'is_mutable': True, 'type': {'generic': 'Self'}}}]], 'output': opt_t},
+                      'mut', opt_t, False))
+    elif tr == 'Stream' and t.kind == 'opaque':
+        item_t = next((d['index'][str(x)]['inner']['assoc_type']['type'] for x in im['items']
+                       if 'assoc_type' in d['index'][str(x)]['inner'] and d['index'][str(x)]['name'] == 'Item'), None)
+        opt_t = {'resolved_path': {'path': 'Option', 'id': OPTION_ID[1], 'args': {'angle_bracketed': {'args': [{'type': item_t}], 'constraints': []}}}}
+        out.append(mk('next', lambda this, a: f'futures_util::StreamExt::next({this})', f'{t.sys}_next', 'Next',
+                      {'inputs': [['self', {'borrowed_ref': {'lifetime': None, 'is_mutable': True, 'type': {'generic': 'Self'}}}]], 'output': opt_t},
+                      'mut', opt_t, False, is_async=True))
+    return out
+
+
+def find_path_id(crate, last):
+    for k, v in J[crate]['paths'].items():
+        if v['path'][-1] == last and v['kind'] in ('struct', 'enum'):
+            return (crate, int(k))
+    raise SystemExit(f'no id for {last} in {crate}')
+
+
+STRING_ID = (None, None)
+OPTION_ID = (None, None)
+SOCKETADDR_ID = (None, None)
+
+
+def module_functions():
+    found = OrderedDict()
+
+    def walk_f(crate, mod_id, path, seen):
+        for cid in J[crate]['index'][str(mod_id)]['inner']['module']['items']:
+            it = J[crate]['index'].get(str(cid))
+            if it is None:
+                continue
+            k, v = first(it['inner'])
+            if k == 'use':
+                if v['id'] is None:
+                    continue
+                c2, it2 = canon(crate, v['id'])
+                if it2 is None or '_ext' in it2:
+                    continue
+                if v['is_glob']:
+                    walk_f(c2, it2['id'], path, seen)
+                else:
+                    vis_f(c2, it2, path + (v['name'],), seen)
+            else:
+                vis_f(crate, it, path + (it['name'],), seen)
+
+    def vis_f(crate, it, path, seen):
+        k, _ = first(it['inner'])
+        if k == 'module':
+            if (crate, it['id']) in seen:
+                return
+            seen.add((crate, it['id']))
+            walk_f(crate, it['id'], path, seen)
+        elif k == 'function':
+            found.setdefault((crate, it['id']), (crate, it, []))[2].append(path)
+
+    for r in ROOTS:
+        walk_f(r, J[r]['root'], (r,), set())
+    out = []
+    for (crate, it, paths) in found.values():
+        paths = [p for p in paths if not '::'.join(p).startswith(FUNC_SKIP_MODS)]
+        if not paths:
+            continue
+        pref = [p for p in paths if crate == 'iroh_dns' and p[1] == 'dns']
+        out.append((crate, it, pref[0] if pref else max(paths, key=len)))
+    return out
+
+
+class Bound:
+    pass
+
+
