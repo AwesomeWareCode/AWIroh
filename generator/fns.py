@@ -1085,3 +1085,121 @@ def cs_trait_extras(t, names):
     return o
 
 
+def main_fns(consts=()):
+    for c in consts:
+        if c.owner is not None:
+            CONST_NAMES.setdefault(c.owner.path, set()).add(screaming_to_pascal(c.name))
+    fns = collect()
+    bound = []
+    for f in fns:
+        try:
+            bound.append(bind(f))
+        except (Skip, Unmapped) as e:
+            where = f'{f.owner.path}::{f.rust_name}' if f.owner else f'{f.module}::{f.rust_name}'
+            SKIPPED.append((where + (f' ({choice_name(f.preset)})' if f.preset else ''), str(e)))
+    CURRENT_SELF[0] = None
+    seen = set()
+    for b in bound:
+        n = b.f.export
+        i = 2
+        while b.f.export in seen:
+            b.f.export = f'{n}_{i}'
+            i += 1
+        seen.add(b.f.export)
+    rs = []
+    cs_sys = []
+    by_owner = OrderedDict()
+    for b in bound:
+        rs.append('\n'.join(rs_fn(b)))
+        cs_sys += cs_sys_fn(b)
+        key = b.f.owner.path if b.f.owner else '::' + b.f.module
+        by_owner.setdefault(key, []).append(b)
+    for t in TYPES.values():
+        if t.kind == 'opaque':
+            rs.append('\n'.join(['#[unsafe(no_mangle)]', f'pub unsafe extern "C" fn {t.sys}_free(p: *mut {t.sys}) {{',
+                                 '    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })', '}']))
+            cs_sys.append(f'    [DllImport(Lib)] public static extern void {t.sys}_free({t.sys}* p);')
+    members_by = OrderedDict()
+    for key, bs in by_owner.items():
+        owner = None if key.startswith('::') else TYPES[key]
+        bases = bases_for(owner, bs) if owner is not None else []
+        used = set()
+        members = []
+        names = set()
+        taken = member_names(owner) if owner else set()
+        for b in bs:
+            name = b.f.cs_name
+            if b.f.trait is None and (name in RESERVED or name in taken or (owner and name == owner.name)):
+                name += 'Method'
+            sig = (name, tuple(i.cs_param.split(' ')[0] for i in b.ins if i.cs_param), b.f.static)
+            if sig in used:
+                SKIPPED.append((f'{key}::{b.f.rust_name}', f'C# overload clash for {name}'))
+                continue
+            used.add(sig)
+            names.add(name)
+            if members:
+                members.append('')
+            lines = cs_wr_fn(b, name)
+            if owner is not None and owner.path.split('::')[0] not in ROOT_NS and any('AWIrohServices' in l for l in lines):
+                EXT_MEMBERS.setdefault(owner.path, (owner, []))[1].append(
+                    (b.f.static, cs_wr_fn(b, name, None if b.f.static else 'self')))
+                if members and members[-1] == '':
+                    members.pop()
+                continue
+            members += lines
+        if owner is not None and owner.kind in ('opaque', 'newtype'):
+            members += cs_trait_extras(owner, names)
+        if owner is not None:
+            members += iface_forwarders(owner, bs)
+        if owner is not None and any(b.f.cs_name == 'Await' and b.f.trait in ('Future', 'IntoFuture') for b in bs):
+            aw = next(b for b in bs if b.f.cs_name == 'Await')
+            rw = aw.rm.wr if aw.rm is not None else None
+            members += ['', '    public global::System.Runtime.CompilerServices.TaskAwaiter' + (f'<{rw}>' if rw and rw != 'void' else '') + ' GetAwaiter()',
+                        '    {', '        return Await().GetAwaiter();', '    }']
+        members_by[key] = (bases, members)
+    return rs, cs_sys, members_by
+
+
+def member_names(t):
+    names = {'Kind', 'Tag'} if t.kind == 'tagged' else set()
+    names |= CONST_NAMES.get(t.path, set())
+    if t.kind in ('value',):
+        names |= {prop_name(n, t.name) for (n, _, _, m) in mapped(fields_of(t))}
+    if t.kind == 'newtype':
+        names |= {pascal(n) for (n, _, _, _) in NEWTYPE[t.path]}
+    if t.kind == 'tagged':
+        names |= {v['name'] for v in variants_of(t)} | {v['name'] + 'Body' for v in variants_of(t)}
+    return names
+
+
+def iface_impls(t, bs):
+    from traits import TRAITS
+    out = []
+    for tr in TRAITS.values():
+        got = {b.f.rust_name for b in bs if b.f.iface == tr.name}
+        if got and got == {me.name for me in tr.methods}:
+            out.append(tr)
+    return out
+
+
+def bases_for(t, bs):
+    names = {b.f.cs_name for b in bs}
+    bases = [tr.cs_iface for tr in iface_impls(t, bs)] if t is not None else []
+    if t.kind == 'opaque' or t.kind == 'newtype' or (t.kind == 'value' and is_pod(t)):
+        if 'CompareTo' in names:
+            bases.append(f'global::System.IComparable<{t.wr}>')
+        if 'Equals' in names:
+            bases.append(f'global::System.IEquatable<{t.wr}>')
+    return bases
+
+
+def preset_decls():
+    o = []
+    for p in PRESETS:
+        key = None
+        for k2, v in J['iroh']['paths'].items():
+            if v['crate_id'] == 0 and v['path'] == ['iroh', 'endpoint', 'presets', p]:
+                key = k2
+        docs = J['iroh']['index'][key]['docs'] if key in J['iroh']['index'] else None
+        o.append('\n'.join(xmldoc(docs, '') + [f'public readonly struct {p}', '{', '}']))
+    return o
