@@ -939,3 +939,149 @@ def cs_sys_fn(b):
     return [f'    [DllImport(Lib)] public static extern {ret} {f.export}({", ".join(params)});']
 
 
+def cs_wr_fn(b, name, recv=None):
+    f = b.f
+    params = [i.cs_param for i in b.ins if i.cs_param is not None]
+    args = [a for i in [b.this] + b.ins for a in i.cs_args]
+    prep = [s for i in [b.this] + b.ins for s in i.cs_prep]
+    fixed = [s for i in b.ins for s in i.cs_fixed]
+    static = f.static or (f.owner is not None and f.owner.kind == 'cenum')
+    ext_this = ''
+    if recv is not None:
+        rcv = {'Release()': f'{recv}.Release()', 'Ptr': f'{recv}.Ptr', 'inner': f'{recv}.inner'}
+        args = [rcv.get(a, a) if i < len(b.this.cs_args) else a for i, a in enumerate(args)]
+        prep = [x.replace('= ToSys(__a);', f'= {recv}.ToSys(__a);') for x in prep]
+    if f.owner is not None and f.owner.kind == 'cenum' and f.self_kind is not None:
+        params.insert(0, f'this {f.owner.wr} self')
+        args = [f'(IrohSys.{f.owner.sys})self' if a == 'inner' else a for a in args]
+    o = xmldoc(f.docs, '    ')
+    if f.deprecation is not None:
+        note = f.deprecation.get('note')
+        o.append(f'    [global::System.Obsolete({cs_string(note)})]' if note else '    [global::System.Obsolete]')
+    mods = 'public ' + ('static ' if static else '') + 'unsafe '
+    if f.trait == 'Display' and f.owner.kind == 'cenum':
+        name = 'ToDisplayString'
+    elif f.trait == 'Display':
+        mods = 'public override unsafe '
+    if b.is_async:
+        rw = b.rm.wr if b.rm is not None else None
+        if rw == 'void':
+            rw = None
+        tret = 'global::System.Threading.Tasks.Task' + (f'<{rw}>' if rw else '')
+        params.append('global::System.Threading.CancellationToken cancellationToken = default')
+        o.append(f'    {mods}{tret} {name}({ext_this}{", ".join(params)})')
+        o.append('    {')
+        o.append('        using var __a = new IrohSys.Arena();')
+        take = b.rm.take('__v') if b.rm is not None else None
+        if rw:
+            o.append(f'        var __op = new IrohSys.Pending<{rw}>(static __r =>')
+            o.append('        {')
+            o.append(f'            ref var __v = ref *({raw_cs(b.rm.cs)}*)__r;')
+            o.append(f'            return {take};')
+            o.append('        }, cancellationToken);')
+        else:
+            o.append('        var __op = new IrohSys.Pending<object?>(static __r =>')
+            o.append('        {')
+            if b.rm is not None and take:
+                o.append(f'            ref var __v = ref *({raw_cs(b.rm.cs)}*)__r;')
+                o.append(f'            {take};')
+            o.append('            return null;')
+            o.append('        }, cancellationToken);')
+        if f.self_kind is not None and f.owner.kind == 'opaque' and f.self_kind != 'value':
+            o.append(f'        __op.Keep({recv or "this"});')
+        o += ['        ' + s for s in prep]
+        args.append('&IrohSys.OnComplete')
+        args.append('__op.UserData')
+        o.append(f'        __op.Start(IrohSys.{f.export}({", ".join(args)}));')
+        o.append('        return __op.Task;')
+        o.append('    }')
+        return o
+    rw = b.rm.wr if b.rm is not None else 'void'
+    if f.trait == 'Display':
+        rw = 'string'
+    nullable = f.owner is not None and f.owner.kind != 'newtype' and not is_pod(f.owner)
+    if f.trait == 'Hash':
+        o += ['    public override int GetHashCode()', '    {', '        ulong h = HashCore();', '        return (int)h ^ (int)(h >> 32);', '    }', '']
+        name = 'HashCore'
+        mods = 'private unsafe '
+    if f.trait == 'PartialEq':
+        o += [f'    public bool Equals({f.owner.wr}{"?" if nullable else ""} other)', '    {',
+              '        return ' + ('other is not null && EqualsCore(other);' if nullable else 'EqualsCore(other);'), '    }', '']
+        name = 'EqualsCore'
+        mods = 'private unsafe '
+    if f.trait == 'Ord':
+        w = f.owner.wr
+        o.append(f'    public int CompareTo({w}{"?" if f.owner.kind != "newtype" and not is_pod(f.owner) else ""} other)')
+        o.append('    {')
+        if f.owner.kind != 'newtype' and not is_pod(f.owner):
+            o.append('        return other is null ? 1 : CompareToCore(other);')
+        else:
+            o.append('        return CompareToCore(other);')
+        o.append('    }')
+        o.append('')
+        name = 'CompareToCore'
+        mods = 'private unsafe '
+    o.append(f'    {mods}{rw} {name}({ext_this}{", ".join(params)})')
+    o.append('    {')
+    o.append('        using var __a = new IrohSys.Arena();')
+    o += ['        ' + s for s in prep]
+    ind = '        '
+    if fixed:
+        o += [ind + s for s in fixed]
+        o.append(ind + '{')
+        ind += '    '
+    call = f'IrohSys.{f.export}({", ".join(args)})'
+    if b.rm is None:
+        o.append(f'{ind}{call};')
+        o.append(f'{ind}IrohSys.CheckPanic();')
+    else:
+        o.append(f'{ind}var __r = {call};')
+        o.append(f'{ind}IrohSys.CheckPanic();')
+        if b.rm.take is None:
+            raise SystemExit(f'no take for {f.export}: {b.rm.rs} {b.rm.wr}')
+        tk = b.rm.take('__r')
+        if needs_drop(b.rm):
+            DROPS[b.rm.cs] = b.rm.rs
+            o.append(f'{ind}try')
+            o.append(f'{ind}{{')
+            o.append(f'{ind}    {"return " if rw != "void" else ""}{tk};')
+            o.append(f'{ind}}}')
+            o.append(f'{ind}finally')
+            o.append(f'{ind}{{')
+            o.append(f'{ind}    IrohSys.awiroh_drop_{b.rm.cs}(&__r);')
+            o.append(f'{ind}}}')
+        else:
+            o.append(f'{ind}return {tk};')
+    if fixed:
+        o.append('        }')
+    o.append('    }')
+    return o
+
+
+def iface_forwarders(t, bs):
+    from traits import iface_sig, cs_ret_type
+    o = []
+    for tr in iface_impls(t, bs):
+        for me in tr.methods:
+            if me.ret.kind != 'trait':
+                continue
+            rt, name, ps = iface_sig(me)
+            args = [p.split(' ')[-1] for p in ps]
+            o += ['', f'    {rt} {tr.cs_iface}.{name}({", ".join(ps)}) => {name}({", ".join(args)});']
+    return o
+
+
+def cs_trait_extras(t, names):
+    o = []
+    w = t.wr
+    if 'Equals' in names:
+        o += ['', f'    public override bool Equals(object? obj)', '    {', f'        return obj is {w} other && Equals(other);', '    }',
+              '', f'    public static bool operator ==({w}? left, {w}? right)' if t.kind == 'opaque' else f'    public static bool operator ==({w} left, {w} right)', '    {',
+              '        return ' + ('left is null ? right is null : right is not null && left.Equals(right);' if t.kind == 'opaque' else 'left.Equals(right);'), '    }',
+              '', f'    public static bool operator !=({w}? left, {w}? right)' if t.kind == 'opaque' else f'    public static bool operator !=({w} left, {w} right)', '    {',
+              '        return !(left == right);', '    }']
+        if 'GetHashCode' not in names:
+            o += ['', '    public override int GetHashCode()', '    {', '        return 0;', '    }']
+    return o
+
+
