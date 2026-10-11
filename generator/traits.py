@@ -693,3 +693,115 @@ def callback_cs(tr, me):
     return o, extra
 
 
+def default_fn(tr, me):
+    sig = {'inputs': me.sig['inputs'][1:], 'output': me.sig['output']}
+    f = Fn(None, me.name, None, sig, me.generics, False, tr.crate,
+           lambda this, args, tr=tr, me=me: f'<crate::traits::{tr.dummy} as {tr.path}>::{me.name}({dummy_recv(me)}crate::traits::{tr.dummy}, {", ".join(args)})',
+           f'{tr.sys}_default_{me.name}', 'Default' + pascal(me.name), static=True, module=tr.ns, ret_t=me.sig['output'])
+    try:
+        return bind(f)
+    except (Skip, Unmapped) as e:
+        SKIPPED.append((f'{tr.path}::{me.name} (default)', str(e)))
+        return None
+
+
+def emit_trait_cs(tr, rs_fns, cs_sys):
+    vt = ['    public struct ' + tr.vt, '    {', '        public void* user;', '        public delegate* unmanaged<void*, void> drop;']
+    for me in tr.methods:
+        ps = ['void*'] + [arg_ptr_cs(a).replace('IrohSys.', '') for a in me.args] + ['void*', 'void*']
+        vt.append(f'        public delegate* unmanaged<{", ".join(ps)}> {me.name};')
+    vt.append('    }')
+    CS_SYS.append('\n'.join(vt))
+
+    iface = xmldoc(tr.docs, '')
+    iface += [f'public interface {tr.name}', '{']
+    adapter = [f'public sealed unsafe class {tr.name}Adapter', '{',
+               f'    public {tr.name}Adapter({tr.cs_iface} implementation)', '    {',
+               '        Implementation = implementation ?? throw new global::System.ArgumentNullException(nameof(implementation));', '    }', '',
+               f'    public {tr.cs_iface} Implementation {{ get; }}', '',
+               f'    internal IrohSys.{tr.vt} ToSys()', '    {', f'        return new IrohSys.{tr.vt}', '        {',
+               '            user = IrohSys.Callbacks.NewUser(Implementation),', '            drop = &IrohSys.Callbacks.Drop,']
+    adapter += [f'            {me.name} = &Cb_{pascal(me.name)},' for me in tr.methods]
+    adapter += ['        };', '    }']
+    for i, me in enumerate(tr.methods):
+        rt, name, ps = iface_sig(me)
+        if i:
+            iface.append('')
+        iface += xmldoc(me.docs, '    ')
+        d = default_fn(tr, me) if me.has_body else None
+        if d is not None:
+            rs_fns.append('\n'.join(rs_fn(d)))
+            cs_sys += cs_sys_fn(d)
+            dname = 'Default' + pascal(me.name)
+            call_args = [f'@{a.name}' for a in me.args] + (['cancellationToken'] if me.async_kind else [])
+            iface.append(f'    {rt} {name}({", ".join(ps)}) => {tr.cs_adapter}.{dname}({", ".join(call_args)});')
+            adapter += [''] + [l.replace(' Default', ' Default', 1) for l in cs_wr_fn(d, dname)]
+        else:
+            iface.append(f'    {rt} {name}({", ".join(ps)});')
+        cb, extra = callback_cs(tr, me)
+        adapter += [''] + cb
+        if extra:
+            adapter += [''] + extra
+    iface.append('}')
+    adapter.append('}')
+    CS_NS.setdefault(tr.ns, []).append('\n'.join(iface))
+    CS_NS[tr.ns].append('\n'.join(adapter))
+
+
+def implementors(trait):
+    names = [trait]
+    if trait == 'AddressLookupBuilder':
+        names.append('AddressLookup')
+    bs = [t for t in TYPES.values() if t.kind == 'opaque' and any(implements(t, n) for n in names)]
+    return names, bs
+
+
+def trait_choices(trait):
+    names, bs = implementors(trait)
+    return [('adapter', n) for n in names] + [('bound', b) for b in bs]
+
+
+def choice_suffix(c):
+    if c[0] == 'adapter':
+        return c[1] + 'Adapter'
+    return c[1].name
+
+
+def choice_param(p, name, choice, wrap, is_async):
+    rn = 'a_' + name
+    cn = '@' + name
+    kind, v = choice
+    if kind == 'adapter':
+        tr = TRAITS[v]
+        p.rs_params = [f'{rn}: *const crate::traits::{tr.vt}']
+        p.cs_sys = [f'{tr.vt}* {rn}']
+        p.rs_prep.append(f'let {rn} = crate::traits::{tr.adapter}(unsafe {{ *{rn} }});')
+        p.cs_param = f'{tr.cs_adapter} {cn}'
+        p.cs_prep.append(f'var __{rn} = {cn}.ToSys();')
+        p.cs_args = [f'&__{rn}']
+    else:
+        b = v
+        p.rs_params = [f'{rn}: *mut {b.sys}']
+        p.cs_sys = [f'{b.sys}* {rn}']
+        p.rs_prep.append(f'let {rn} = unsafe {{ *Box::from_raw({rn}) }};')
+        p.cs_param = f'{b.wr} {cn}'
+        p.cs_args = [f'{cn}.Release()']
+    p.rs_arg = rn if wrap is None else wrap.format(x=rn)
+    return p
+
+
+def rstream_m(item_t, crate):
+    im, ic = out_conv(item_t, crate, {})
+    item_rs = rs_ty(item_t, crate)
+    n = 'awiroh_RStream_' + mono_name(im.cs)
+    on = 'awiroh_Option_' + mono_name(im.cs)
+    MONO.setdefault(on, ('option', im))
+    if n not in STREAMS:
+        STREAMS[n] = ('r', im, ic, item_rs, on)
+    m = M(f'awiroh_Box<crate::traits::{n}>', f'{n}*', f'global::System.Collections.Generic.IAsyncEnumerable<{im.wr}>', ptr=True, pod=False, ref=True)
+    m.to = lambda e: f'awiroh_Box::new(crate::traits::{n}(Box::pin({e})))'
+    m.take = lambda e: f'global::AWIroh.{n[len("awiroh_"):]}.Take(ref {e})'
+    m.rstream = n
+    return m
+
+
