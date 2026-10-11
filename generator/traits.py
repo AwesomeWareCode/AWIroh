@@ -963,3 +963,166 @@ def watcher_m(value_t, crate):
     return m
 
 
+def emit_watcher(n, vm, vconv, val_rs, inner, sm):
+    S = n
+    o = [f'pub struct {S}(pub Box<dyn crate::watcher::DynWatcher<{val_rs}>>);', '',
+         '#[unsafe(no_mangle)]', f'pub unsafe extern "C" fn {S}_get(this: *mut {S}) -> {vm.rs} {{',
+         '    crate::rt::sync(|| {', '        let this = unsafe { &mut *this };', '        let r = this.0.get();', f'        {vconv("r")}', '    })', '}', '',
+         '#[unsafe(no_mangle)]', f'pub unsafe extern "C" fn {S}_update(this: *mut {S}) -> bool {{',
+         '    crate::rt::sync(|| unsafe { &mut *this }.0.update())', '}', '',
+         '#[unsafe(no_mangle)]', f'pub unsafe extern "C" fn {S}_peek(this: *const {S}) -> {vm.rs} {{',
+         '    crate::rt::sync(|| {', '        let this = unsafe { &*this };', '        let r = this.0.peek();', f'        {vconv("r")}', '    })', '}', '',
+         '#[unsafe(no_mangle)]', f'pub unsafe extern "C" fn {S}_is_connected(this: *const {S}) -> bool {{',
+         '    crate::rt::sync(|| unsafe { &*this }.0.is_connected())', '}', '',
+         '#[unsafe(no_mangle)]', f'pub unsafe extern "C" fn {S}_clone(this: *const {S}) -> *mut {S} {{',
+         f'    crate::rt::sync(|| Box::into_raw(Box::new({S}(unsafe {{ &*this }}.0.clone_box()))))', '}', '',
+         '#[unsafe(no_mangle)]', f'pub unsafe extern "C" fn {S}_updated(this: *mut {S}, cb: crate::rt::Callback, user: *mut c_void) -> *mut crate::rt::awiroh_Task {{',
+         '    crate::rt::sync(|| {', '        let this = crate::rt::SendPtr(this);', '        crate::rt::spawn(cb, user, async move {',
+         '            let this = unsafe { &mut *this.get() };', '            let r = this.0.updated().await;',
+         f'            awiroh_Result::new(r.map(|v| {vconv("v")}).map_err(|e| awiroh_String::new(e.to_string())))',
+         '        })', '    })', '}', '']
+    for which in ('stream', 'stream_updates_only'):
+        o += ['#[unsafe(no_mangle)]', f'pub unsafe extern "C" fn {S}_{which}(this: *mut {S}) -> {sm.rs} {{',
+              '    crate::rt::sync(|| {', '        let this = unsafe { *Box::from_raw(this) };', f'        let r = this.0.{which}();',
+              f'        {sm.to("r")}', '    })', '}', '']
+    if inner is not None:
+        im, iconv = inner
+        o += ['#[unsafe(no_mangle)]', f'pub unsafe extern "C" fn {S}_initialized(this: *mut {S}, cb: crate::rt::Callback, user: *mut c_void) -> *mut crate::rt::awiroh_Task {{',
+              '    crate::rt::sync(|| {', '        let this = crate::rt::SendPtr(this);', '        crate::rt::spawn(cb, user, async move {',
+              '            let this = unsafe { &mut *this.get() };', '            let r = crate::watcher::initialized(&mut *this.0).await;',
+              f'            {iconv("r")}', '        })', '    })', '}', '']
+    o += ['#[unsafe(no_mangle)]', f'pub unsafe extern "C" fn {S}_free(p: *mut {S}) {{',
+          '    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })', '}']
+    RS_OUT.append('\n'.join(o))
+
+    res = m_result(vm, m_string())
+    cb = 'delegate* unmanaged<void*, uint, void*, awiroh_String*, void> cb, void* user'
+    sys = [f'    public struct {S}', '    {', '    }', '',
+           f'    [DllImport(Lib)] public static extern {vm.cs} {S}_get({S}* self);',
+           f'    [DllImport(Lib)] public static extern bool {S}_update({S}* self);',
+           f'    [DllImport(Lib)] public static extern {vm.cs} {S}_peek({S}* self);',
+           f'    [DllImport(Lib)] public static extern bool {S}_is_connected({S}* self);',
+           f'    [DllImport(Lib)] public static extern {S}* {S}_clone({S}* self);',
+           f'    [DllImport(Lib)] public static extern awiroh_Task* {S}_updated({S}* self, {cb});',
+           f'    [DllImport(Lib)] public static extern {sm.cs} {S}_stream({S}* self);',
+           f'    [DllImport(Lib)] public static extern {sm.cs} {S}_stream_updates_only({S}* self);',
+           f'    [DllImport(Lib)] public static extern void {S}_free({S}* p);']
+    if inner is not None:
+        sys.append(f'    [DllImport(Lib)] public static extern awiroh_Task* {S}_initialized({S}* self, {cb});')
+    CS_SYS.append('\n'.join(sys))
+
+    T = vm.wr
+    cn = S[len('awiroh_'):]
+    if needs_drop(vm):
+        DROPS[vm.cs] = vm.rs
+        def ret(call):
+            return ['        var __r = ' + call + ';', '        IrohSys.CheckPanic();', '        try', '        {', f'            return {vm.take("__r")};',
+                    '        }', '        finally', '        {', f'            IrohSys.awiroh_drop_{vm.cs}(&__r);', '        }']
+    else:
+        def ret(call):
+            return ['        var __r = ' + call + ';', '        IrohSys.CheckPanic();', f'        return {vm.take("__r")};']
+    def pending(fn, rw, take_cs, take):
+        return [f'        var __op = new IrohSys.Pending<{rw}>(static __r =>', '        {',
+                f'            ref var __v = ref *({raw_cs(take_cs)}*)__r;', f'            return {take};', '        }, cancellationToken);',
+                '        __op.Keep(watcher);', f'        __op.Start(IrohSys.{S}_{fn}((IrohSys.{S}*)watcher.Ptr, &IrohSys.OnComplete, __op.UserData));',
+                '        return __op.Task;']
+    c = [f'internal sealed unsafe class {cn} : global::AWIroh.WatcherOps<{T}>', '{', f'    internal static readonly {cn} Instance = new();', '',
+         f'    internal static global::AWIroh.Watcher<{T}> Take(ref IrohSys.{S}* p)', '    {',
+         f'        var r = new global::AWIroh.Watcher<{T}>((nint)p, Instance);', '        p = null;', '        return r;', '    }', '',
+         f'    internal override {T} Get(nint h)', '    {'] + ret(f'IrohSys.{S}_get((IrohSys.{S}*)h)') + ['    }', '',
+         '    internal override bool Update(nint h)', '    {', f'        bool r = IrohSys.{S}_update((IrohSys.{S}*)h);', '        IrohSys.CheckPanic();', '        return r;', '    }', '',
+         f'    internal override {T} Peek(nint h)', '    {'] + ret(f'IrohSys.{S}_peek((IrohSys.{S}*)h)') + ['    }', '',
+         '    internal override bool IsConnected(nint h)', '    {', f'        bool r = IrohSys.{S}_is_connected((IrohSys.{S}*)h);', '        IrohSys.CheckPanic();', '        return r;', '    }', '',
+         '    internal override nint Clone(nint h)', '    {', f'        var r = IrohSys.{S}_clone((IrohSys.{S}*)h);', '        IrohSys.CheckPanic();', '        return (nint)r;', '    }', '',
+         f'    internal override global::System.Threading.Tasks.Task<{T}> Updated(global::AWIroh.Watcher<{T}> watcher, global::System.Threading.CancellationToken cancellationToken)',
+         '    {'] + pending('updated', T, res.cs, res.take('__v')) + ['    }', '']
+    for which, nm in (('stream', 'Stream'), ('stream_updates_only', 'StreamUpdatesOnly')):
+        c += [f'    internal override {sm.wr} {nm}(nint h)', '    {', f'        var __r = IrohSys.{S}_{which}((IrohSys.{S}*)h);', '        IrohSys.CheckPanic();',
+              f'        return {sm.take("__r")};', '    }', '']
+    c += ['    internal override void Free(nint h)', '    {', f'        IrohSys.{S}_free((IrohSys.{S}*)h);', '    }']
+    if inner is not None:
+        im, _ = inner
+        c += ['', f'    internal global::System.Threading.Tasks.Task<{im.wr}> Initialized(global::AWIroh.Watcher<{T}> watcher, global::System.Threading.CancellationToken cancellationToken)',
+              '    {'] + pending('initialized', im.wr, im.cs, im.take('__v')) + ['    }']
+        ext = xmldoc(watcher_docs().get('initialized'), '    ') + [
+            f'    public static global::System.Threading.Tasks.Task<{im.wr}> Initialized(this global::AWIroh.Watcher<{T}> watcher, global::System.Threading.CancellationToken cancellationToken = default)',
+            '    {', f'        return global::AWIroh.{cn}.Instance.Initialized(watcher, cancellationToken);', '    }']
+        WATCHER_EXT.append('\n'.join(ext))
+    c.append('}')
+    CS_NS.setdefault('AWIroh', []).append('\n'.join(c))
+
+
+WATCHER_EXT = []
+
+
+def emit_watcher_class():
+    if not WATCHERS:
+        return
+    wd = watcher_docs()
+    T = 'T'
+
+    def doc(name):
+        return xmldoc(wd.get(name), '    ')
+    o = xmldoc(wd.get(''), '') + ['public sealed class Watcher<T> : global::System.IDisposable', '{',
+         '    private readonly WatcherOps<T> ops;', '    private nint handle;', '',
+         '    internal Watcher(nint handle, WatcherOps<T> ops)', '    {', '        this.handle = handle;', '        this.ops = ops;', '    }', '',
+         '    ~Watcher()', '    {', '        Free();', '    }', '',
+         '    public void Dispose()', '    {', '        Free();', '        global::System.GC.SuppressFinalize(this);', '    }', '',
+         '    private void Free()', '    {', '        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);', '        if (h != 0)', '            ops.Free(h);', '    }', '',
+         '    internal nint Ptr', '    {', '        get', '        {', '            nint h = handle;', '            if (h == 0)',
+         '                throw new global::System.ObjectDisposedException(nameof(Watcher<T>));', '            return h;', '        }', '    }', '',
+         '    private nint Release()', '    {', '        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);', '        if (h == 0)',
+         '            throw new global::System.ObjectDisposedException(nameof(Watcher<T>));', '        global::System.GC.SuppressFinalize(this);', '        return h;', '    }', '']
+    o += doc('get') + ['    public T Get()', '    {', '        T r = ops.Get(Ptr);', '        global::System.GC.KeepAlive(this);', '        return r;', '    }', '']
+    o += doc('update') + ['    public bool Update()', '    {', '        bool r = ops.Update(Ptr);', '        global::System.GC.KeepAlive(this);', '        return r;', '    }', '']
+    o += doc('peek') + ['    public T Peek()', '    {', '        T r = ops.Peek(Ptr);', '        global::System.GC.KeepAlive(this);', '        return r;', '    }', '']
+    o += doc('is_connected') + ['    public bool IsConnected()', '    {', '        bool r = ops.IsConnected(Ptr);', '        global::System.GC.KeepAlive(this);', '        return r;', '    }', '']
+    o += doc('updated') + ['    public global::System.Threading.Tasks.Task<T> Updated(global::System.Threading.CancellationToken cancellationToken = default)', '    {',
+                           '        return ops.Updated(this, cancellationToken);', '    }', '']
+    o += ['    public Watcher<T> Clone()', '    {', '        var r = new Watcher<T>(ops.Clone(Ptr), ops);', '        global::System.GC.KeepAlive(this);', '        return r;', '    }', '']
+    o += doc('stream') + ['    public global::System.Collections.Generic.IAsyncEnumerable<T> Stream()', '    {', '        return ops.Stream(Release());', '    }', '']
+    o += doc('stream_updates_only') + ['    public global::System.Collections.Generic.IAsyncEnumerable<T> StreamUpdatesOnly()', '    {',
+                                       '        return ops.StreamUpdatesOnly(Release());', '    }', '}']
+    ops = ['internal abstract class WatcherOps<T>', '{',
+           '    internal abstract T Get(nint h);', '    internal abstract bool Update(nint h);', '    internal abstract T Peek(nint h);',
+           '    internal abstract bool IsConnected(nint h);', '    internal abstract nint Clone(nint h);',
+           '    internal abstract global::System.Threading.Tasks.Task<T> Updated(Watcher<T> watcher, global::System.Threading.CancellationToken cancellationToken);',
+           '    internal abstract global::System.Collections.Generic.IAsyncEnumerable<T> Stream(nint h);',
+           '    internal abstract global::System.Collections.Generic.IAsyncEnumerable<T> StreamUpdatesOnly(nint h);',
+           '    internal abstract void Free(nint h);', '}']
+    CS_NS.setdefault('AWIroh', []).append('\n'.join(o))
+    CS_NS['AWIroh'].append('\n'.join(ops))
+    if WATCHER_EXT:
+        CS_NS['AWIroh'].append('\n'.join(['public static class WatcherExtensions', '{',
+                                          '\n\n'.join(WATCHER_EXT), '}']))
+
+
+CLOSURE_FALLBACK = {
+    'iroh::endpoint_info::AddrFilter::new': 'std::borrow::Cow::Borrowed(a0)',
+    'iroh::protocol::RouterBuilder::incoming_filter': 'iroh::protocol::IncomingFilterOutcome::Accept',
+}
+CLOSURES = OrderedDict()
+
+
+def closure_of(t, crate, generics):
+    inner, _ = unref(t)
+    for b in trait_bounds_of(inner, generics) or []:
+        if path_last(b) in ('Fn', 'FnMut'):
+            return 'impl', b, crate
+    k, v = first(inner)
+    if k != 'resolved_path':
+        return None
+    if path_name(inner) in ('Arc', 'Box'):
+        ak, av = first(type_args(inner)[0])
+        if ak == 'dyn_trait':
+            for x in av['traits']:
+                if path_last(x['trait']) in ('Fn', 'FnMut'):
+                    return path_name(inner).lower(), x['trait'], crate
+        return None
+    if v['id'] is not None:
+        c2, it = canon(crate, v['id'])
+        if it is not None and '_ext' not in it and 'type_alias' in it['inner']:
+            return closure_of(it['inner']['type_alias']['type'], c2, generics)
+    return None
+
+
