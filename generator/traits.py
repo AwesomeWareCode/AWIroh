@@ -516,3 +516,180 @@ def fallback(tr, me):
     return f'panic!("{tr.name}::{me.name} failed in C#, and has no default to fall back on")'
 
 
+def method_rs(tr, me):
+    params = [rs_self(me.self_t)] + [f'{a.rs_name}: {rs_ty(t, tr.crate)}' for a, (_, t) in zip(me.args, me.sig['inputs'][1:])]
+    sig = f'    fn {me.name}{rs_generics(me.generics)}({", ".join(params)})'
+    if me.sig['output'] is not None:
+        sig += f' -> {rs_ty(me.sig["output"], tr.crate)}'
+    o = [sig + ' {', f'        let (reply, rx) = crate::callbacks::channel({reply_conv(tr, me)});']
+    cargs = []
+    for a in me.args:
+        if a.kind == 'borrow':
+            cargs.append(f'{a.rs_name} as *const {a.b.sys} as *mut {a.b.sys}')
+        else:
+            src = a.rs_name
+            o.append(f'        let mut __{a.name} = {a.conv(src)};')
+            cargs.append(f'&mut __{a.name}')
+    o.append(f'        let token = unsafe {{ (self.0.{me.name})(self.0.user, {"".join(c + ", " for c in cargs)}reply) }};')
+    for a in me.args:
+        if a.kind != 'borrow' and not a.m.pod:
+            o.append(f'        drop(__{a.name});')
+    if me.fallible:
+        what = f'"{tr.name}::{me.name}"'
+        arms = ['Reply::Ok(v) => Ok(v),', f'Reply::Err(m) => Err({me.err.format(m="m")}),',
+                f'_ => Err({me.err.format(m=f"crate::callbacks::unanswered({what})")}),']
+    else:
+        arms = ['Reply::Ok(v) => v,', f'_ => {fallback(tr, me)},']
+    if me.async_kind is None:
+        o.append('        match crate::callbacks::now(rx) {')
+        o += ['            ' + x for x in arms]
+        o.append('        }')
+    else:
+        o.append('        let r = crate::callbacks::wait(token, rx);')
+        o.append(('        Box::pin(' if me.async_kind == 'box' else '        ') + 'async move {')
+        o.append('            match r.await {')
+        o += ['                ' + x for x in arms]
+        o.append('            }')
+        o.append('        }' + (')' if me.async_kind == 'box' else ''))
+    o.append('    }')
+    return o
+
+
+def dummy_rs(tr):
+    if not any(me.has_body for me in tr.methods):
+        return []
+    o = ['#[derive(Debug)]', f'pub struct {tr.dummy};', '', f'impl {tr.path} for {tr.dummy} {{']
+    for me in tr.methods:
+        if me.has_body:
+            continue
+        params = [rs_self(me.self_t)] + [f'_: {rs_ty(t, tr.crate)}' for (_, t) in me.sig['inputs'][1:]]
+        sig = f'    fn {me.name}{rs_generics(me.generics)}({", ".join(params)})'
+        if me.sig['output'] is not None:
+            sig += f' -> {rs_ty(me.sig["output"], tr.crate)}'
+        body = 'unreachable!()'
+        if me.async_kind == 'impl':
+            body = 'async { unreachable!() }'
+        elif me.async_kind == 'box':
+            body = 'Box::pin(async { unreachable!() })'
+        o += [sig + ' {', f'        {body}', '    }']
+    for me in tr.natives:
+        o += [f'    fn {me.name}({rs_self(me.self_t)}) -> {rs_ty(me.sig["output"], tr.crate)} {{', f'        {me.native}', '    }']
+    o.append('}')
+    return o
+
+
+def emit_trait_rs(tr):
+    o = ['#[repr(C)]', '#[derive(Clone, Copy)]', f'pub struct {tr.vt} {{'] + vt_fields_rs(tr) + ['}', '',
+         f'pub struct {tr.adapter}(pub {tr.vt});', '',
+         f'unsafe impl Send for {tr.adapter} {{}}', f'unsafe impl Sync for {tr.adapter} {{}}', '',
+         f'impl std::fmt::Debug for {tr.adapter} {{',
+         '    fn fmt(&self, f: &mut std::fmt::Formatter<\'_>) -> std::fmt::Result {',
+         f'        f.write_str("{tr.name}Adapter")', '    }', '}', '',
+         f'impl Drop for {tr.adapter} {{', '    fn drop(&mut self) {', '        unsafe { (self.0.drop)(self.0.user) }', '    }', '}', '',
+         f'impl {tr.path} for {tr.adapter} {{']
+    for i, me in enumerate(tr.methods):
+        if i:
+            o.append('')
+        o += method_rs(tr, me)
+    for me in tr.natives:
+        o += ['', f'    fn {me.name}({rs_self(me.self_t)}) -> {rs_ty(me.sig["output"], tr.crate)} {{', f'        {me.native}', '    }']
+    o.append('}')
+    d = dummy_rs(tr)
+    if d:
+        o += [''] + d
+    RS_OUT.append('\n'.join(o))
+
+
+def cs_ret_type(r):
+    if r.kind == 'unit':
+        return None
+    if r.kind == 'handle':
+        return r.b.wr
+    if r.kind == 'trait':
+        return TRAITS[r.trait].cs_iface
+    if r.kind == 'cstream':
+        return f'global::System.Collections.Generic.IAsyncEnumerable<{STREAMS[r.stream][1].wr}>?'
+    return r.m.wr
+
+
+def cs_arg_type(a):
+    return a.b.wr if a.kind == 'borrow' else a.m.wr
+
+
+def iface_sig(me):
+    rw = cs_ret_type(me.ret)
+    ps = [f'{cs_arg_type(a)} @{a.name}' for a in me.args]
+    if me.async_kind:
+        ps.append('global::System.Threading.CancellationToken cancellationToken')
+        rt = 'global::System.Threading.Tasks.Task' + (f'<{rw}>' if rw else '')
+    else:
+        rt = rw or 'void'
+    return rt, pascal(me.name), ps
+
+
+def ok_fn(tr, me):
+    r = me.ret
+    rw = cs_ret_type(r)
+    name = f'Ok_{pascal(me.name)}'
+    o = [f'    private static void {name}(nint reply, {rw} v)', '    {']
+    if r.kind == 'handle':
+        o.append('        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, v.Release(), null);')
+    elif r.kind == 'trait':
+        t2 = TRAITS[r.trait]
+        o.append(f'        var __vt = new {t2.cs_adapter}(v).ToSys();')
+        o.append('        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, &__vt, null);')
+    elif r.kind == 'cstream':
+        o.append('        if (v is null)')
+        o.append('        {')
+        o.append('            IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, null, null);')
+        o.append('            return;')
+        o.append('        }')
+        o.append(f'        var __vt = new global::AWIroh.{r.stream[len("awiroh_"):]}(v).ToSys();')
+        o.append('        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, &__vt, null);')
+    else:
+        o.append('        using var __a = new IrohSys.Arena();')
+        o.append(f'        var __raw = {r.m.tosys("v", "__a")};')
+        o.append('        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, &__raw, null);')
+    o.append('    }')
+    return name, o
+
+
+def callback_cs(tr, me):
+    ps = ['void* user'] + [f'{arg_ptr_cs(a)} {a.name}' for a in me.args] + ['void* reply']
+    fal = 'true' if me.fallible else 'false'
+    o = ['    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]',
+         f'    private static void* Cb_{pascal(me.name)}({", ".join(ps)})', '    {', '        nint __reply = (nint)reply;',
+         '        try', '        {', f'            var __impl = IrohSys.Callbacks.Get<{tr.cs_iface}>(user);']
+    borrows = []
+    for a in me.args:
+        if a.kind == 'borrow':
+            o.append(f'            var __{a.name} = {a.b.wr}.Borrow({a.name});')
+            borrows.append(a)
+        else:
+            o.append(f'            ref var __{a.name}_raw = ref *{a.name};')
+            o.append(f'            var __{a.name} = {a.m.take(f"__{a.name}_raw")};')
+    args = [f'__{a.name}' for a in me.args]
+    rw = cs_ret_type(me.ret)
+    extra = []
+    if me.async_kind:
+        lam = f'__ct => __impl.{pascal(me.name)}({", ".join(args + ["__ct"])})'
+        fn = 'Async'
+    else:
+        lam = f'() => __impl.{pascal(me.name)}({", ".join(args)})'
+        fn = 'Sync'
+    if rw:
+        oname, extra = ok_fn(tr, me)
+        call = f'IrohSys.Callbacks.{fn}<{rw}>(__reply, {fal}, {lam}, &{oname})'
+    else:
+        call = f'IrohSys.Callbacks.{fn}(__reply, {fal}, {lam})'
+    if borrows:
+        o += ['            try', '            {', f'                return {call};', '            }', '            finally', '            {']
+        o += [f'                __{a.name}.Invalidate();' for a in borrows]
+        o.append('            }')
+    else:
+        o.append(f'            return {call};')
+    o += ['        }', '        catch (global::System.Exception __e)', '        {',
+          f'            IrohSys.Callbacks.Fail(__reply, {fal}, __e);', '            return null;', '        }', '    }']
+    return o, extra
+
+
