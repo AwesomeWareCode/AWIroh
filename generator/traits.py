@@ -357,3 +357,162 @@ def cstream_for(item_t, crate):
     return n
 
 
+def emit_cstream(n, ob, err, item_rs):
+    RS_OUT.append(f'''#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct {n}_VTable {{
+    pub user: *mut c_void,
+    pub drop: unsafe extern "C" fn(*mut c_void),
+    pub next: unsafe extern "C" fn(*mut c_void, *mut c_void) -> *mut c_void,
+}}
+
+pub struct {n}({n}_VTable);
+
+unsafe impl Send for {n} {{}}
+unsafe impl Sync for {n} {{}}
+
+impl Drop for {n} {{
+    fn drop(&mut self) {{
+        unsafe {{ (self.0.drop)(self.0.user) }}
+    }}
+}}
+
+impl {n} {{
+    pub fn stream(self) -> impl n0_future::Stream<Item = {item_rs}> + Send + 'static {{
+        futures_util::stream::unfold(self, |s| async move {{
+            let (reply, rx) = crate::callbacks::channel(|p: *const c_void| unsafe {{
+                if p.is_null() {{ None }} else {{ Some(*Box::from_raw(p as *mut {ob.sys})) }}
+            }});
+            let token = crate::callbacks::token(unsafe {{ (s.0.next)(s.0.user, reply) }});
+            match crate::callbacks::wait(token.get(), rx).await {{
+                Reply::Ok(Some(v)) => Some((Ok(v), s)),
+                Reply::Err(m) => Some((Err({err.format(m="m")}), s)),
+                _ => None,
+            }}
+        }})
+    }}
+}}''')
+    CS_SYS.append(f'''    public struct {n}_VTable
+    {{
+        public void* user;
+        public delegate* unmanaged<void*, void> drop;
+        public delegate* unmanaged<void*, void*, void*> next;
+    }}''')
+    w = ob.wr
+    CS_NS.setdefault('AWIroh', []).append(f'''internal sealed class {n[len("awiroh_"):]}
+{{
+    private readonly global::System.Threading.CancellationTokenSource cts = new();
+    private readonly global::System.Collections.Generic.IAsyncEnumerator<{w}> e;
+
+    public {n[len("awiroh_"):]}(global::System.Collections.Generic.IAsyncEnumerable<{w}> s)
+    {{
+        e = s.GetAsyncEnumerator(cts.Token);
+    }}
+
+    internal unsafe IrohSys.{n}_VTable ToSys()
+    {{
+        return new IrohSys.{n}_VTable {{ user = IrohSys.Callbacks.NewUser(this), drop = &Drop, next = &Next }};
+    }}
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static unsafe void Drop(void* user)
+    {{
+        var h = global::System.Runtime.InteropServices.GCHandle.FromIntPtr((nint)user);
+        var s = ({n[len("awiroh_"):]})h.Target!;
+        h.Free();
+        try
+        {{
+            s.cts.Cancel();
+            _ = s.e.DisposeAsync();
+        }}
+        catch (global::System.Exception x)
+        {{
+            IrohSys.Callbacks.Report(x);
+        }}
+    }}
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static unsafe void* Next(void* user, void* reply)
+    {{
+        nint r = (nint)reply;
+        try
+        {{
+            var s = IrohSys.Callbacks.Get<{n[len("awiroh_"):]}>(user);
+            return IrohSys.Callbacks.Async<{w}?>(r, true, ct => s.MoveNext(), &Ok);
+        }}
+        catch (global::System.Exception x)
+        {{
+            IrohSys.Callbacks.Fail(r, true, x);
+            return null;
+        }}
+    }}
+
+    private async global::System.Threading.Tasks.Task<{w}?> MoveNext()
+    {{
+        return await e.MoveNextAsync() ? e.Current : null;
+    }}
+
+    private static unsafe void Ok(nint reply, {w}? v)
+    {{
+        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, v is null ? null : v.Release(), null);
+    }}
+}}''')
+
+
+def vt_fields_rs(tr):
+    o = ['    pub user: *mut c_void,', '    pub drop: unsafe extern "C" fn(*mut c_void),']
+    for me in tr.methods:
+        ps = ['*mut c_void'] + [arg_ptr_rs(a) for a in me.args] + ['*mut c_void']
+        o.append(f'    pub {me.name}: unsafe extern "C" fn({", ".join(ps)}) -> *mut c_void,')
+    return o
+
+
+def arg_ptr_rs(a):
+    if a.kind == 'borrow':
+        return f'*mut {a.b.sys}'
+    return f'*mut {a.m.rs}'
+
+
+def arg_ptr_cs(a):
+    if a.kind == 'borrow':
+        return f'IrohSys.{a.b.sys}*'
+    return raw_cs(a.m.cs) + '*'
+
+
+def reply_conv(tr, me):
+    r = me.ret
+    if r.kind == 'unit':
+        return 'crate::callbacks::no_value'
+    if r.kind == 'handle':
+        return f'|p: *const c_void| unsafe {{ *Box::from_raw(p as *mut {r.b.sys}) }}'
+    if r.kind == 'trait':
+        t2 = TRAITS[r.trait]
+        v = f'{t2.adapter}(*(p as *const {t2.vt}))'
+        if r.wrap == 'box':
+            v = f'Box::new({v}) as Box<dyn {t2.path}>'
+        return f'|p: *const c_void| unsafe {{ {v} }}'
+    if r.kind == 'iter':
+        return (f'|p: *const c_void| unsafe {{ let v = {r.m.frm(f"&*(p as *const {r.m.rs})")}; '
+                f'Box::new(v.into_iter()) as iroh::dns::BoxIter<_> }}')
+    if r.kind == 'cstream':
+        return (f'|p: *const c_void| unsafe {{ if p.is_null() {{ None }} else {{ '
+                f'Some(Box::pin({r.stream}(*(p as *const {r.stream}_VTable)).stream()) as n0_future::boxed::BoxStream<_>) }} }}')
+    return f'|p: *const c_void| unsafe {{ {r.m.frm(f"&*(p as *const {r.m.rs})")} }}'
+
+
+def dummy_recv(me):
+    k, v = first(me.self_t)
+    if k == 'borrowed_ref':
+        return '&mut ' if v['is_mutable'] else '&'
+    return ''
+
+
+def fallback(tr, me):
+    if me.has_body and all(a.copy for a in me.args):
+        call = f'<{tr.dummy} as {tr.path}>::{me.name}({dummy_recv(me)}{tr.dummy}, {", ".join(a.rs_name for a in me.args)})'
+        return call + ('.await' if me.async_kind else '')
+    if me.ret.kind == 'unit':
+        return '()'
+    return f'panic!("{tr.name}::{me.name} failed in C#, and has no default to fall back on")'
+
+
