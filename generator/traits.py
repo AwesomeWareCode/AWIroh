@@ -805,3 +805,161 @@ def rstream_m(item_t, crate):
     return m
 
 
+def emit_rstream(n, im, ic, item_rs, on):
+    RS_OUT.append(f'''pub struct {n}(pub std::pin::Pin<Box<dyn n0_future::Stream<Item = {item_rs}> + Send>>);
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn {n}_next(this: *mut {n}, cb: crate::rt::Callback, user: *mut c_void) -> *mut crate::rt::awiroh_Task {{
+    crate::rt::sync(|| {{
+        let this = crate::rt::SendPtr(this);
+        crate::rt::spawn(cb, user, async move {{
+            let this = unsafe {{ &mut *this.get() }};
+            let r = futures_util::StreamExt::next(&mut this.0).await;
+            awiroh_Option::new(r.map(|x| {ic("x")}))
+        }})
+    }})
+}}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn {n}_free(p: *mut {n}) {{
+    crate::rt::sync(|| unsafe {{ drop(Box::from_raw(p)) }})
+}}''')
+    CS_SYS.append(f'''    public struct {n}
+    {{
+    }}
+
+    [DllImport(Lib)] public static extern awiroh_Task* {n}_next({n}* self, delegate* unmanaged<void*, uint, void*, awiroh_String*, void> cb, void* user);
+
+    [DllImport(Lib)] public static extern void {n}_free({n}* p);''')
+    elem = im.wr
+    cn = n[len('awiroh_'):]
+    CS_NS.setdefault('AWIroh', []).append(f'''internal sealed class {cn} : global::System.Collections.Generic.IAsyncEnumerable<{elem}>
+{{
+    private nint handle;
+
+    private unsafe {cn}(IrohSys.{n}* handle)
+    {{
+        this.handle = (nint)handle;
+    }}
+
+    ~{cn}()
+    {{
+        Free();
+    }}
+
+    private unsafe void Free()
+    {{
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0)
+            IrohSys.{n}_free((IrohSys.{n}*)h);
+    }}
+
+    internal static unsafe {cn} Take(ref IrohSys.{n}* p)
+    {{
+        var r = new {cn}(p);
+        p = null;
+        return r;
+    }}
+
+    private unsafe global::System.Threading.Tasks.Task<(bool, {elem})> Next(global::System.Threading.CancellationToken cancellationToken)
+    {{
+        var __op = new IrohSys.Pending<(bool, {elem})>(static __r =>
+        {{
+            ref var __v = ref *(IrohSys.{on}*)__r;
+            return __v.is_some ? (true, {im.take("__v.value")}) : (false, default!);
+        }}, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.{n}_next((IrohSys.{n}*)handle, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }}
+
+    public async global::System.Collections.Generic.IAsyncEnumerator<{elem}> GetAsyncEnumerator(global::System.Threading.CancellationToken cancellationToken = default)
+    {{
+        if (handle == 0)
+            throw new global::System.InvalidOperationException("This stream has already been read.");
+        try
+        {{
+            while (true)
+            {{
+                var (has, item) = await Next(cancellationToken);
+                if (!has)
+                    yield break;
+                yield return item;
+            }}
+        }}
+        finally
+        {{
+            Free();
+            global::System.GC.SuppressFinalize(this);
+        }}
+    }}
+}}''')
+
+
+def is_value_type(wr):
+    b = BYWR.get(wr)
+    if b is not None:
+        return b.kind != 'opaque' and not (b.kind == 'value' and not is_pod(b))
+    return wr in CS_PRIMS or wr in ('global::System.TimeSpan',)
+
+
+def main_traits():
+    TRAITS.update(collect_traits())
+    rs_fns, cs_sys = [], []
+    for tr in TRAITS.values():
+        emit_trait_rs(tr)
+        emit_trait_cs(tr, rs_fns, cs_sys)
+    return rs_fns, cs_sys
+
+
+def emit_streams():
+    for n, w in list(WATCHERS.items()):
+        emit_watcher(n, *w)
+    emit_watcher_class()
+    for n, s in STREAMS.items():
+        if s[0] == 'c':
+            emit_cstream(n, *s[1:])
+        else:
+            emit_rstream(n, *s[1:])
+
+
+def traits_rs():
+    head = ['#![allow(non_camel_case_types)]', '#![allow(non_snake_case)]', '#![allow(unused_unsafe)]',
+            '#![allow(unused_variables)]', '#![allow(unused_parens)]', '#![allow(unreachable_code)]', '#![allow(deprecated)]',
+            '#![allow(clippy::all)]', '', 'use std::ffi::c_void;', '', 'use crate::callbacks::Reply;', 'use crate::conv::*;',
+            'use crate::ffi::*;', 'use crate::types::*;', '']
+    return '\n'.join(head) + '\n' + '\n\n'.join(RS_OUT) + '\n'
+
+
+WATCHERS = OrderedDict()
+WATCHER_DOCS = {}
+
+
+def watcher_docs():
+    if WATCHER_DOCS:
+        return WATCHER_DOCS
+    d = json.load(open(DOC + 'n0_watcher.json'))
+    for v in d['index'].values():
+        if 'trait' in v['inner'] and v['name'] == 'Watcher' and v.get('crate_id') == 0:
+            WATCHER_DOCS[''] = v['docs']
+            for i in v['inner']['trait']['items']:
+                it = d['index'][str(i)]
+                WATCHER_DOCS[it['name']] = it['docs']
+    return WATCHER_DOCS
+
+
+def watcher_m(value_t, crate):
+    vm, vconv = out_conv(value_t, crate, {})
+    n = 'awiroh_Watcher_' + mono_name(vm.cs)
+    if n not in WATCHERS:
+        inner = None
+        if path_name(value_t) == 'Option':
+            inner = out_conv(type_args(value_t)[0], crate, {})
+        sm = rstream_m(value_t, crate)
+        WATCHERS[n] = (vm, vconv, rs_ty(value_t, crate), inner, sm)
+    m = M(f'awiroh_Box<crate::traits::{n}>', f'{n}*', f'global::AWIroh.Watcher<{vm.wr}>', ptr=True, pod=False, ref=True)
+    m.to = lambda e: f'awiroh_Box::new(crate::traits::{n}(Box::new({e})))'
+    m.take = lambda e: f'global::AWIroh.{n[len("awiroh_"):]}.Take(ref {e})'
+    return m
+
+
