@@ -1126,3 +1126,122 @@ def closure_of(t, crate, generics):
     return None
 
 
+def closure_param(p, name, clo, key):
+    kind, fn_trait, crate = clo
+    if key not in CLOSURE_FALLBACK:
+        raise Skip(f'parameter {name}: closure with no known fallback')
+    pa = fn_trait['args']['parenthesized']
+    n = 'awiroh_Closure_' + key.replace('::', '_') + '_' + name
+    if n not in CLOSURES:
+        me = Method()
+        me.name = 'call'
+        me.args = [arg_of(f'a{i}', t, crate, {}, False) for i, t in enumerate(pa['inputs'])]
+        out = pa.get('output')
+        me.cow = path_name(out) == 'Cow'
+        me.ret = ret_of(type_args(out)[0] if me.cow else out, crate, {})
+        me.fallible = False
+        me.async_kind = None
+        me.inputs = pa['inputs']
+        me.output = out
+        me.crate = crate
+        me.fallback = CLOSURE_FALLBACK[key]
+        CLOSURES[n] = me
+        emit_closure(n, me)
+    me = CLOSURES[n]
+    rn = 'a_' + name
+    cn = '@' + name
+    p.rs_params = [f'{rn}: *const crate::traits::{n}_VTable']
+    p.cs_sys = [f'{n}_VTable* {rn}']
+    p.rs_prep.append(f'let {rn} = crate::traits::{n}(unsafe {{ *{rn} }});')
+    names = [a.rs_name for a in me.args]
+    if kind == 'impl':
+        p.rs_arg = f'move |{", ".join(names)}| {rn}.call({", ".join(names)})'
+    else:
+        typed = ', '.join(f'{a.rs_name}: {rs_ty(t, crate)}' for a, t in zip(me.args, me.inputs))
+        wrap = 'std::sync::Arc' if kind == 'arc' else 'Box'
+        p.rs_arg = f'{wrap}::new(move |{typed}| {rn}.call({", ".join(names)}))'
+    p.cs_param = f'{closure_delegate(me)} {cn}'
+    p.cs_prep.append(f'var __{rn} = global::AWIroh.{n[len("awiroh_"):]}.ToSys({cn});')
+    p.cs_args = [f'&__{rn}']
+    return p
+
+
+def closure_delegate(me):
+    rw = cs_ret_type(me.ret)
+    ts = [cs_arg_type(a) for a in me.args]
+    if rw is None:
+        return 'global::System.Action' + (f'<{", ".join(ts)}>' if ts else '')
+    return f'global::System.Func<{", ".join(ts + [rw])}>'
+
+
+def emit_closure(n, me):
+    crate = me.crate
+    lt = "'a"
+    ps = []
+    for a, t in zip(me.args, me.inputs):
+        s = rs_ty(t, crate)
+        if s.startswith('&') and not s.startswith("&'"):
+            s = f"&{lt} " + s[1:]
+        ps.append(f'{a.rs_name}: {s}')
+    out = rs_ty(me.output, crate).replace("'_", lt) if me.output is not None else None
+    tr = Trait()
+    tr.name = n
+    o = ['#[repr(C)]', '#[derive(Clone, Copy)]', f'pub struct {n}_VTable {{', '    pub user: *mut c_void,', '    pub drop: unsafe extern "C" fn(*mut c_void),',
+         f'    pub call: unsafe extern "C" fn({", ".join(["*mut c_void"] + [arg_ptr_rs(a) for a in me.args] + ["*mut c_void"])}) -> *mut c_void,', '}', '',
+         f'pub struct {n}(pub {n}_VTable);', '', f'unsafe impl Send for {n} {{}}', f'unsafe impl Sync for {n} {{}}', '',
+         f'impl Drop for {n} {{', '    fn drop(&mut self) {', '        unsafe { (self.0.drop)(self.0.user) }', '    }', '}', '',
+         f'impl {n} {{', f'    pub fn call<{lt}>(&self, {", ".join(ps)})' + (f' -> {out}' if out else '') + ' {',
+         f'        let (reply, rx) = crate::callbacks::channel({reply_conv(tr, me)});']
+    cargs = []
+    for a in me.args:
+        if a.kind == 'borrow':
+            cargs.append(f'{a.rs_name} as *const {a.b.sys} as *mut {a.b.sys}')
+        else:
+            o.append(f'        let mut __{a.name} = {a.conv(a.rs_name)};')
+            cargs.append(f'&mut __{a.name}')
+    o.append(f'        let _ = unsafe {{ (self.0.call)(self.0.user, {"".join(c + ", " for c in cargs)}reply) }};')
+    for a in me.args:
+        if a.kind != 'borrow' and not a.m.pod:
+            o.append(f'        drop(__{a.name});')
+    ok = 'std::borrow::Cow::Owned(v)' if me.cow else 'v'
+    o += ['        match crate::callbacks::now(rx) {', f'            Reply::Ok(v) => {ok},', f'            _ => {me.fallback},', '        }', '    }', '}']
+    RS_OUT.append('\n'.join(o))
+
+    CS_SYS.append('\n'.join([f'    public struct {n}_VTable', '    {', '        public void* user;', '        public delegate* unmanaged<void*, void> drop;',
+                             f'        public delegate* unmanaged<{", ".join(["void*"] + [arg_ptr_cs(a).replace("IrohSys.", "") for a in me.args] + ["void*", "void*"])}> call;', '    }']))
+    cn = n[len('awiroh_'):]
+    dt = closure_delegate(me)
+    ps = ['void* user'] + [f'{arg_ptr_cs(a)} {a.name}' for a in me.args] + ['void* reply']
+    c = [f'internal static unsafe class {cn}', '{',
+         f'    internal static IrohSys.{n}_VTable ToSys({dt} f)', '    {',
+         f'        return new IrohSys.{n}_VTable {{ user = IrohSys.Callbacks.NewUser(f ?? throw new global::System.ArgumentNullException(nameof(f))), drop = &IrohSys.Callbacks.Drop, call = &Cb }};',
+         '    }', '', '    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]', f'    private static void* Cb({", ".join(ps)})', '    {',
+         '        nint __reply = (nint)reply;', '        try', '        {', f'            var __f = IrohSys.Callbacks.Get<{dt}>(user);']
+    borrows = []
+    for a in me.args:
+        if a.kind == 'borrow':
+            c.append(f'            var __{a.name} = {a.b.wr}.Borrow({a.name});')
+            borrows.append(a)
+        else:
+            c.append(f'            ref var __{a.name}_raw = ref *{a.name};')
+            c.append(f'            var __{a.name} = {a.m.take(f"__{a.name}_raw")};')
+    args = ', '.join(f'__{a.name}' for a in me.args)
+    rw = cs_ret_type(me.ret)
+    extra = []
+    if rw:
+        me.name = 'call'
+        oname, extra = ok_fn(tr, me)
+        call = f'IrohSys.Callbacks.Sync<{rw}>(__reply, false, () => __f({args}), &{oname})'
+    else:
+        call = f'IrohSys.Callbacks.Sync(__reply, false, () => __f({args}))'
+    if borrows:
+        c += ['            try', '            {', f'                return {call};', '            }', '            finally', '            {']
+        c += [f'                __{a.name}.Invalidate();' for a in borrows]
+        c.append('            }')
+    else:
+        c.append(f'            return {call};')
+    c += ['        }', '        catch (global::System.Exception __e)', '        {', '            IrohSys.Callbacks.Fail(__reply, false, __e);', '            return null;', '        }', '    }']
+    if extra:
+        c += [''] + extra
+    c.append('}')
+    CS_NS.setdefault('AWIroh', []).append('\n'.join(c))
