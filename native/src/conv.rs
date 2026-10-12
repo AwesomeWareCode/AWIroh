@@ -172,3 +172,184 @@ pub fn iroh_endpoint_ControllerMetrics_from(v: &iroh_endpoint_ControllerMetrics)
     r
 }
 
+pub fn iroh_endpoint_FrameStats_to(v: iroh::endpoint::FrameStats) -> iroh_endpoint_FrameStats {
+    iroh_endpoint_FrameStats {
+        acks: v.acks,
+        path_acks: v.path_acks,
+        ack_frequency: v.ack_frequency,
+        crypto: v.crypto,
+        connection_close: v.connection_close,
+        data_blocked: v.data_blocked,
+        datagram: v.datagram,
+        handshake_done: v.handshake_done,
+        immediate_ack: v.immediate_ack,
+        max_data: v.max_data,
+        max_stream_data: v.max_stream_data,
+        max_streams_bidi: v.max_streams_bidi,
+        max_streams_uni: v.max_streams_uni,
+        new_connection_id: v.new_connection_id,
+        path_new_connection_id: v.path_new_connection_id,
+        new_token: v.new_token,
+        path_challenge: v.path_challenge,
+        path_response: v.path_response,
+        ping: v.ping,
+        reset_stream: v.reset_stream,
+        retire_connection_id: v.retire_connection_id,
+        path_retire_connection_id: v.path_retire_connection_id,
+        stream_data_blocked: v.stream_data_blocked,
+        streams_blocked_bidi: v.streams_blocked_bidi,
+        streams_blocked_uni: v.streams_blocked_uni,
+        stop_sending: v.stop_sending,
+        stream: v.stream,
+        observed_addr: v.observed_addr,
+        path_abandon: v.path_abandon,
+        path_status_available: v.path_status_available,
+        path_status_backup: v.path_status_backup,
+        max_path_id: v.max_path_id,
+        paths_blocked: v.paths_blocked,
+        path_cids_blocked: v.path_cids_blocked,
+        add_address: v.add_address,
+        reach_out: v.reach_out,
+        remove_address: v.remove_address,
+    }
+}
+
+pub fn iroh_endpoint_FrameStats_from(v: &iroh_endpoint_FrameStats) -> iroh::endpoint::FrameStats {
+    let mut r = <iroh::endpoint::FrameStats as Default>::default();
+    r.acks = *&v.acks;
+    r.path_acks = *&v.path_acks;
+    r.ack_frequency = *&v.ack_frequency;
+    r.crypto = *&v.crypto;
+    r.connection_close = *&v.connection_close;
+    r.data_blocked = *&v.data_blocked;
+    r.datagram = *&v.datagram;
+    r.handshake_done = *&v.handshake_done;
+    r.immediate_ack = *&v.immediate_ack;
+    r.max_data = *&v.max_data;
+    r.max_stream_data = *&v.max_stream_data;
+    r.max_streams_bidi = *&v.max_streams_bidi;
+    r.max_streams_uni = *&v.max_streams_uni;
+    r.new_connection_id = *&v.new_connection_id;
+    r.path_new_connection_id = *&v.path_new_connection_id;
+    r.new_token = *&v.new_token;
+    r.path_challenge = *&v.path_challenge;
+    r.path_response = *&v.path_response;
+    r.ping = *&v.ping;
+    r.reset_stream = *&v.reset_stream;
+    r.retire_connection_id = *&v.retire_connection_id;
+    r.path_retire_connection_id = *&v.path_retire_connection_id;
+    r.stream_data_blocked = *&v.stream_data_blocked;
+    r.streams_blocked_bidi = *&v.streams_blocked_bidi;
+    r.streams_blocked_uni = *&v.streams_blocked_uni;
+    r.stop_sending = *&v.stop_sending;
+    r.stream = *&v.stream;
+    r.observed_addr = *&v.observed_addr;
+    r.path_abandon = *&v.path_abandon;
+    r.path_status_available = *&v.path_status_available;
+    r.path_status_backup = *&v.path_status_backup;
+    r.max_path_id = *&v.max_path_id;
+    r.paths_blocked = *&v.paths_blocked;
+    r.path_cids_blocked = *&v.path_cids_blocked;
+    r.add_address = *&v.add_address;
+    r.reach_out = *&v.reach_out;
+    r.remove_address = *&v.remove_address;
+    r
+}
+
+pub fn iroh_endpoint_PathStats_to(v: iroh::endpoint::PathStats) -> iroh_endpoint_PathStats {
+    iroh_endpoint_PathStats {
+        rtt: duration_to_ffi(v.rtt),
+        udp_tx: iroh_endpoint_UdpStats_to(v.udp_tx),
+        udp_rx: iroh_endpoint_UdpStats_to(v.udp_rx),
+        frame_tx: iroh_endpoint_FrameStats_to(v.frame_tx),
+        frame_rx: iroh_endpoint_FrameStats_to(v.frame_rx),
+        cwnd: v.cwnd,
+        bandwidth_estimate: awiroh_Option::new((v.bandwidth_estimate).map(|x| x)),
+        congestion_events: v.congestion_events,
+        spurious_congestion_events: v.spurious_congestion_events,
+        sent_packets: v.sent_packets,
+        sent_bytes: v.sent_bytes,
+        lost_packets: v.lost_packets,
+        lost_bytes: v.lost_bytes,
+        sent_plpmtud_probes: v.sent_plpmtud_probes,
+        lost_plpmtud_probes: v.lost_plpmtud_probes,
+        black_holes_detected: v.black_holes_detected,
+        current_mtu: v.current_mtu,
+    }
+}
+
+pub fn iroh_endpoint_PathStats_from(v: &iroh_endpoint_PathStats) -> iroh::endpoint::PathStats {
+    let mut r = <iroh::endpoint::PathStats as Default>::default();
+    r.rtt = duration_from_ffi(&v.rtt);
+    r.udp_tx = iroh_endpoint_UdpStats_from(&v.udp_tx);
+    r.udp_rx = iroh_endpoint_UdpStats_from(&v.udp_rx);
+    r.frame_tx = iroh_endpoint_FrameStats_from(&v.frame_tx);
+    r.frame_rx = iroh_endpoint_FrameStats_from(&v.frame_rx);
+    r.cwnd = *&v.cwnd;
+    r.bandwidth_estimate = unsafe { (&v.bandwidth_estimate).as_option() }.map(|x| *x);
+    r.congestion_events = *&v.congestion_events;
+    r.spurious_congestion_events = *&v.spurious_congestion_events;
+    r.sent_packets = *&v.sent_packets;
+    r.sent_bytes = *&v.sent_bytes;
+    r.lost_packets = *&v.lost_packets;
+    r.lost_bytes = *&v.lost_bytes;
+    r.sent_plpmtud_probes = *&v.sent_plpmtud_probes;
+    r.lost_plpmtud_probes = *&v.lost_plpmtud_probes;
+    r.black_holes_detected = *&v.black_holes_detected;
+    r.current_mtu = *&v.current_mtu;
+    r
+}
+
+pub fn iroh_endpoint_UdpStats_to(v: iroh::endpoint::UdpStats) -> iroh_endpoint_UdpStats {
+    iroh_endpoint_UdpStats {
+        datagrams: v.datagrams,
+        bytes: v.bytes,
+        ios: v.ios,
+    }
+}
+
+pub fn iroh_endpoint_UdpStats_from(v: &iroh_endpoint_UdpStats) -> iroh::endpoint::UdpStats {
+    let mut r = <iroh::endpoint::UdpStats as Default>::default();
+    r.datagrams = *&v.datagrams;
+    r.bytes = *&v.bytes;
+    r.ios = *&v.ios;
+    r
+}
+
+pub fn iroh_endpoint_TransportError_to(v: iroh::endpoint::TransportError) -> iroh_endpoint_TransportError {
+    iroh_endpoint_TransportError {
+        code: iroh_endpoint_TransportErrorCode_to(v.code),
+        frame: iroh_endpoint_MaybeFrame_to(v.frame),
+        reason: awiroh_String::new(String::from(v.reason)),
+        crypto: awiroh_Option::new((v.crypto).map(|x| awiroh_String::new((x).to_string()))),
+    }
+}
+
+pub fn iroh_unstable_net_report_NetReport_to(v: iroh::unstable_net_report::NetReport) -> iroh_unstable_net_report_NetReport {
+    iroh_unstable_net_report_NetReport {
+        udp_v4: v.udp_v4,
+        udp_v6: v.udp_v6,
+        mapping_varies_by_dest_ipv4: awiroh_Option::new((v.mapping_varies_by_dest_ipv4).map(|x| x)),
+        mapping_varies_by_dest_ipv6: awiroh_Option::new((v.mapping_varies_by_dest_ipv6).map(|x| x)),
+        preferred_relay: match v.preferred_relay { Some(x) => awiroh_Box::new(x), None => awiroh_Box::null() },
+        relay_latency: awiroh_Box::new(v.relay_latency),
+        global_v4: awiroh_Option::new((v.global_v4).map(|x| socket_addr_v4_to_ffi(x))),
+        global_v6: awiroh_Option::new((v.global_v6).map(|x| socket_addr_v6_to_ffi(x))),
+        captive_portal: awiroh_Option::new((v.captive_portal).map(|x| x)),
+    }
+}
+
+pub fn iroh_unstable_net_report_NetReport_from(v: &iroh_unstable_net_report_NetReport) -> iroh::unstable_net_report::NetReport {
+    let mut r = <iroh::unstable_net_report::NetReport as Default>::default();
+    r.udp_v4 = *&v.udp_v4;
+    r.udp_v6 = *&v.udp_v6;
+    r.mapping_varies_by_dest_ipv4 = unsafe { (&v.mapping_varies_by_dest_ipv4).as_option() }.map(|x| *x);
+    r.mapping_varies_by_dest_ipv6 = unsafe { (&v.mapping_varies_by_dest_ipv6).as_option() }.map(|x| *x);
+    r.preferred_relay = if (&v.preferred_relay).is_null() { None } else { Some(unsafe { (&v.preferred_relay).as_ref() }.clone()) };
+    r.relay_latency = unsafe { (&v.relay_latency).as_ref() }.clone();
+    r.global_v4 = unsafe { (&v.global_v4).as_option() }.map(|x| socket_addr_v4_from_ffi(x));
+    r.global_v6 = unsafe { (&v.global_v6).as_option() }.map(|x| socket_addr_v6_from_ffi(x));
+    r.captive_portal = unsafe { (&v.captive_portal).as_option() }.map(|x| *x);
+    r
+}
+
