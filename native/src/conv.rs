@@ -721,3 +721,151 @@ pub fn iroh_endpoint_Dir_from(v: &iroh_endpoint_Dir) -> iroh::endpoint::Dir {
     }
 }
 
+pub fn iroh_endpoint_Side_to(v: iroh::endpoint::Side) -> iroh_endpoint_Side {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::Side::Client { .. } => iroh_endpoint_Side::Client,
+        iroh::endpoint::Side::Server { .. } => iroh_endpoint_Side::Server,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_Side_from(v: &iroh_endpoint_Side) -> iroh::endpoint::Side {
+    match v {
+        iroh_endpoint_Side::Client => iroh::endpoint::Side::Client,
+        iroh_endpoint_Side::Server => iroh::endpoint::Side::Server,
+    }
+}
+
+pub fn iroh_TransportAddr_to(v: iroh::TransportAddr) -> iroh_TransportAddr {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::TransportAddr::Relay { 0: _0, .. } => iroh_TransportAddr::Relay(awiroh_Box::new(_0)),
+        iroh::TransportAddr::Ip { 0: _0, .. } => iroh_TransportAddr::Ip(socket_addr_to_ffi(_0)),
+        iroh::TransportAddr::Custom { 0: _0, .. } => iroh_TransportAddr::Custom(awiroh_Box::new(_0)),
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_TransportAddr_from(v: &iroh_TransportAddr) -> iroh::TransportAddr {
+    match v {
+        iroh_TransportAddr::Relay(_0) => iroh::TransportAddr::Relay(unsafe { (_0).as_ref() }.clone()),
+        iroh_TransportAddr::Ip(_0) => iroh::TransportAddr::Ip(socket_addr_from_ffi(_0)),
+        iroh_TransportAddr::Custom(_0) => iroh::TransportAddr::Custom(unsafe { (_0).as_ref() }.clone()),
+    }
+}
+
+pub fn iroh_endpoint_RelayMode_to(v: iroh::endpoint::RelayMode) -> iroh_endpoint_RelayMode {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::RelayMode::Disabled { .. } => iroh_endpoint_RelayMode::Disabled,
+        iroh::endpoint::RelayMode::Default { .. } => iroh_endpoint_RelayMode::Default,
+        iroh::endpoint::RelayMode::Staging { .. } => iroh_endpoint_RelayMode::Staging,
+        iroh::endpoint::RelayMode::Custom { 0: _0, .. } => iroh_endpoint_RelayMode::Custom(awiroh_Box::new(_0)),
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_RelayMode_from(v: &iroh_endpoint_RelayMode) -> iroh::endpoint::RelayMode {
+    match v {
+        iroh_endpoint_RelayMode::Disabled => iroh::endpoint::RelayMode::Disabled,
+        iroh_endpoint_RelayMode::Default => iroh::endpoint::RelayMode::Default,
+        iroh_endpoint_RelayMode::Staging => iroh::endpoint::RelayMode::Staging,
+        iroh_endpoint_RelayMode::Custom(_0) => iroh::endpoint::RelayMode::Custom(unsafe { (_0).as_ref() }.clone()),
+    }
+}
+
+pub fn iroh_endpoint_PathEvent_to(v: iroh::endpoint::PathEvent) -> iroh_endpoint_PathEvent {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::PathEvent::Opened { id, remote_addr, local_addr, .. } => iroh_endpoint_PathEvent::Opened { id: iroh_endpoint_PathId_to(id), remote_addr: iroh_TransportAddr_to(remote_addr), local_addr: iroh_endpoint_LocalTransportAddr_to(local_addr) },
+        iroh::endpoint::PathEvent::Closed { id, remote_addr, local_addr, last_stats, .. } => iroh_endpoint_PathEvent::Closed { id: iroh_endpoint_PathId_to(id), remote_addr: iroh_TransportAddr_to(remote_addr), local_addr: iroh_endpoint_LocalTransportAddr_to(local_addr), last_stats: awiroh_Box::new(iroh_endpoint_PathStats_to(*last_stats)) },
+        iroh::endpoint::PathEvent::Selected { id, remote_addr, local_addr, .. } => iroh_endpoint_PathEvent::Selected { id: iroh_endpoint_PathId_to(id), remote_addr: iroh_TransportAddr_to(remote_addr), local_addr: iroh_endpoint_LocalTransportAddr_to(local_addr) },
+        iroh::endpoint::PathEvent::Lagged { missed, .. } => iroh_endpoint_PathEvent::Lagged { missed: missed },
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_LocalTransportAddr_to(v: iroh::endpoint::LocalTransportAddr) -> iroh_endpoint_LocalTransportAddr {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::LocalTransportAddr::Ip { 0: _0, .. } => iroh_endpoint_LocalTransportAddr::Ip(awiroh_Option::new((_0).map(|x| ip_addr_to_ffi(x)))),
+        iroh::endpoint::LocalTransportAddr::Relay { 0: _0, .. } => iroh_endpoint_LocalTransportAddr::Relay(awiroh_Box::new(_0)),
+        iroh::endpoint::LocalTransportAddr::Custom { 0: _0, .. } => iroh_endpoint_LocalTransportAddr::Custom(match _0 { Some(x) => awiroh_Box::new(x), None => awiroh_Box::null() }),
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_LocalTransportAddr_from(v: &iroh_endpoint_LocalTransportAddr) -> iroh::endpoint::LocalTransportAddr {
+    match v {
+        iroh_endpoint_LocalTransportAddr::Ip(_0) => iroh::endpoint::LocalTransportAddr::Ip(unsafe { (_0).as_option() }.map(|x| ip_addr_from_ffi(x))),
+        iroh_endpoint_LocalTransportAddr::Relay(_0) => iroh::endpoint::LocalTransportAddr::Relay(unsafe { (_0).as_ref() }.clone()),
+        iroh_endpoint_LocalTransportAddr::Custom(_0) => iroh::endpoint::LocalTransportAddr::Custom(if (_0).is_null() { None } else { Some(unsafe { (_0).as_ref() }.clone()) }),
+    }
+}
+
+pub fn iroh_endpoint_IncomingAddr_to(v: iroh::endpoint::IncomingAddr) -> iroh_endpoint_IncomingAddr {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::IncomingAddr::Ip { 0: _0, .. } => iroh_endpoint_IncomingAddr::Ip(socket_addr_to_ffi(_0)),
+        iroh::endpoint::IncomingAddr::Relay { url, endpoint_id, .. } => iroh_endpoint_IncomingAddr::Relay { url: awiroh_Box::new(url), endpoint_id: iroh_PublicKey_to(endpoint_id) },
+        iroh::endpoint::IncomingAddr::Custom { 0: _0, .. } => iroh_endpoint_IncomingAddr::Custom(awiroh_Box::new(_0)),
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_IncomingAddr_from(v: &iroh_endpoint_IncomingAddr) -> iroh::endpoint::IncomingAddr {
+    match v {
+        iroh_endpoint_IncomingAddr::Ip(_0) => iroh::endpoint::IncomingAddr::Ip(socket_addr_from_ffi(_0)),
+        iroh_endpoint_IncomingAddr::Relay { url, endpoint_id } => iroh::endpoint::IncomingAddr::Relay { url: unsafe { (url).as_ref() }.clone(), endpoint_id: iroh_PublicKey_from(endpoint_id) },
+        iroh_endpoint_IncomingAddr::Custom(_0) => iroh::endpoint::IncomingAddr::Custom(unsafe { (_0).as_ref() }.clone()),
+    }
+}
+
+pub fn iroh_endpoint_AfterHandshakeOutcome_to(v: iroh::endpoint::AfterHandshakeOutcome) -> iroh_endpoint_AfterHandshakeOutcome {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::AfterHandshakeOutcome::Accept { .. } => iroh_endpoint_AfterHandshakeOutcome::Accept,
+        iroh::endpoint::AfterHandshakeOutcome::Reject { error_code, reason, .. } => iroh_endpoint_AfterHandshakeOutcome::Reject { error_code: iroh_endpoint_VarInt_to(error_code), reason: awiroh_Vec::new((reason).into_iter().map(|x| x).collect()) },
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_AfterHandshakeOutcome_from(v: &iroh_endpoint_AfterHandshakeOutcome) -> iroh::endpoint::AfterHandshakeOutcome {
+    match v {
+        iroh_endpoint_AfterHandshakeOutcome::Accept => iroh::endpoint::AfterHandshakeOutcome::Accept,
+        iroh_endpoint_AfterHandshakeOutcome::Reject { error_code, reason } => iroh::endpoint::AfterHandshakeOutcome::Reject { error_code: iroh_endpoint_VarInt_from(error_code), reason: unsafe { (reason).as_slice() }.iter().map(|x| *x).collect::<Vec<_>>() },
+    }
+}
+
+pub fn iroh_endpoint_ZeroRttStatus_to(v: iroh::endpoint::ZeroRttStatus) -> iroh_endpoint_ZeroRttStatus {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::ZeroRttStatus::Accepted { 0: _0, .. } => iroh_endpoint_ZeroRttStatus::Accepted(awiroh_Box::new(_0)),
+        iroh::endpoint::ZeroRttStatus::Rejected { 0: _0, .. } => iroh_endpoint_ZeroRttStatus::Rejected(awiroh_Box::new(_0)),
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_ZeroRttStatus_from(v: &iroh_endpoint_ZeroRttStatus) -> iroh::endpoint::ZeroRttStatus {
+    match v {
+        iroh_endpoint_ZeroRttStatus::Accepted(_0) => iroh::endpoint::ZeroRttStatus::Accepted(unsafe { (_0).as_ref() }.clone()),
+        iroh_endpoint_ZeroRttStatus::Rejected(_0) => iroh::endpoint::ZeroRttStatus::Rejected(unsafe { (_0).as_ref() }.clone()),
+    }
+}
+
+pub fn iroh_endpoint_ConnectionError_to(v: iroh::endpoint::ConnectionError) -> iroh_endpoint_ConnectionError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::ConnectionError::VersionMismatch { .. } => iroh_endpoint_ConnectionError::VersionMismatch,
+        iroh::endpoint::ConnectionError::TransportError { 0: _0, .. } => iroh_endpoint_ConnectionError::TransportError(iroh_endpoint_TransportError_to(_0)),
+        iroh::endpoint::ConnectionError::ConnectionClosed { 0: _0, .. } => iroh_endpoint_ConnectionError::ConnectionClosed(iroh_endpoint_ConnectionClose_to(_0)),
+        iroh::endpoint::ConnectionError::ApplicationClosed { 0: _0, .. } => iroh_endpoint_ConnectionError::ApplicationClosed(iroh_endpoint_ApplicationClose_to(_0)),
+        iroh::endpoint::ConnectionError::Reset { .. } => iroh_endpoint_ConnectionError::Reset,
+        iroh::endpoint::ConnectionError::TimedOut { .. } => iroh_endpoint_ConnectionError::TimedOut,
+        iroh::endpoint::ConnectionError::LocallyClosed { .. } => iroh_endpoint_ConnectionError::LocallyClosed,
+        iroh::endpoint::ConnectionError::CidsExhausted { .. } => iroh_endpoint_ConnectionError::CidsExhausted,
+        _ => unreachable!(),
+    }
+}
+
