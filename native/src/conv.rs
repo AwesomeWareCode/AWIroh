@@ -536,3 +536,188 @@ pub fn iroh_endpoint_IdleTimeout_from(v: &iroh_endpoint_IdleTimeout) -> iroh::en
     iroh::endpoint::IdleTimeout::from(iroh_endpoint_VarInt_from(&v.value))
 }
 
+pub fn iroh_endpoint_StreamInfo_to(v: noq_proto::StreamInfo) -> iroh_endpoint_StreamInfo {
+    iroh_endpoint_StreamInfo { value: unsafe { std::mem::transmute::<noq_proto::StreamInfo, u8>(v) } }
+}
+
+pub fn iroh_endpoint_DatagramInfo_to(v: noq_proto::DatagramInfo) -> iroh_endpoint_DatagramInfo {
+    iroh_endpoint_DatagramInfo { value: unsafe { std::mem::transmute::<noq_proto::DatagramInfo, u8>(v) } }
+}
+
+pub fn iroh_endpoint_DirectAddrType_to(v: iroh::endpoint::DirectAddrType) -> iroh_endpoint_DirectAddrType {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::DirectAddrType::Unknown { .. } => iroh_endpoint_DirectAddrType::Unknown,
+        iroh::endpoint::DirectAddrType::Local { .. } => iroh_endpoint_DirectAddrType::Local,
+        iroh::endpoint::DirectAddrType::Qad { .. } => iroh_endpoint_DirectAddrType::Qad,
+        iroh::endpoint::DirectAddrType::Portmapped { .. } => iroh_endpoint_DirectAddrType::Portmapped,
+        iroh::endpoint::DirectAddrType::Qad4LocalPort { .. } => iroh_endpoint_DirectAddrType::Qad4LocalPort,
+        iroh::endpoint::DirectAddrType::Config { .. } => iroh_endpoint_DirectAddrType::Config,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_DirectAddrType_from(v: &iroh_endpoint_DirectAddrType) -> iroh::endpoint::DirectAddrType {
+    match v {
+        iroh_endpoint_DirectAddrType::Unknown => iroh::endpoint::DirectAddrType::Unknown,
+        iroh_endpoint_DirectAddrType::Local => iroh::endpoint::DirectAddrType::Local,
+        iroh_endpoint_DirectAddrType::Qad => iroh::endpoint::DirectAddrType::Qad,
+        iroh_endpoint_DirectAddrType::Portmapped => iroh::endpoint::DirectAddrType::Portmapped,
+        iroh_endpoint_DirectAddrType::Qad4LocalPort => iroh::endpoint::DirectAddrType::Qad4LocalPort,
+        iroh_endpoint_DirectAddrType::Config => iroh::endpoint::DirectAddrType::Config,
+    }
+}
+
+pub fn iroh_endpoint_TransportAddrUsage_to(v: iroh::endpoint::TransportAddrUsage) -> iroh_endpoint_TransportAddrUsage {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::TransportAddrUsage::Active { .. } => iroh_endpoint_TransportAddrUsage::Active,
+        iroh::endpoint::TransportAddrUsage::Inactive { .. } => iroh_endpoint_TransportAddrUsage::Inactive,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_TransportAddrUsage_from(v: &iroh_endpoint_TransportAddrUsage) -> iroh::endpoint::TransportAddrUsage {
+    match v {
+        iroh_endpoint_TransportAddrUsage::Active => iroh::endpoint::TransportAddrUsage::Active,
+        iroh_endpoint_TransportAddrUsage::Inactive => iroh::endpoint::TransportAddrUsage::Inactive,
+    }
+}
+
+pub fn iroh_endpoint_PortmapperConfig_to(v: iroh::endpoint::PortmapperConfig) -> iroh_endpoint_PortmapperConfig {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::PortmapperConfig::Enabled { .. } => iroh_endpoint_PortmapperConfig::Enabled,
+        iroh::endpoint::PortmapperConfig::Disabled { .. } => iroh_endpoint_PortmapperConfig::Disabled,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_BeforeConnectOutcome_to(v: iroh::endpoint::BeforeConnectOutcome) -> iroh_endpoint_BeforeConnectOutcome {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::BeforeConnectOutcome::Accept { .. } => iroh_endpoint_BeforeConnectOutcome::Accept,
+        iroh::endpoint::BeforeConnectOutcome::Reject { .. } => iroh_endpoint_BeforeConnectOutcome::Reject,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_BeforeConnectOutcome_from(v: &iroh_endpoint_BeforeConnectOutcome) -> iroh::endpoint::BeforeConnectOutcome {
+    match v {
+        iroh_endpoint_BeforeConnectOutcome::Accept => iroh::endpoint::BeforeConnectOutcome::Accept,
+        iroh_endpoint_BeforeConnectOutcome::Reject => iroh::endpoint::BeforeConnectOutcome::Reject,
+    }
+}
+
+pub fn iroh_protocol_IncomingFilterOutcome_to(v: iroh::protocol::IncomingFilterOutcome) -> iroh_protocol_IncomingFilterOutcome {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::protocol::IncomingFilterOutcome::Accept { .. } => iroh_protocol_IncomingFilterOutcome::Accept,
+        iroh::protocol::IncomingFilterOutcome::Retry { .. } => iroh_protocol_IncomingFilterOutcome::Retry,
+        iroh::protocol::IncomingFilterOutcome::Reject { .. } => iroh_protocol_IncomingFilterOutcome::Reject,
+        iroh::protocol::IncomingFilterOutcome::Ignore { .. } => iroh_protocol_IncomingFilterOutcome::Ignore,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_protocol_IncomingFilterOutcome_from(v: &iroh_protocol_IncomingFilterOutcome) -> iroh::protocol::IncomingFilterOutcome {
+    match v {
+        iroh_protocol_IncomingFilterOutcome::Accept => iroh::protocol::IncomingFilterOutcome::Accept,
+        iroh_protocol_IncomingFilterOutcome::Retry => iroh::protocol::IncomingFilterOutcome::Retry,
+        iroh_protocol_IncomingFilterOutcome::Reject => iroh::protocol::IncomingFilterOutcome::Reject,
+        iroh_protocol_IncomingFilterOutcome::Ignore => iroh::protocol::IncomingFilterOutcome::Ignore,
+    }
+}
+
+pub fn iroh_unstable_net_report_Probe_to(v: iroh::unstable_net_report::Probe) -> iroh_unstable_net_report_Probe {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::unstable_net_report::Probe::Https { .. } => iroh_unstable_net_report_Probe::Https,
+        iroh::unstable_net_report::Probe::QadIpv4 { .. } => iroh_unstable_net_report_Probe::QadIpv4,
+        iroh::unstable_net_report::Probe::QadIpv6 { .. } => iroh_unstable_net_report_Probe::QadIpv6,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_unstable_net_report_Probe_from(v: &iroh_unstable_net_report_Probe) -> iroh::unstable_net_report::Probe {
+    match v {
+        iroh_unstable_net_report_Probe::Https => iroh::unstable_net_report::Probe::Https,
+        iroh_unstable_net_report_Probe::QadIpv4 => iroh::unstable_net_report::Probe::QadIpv4,
+        iroh_unstable_net_report_Probe::QadIpv6 => iroh::unstable_net_report::Probe::QadIpv6,
+    }
+}
+
+pub fn iroh_dns_FallbackMode_to(v: iroh::dns::FallbackMode) -> iroh_dns_FallbackMode {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::dns::FallbackMode::Never { .. } => iroh_dns_FallbackMode::Never,
+        iroh::dns::FallbackMode::Eager { .. } => iroh_dns_FallbackMode::Eager,
+        iroh::dns::FallbackMode::IfSystemEmpty { .. } => iroh_dns_FallbackMode::IfSystemEmpty,
+        iroh::dns::FallbackMode::Deferred { .. } => iroh_dns_FallbackMode::Deferred,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_dns_FallbackMode_from(v: &iroh_dns_FallbackMode) -> iroh::dns::FallbackMode {
+    match v {
+        iroh_dns_FallbackMode::Never => iroh::dns::FallbackMode::Never,
+        iroh_dns_FallbackMode::Eager => iroh::dns::FallbackMode::Eager,
+        iroh_dns_FallbackMode::IfSystemEmpty => iroh::dns::FallbackMode::IfSystemEmpty,
+        iroh_dns_FallbackMode::Deferred => iroh::dns::FallbackMode::Deferred,
+    }
+}
+
+pub fn iroh_dns_DnsProtocol_to(v: iroh::dns::DnsProtocol) -> iroh_dns_DnsProtocol {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::dns::DnsProtocol::Udp { .. } => iroh_dns_DnsProtocol::Udp,
+        iroh::dns::DnsProtocol::Tcp { .. } => iroh_dns_DnsProtocol::Tcp,
+        iroh::dns::DnsProtocol::Tls { .. } => iroh_dns_DnsProtocol::Tls,
+        iroh::dns::DnsProtocol::Https { .. } => iroh_dns_DnsProtocol::Https,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_dns_DnsProtocol_from(v: &iroh_dns_DnsProtocol) -> iroh::dns::DnsProtocol {
+    match v {
+        iroh_dns_DnsProtocol::Udp => iroh::dns::DnsProtocol::Udp,
+        iroh_dns_DnsProtocol::Tcp => iroh::dns::DnsProtocol::Tcp,
+        iroh_dns_DnsProtocol::Tls => iroh::dns::DnsProtocol::Tls,
+        iroh_dns_DnsProtocol::Https => iroh::dns::DnsProtocol::Https,
+    }
+}
+
+pub fn iroh_RelayProtocolVersion_to(v: iroh::RelayProtocolVersion) -> iroh_RelayProtocolVersion {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::RelayProtocolVersion::V1 { .. } => iroh_RelayProtocolVersion::V1,
+        iroh::RelayProtocolVersion::V2 { .. } => iroh_RelayProtocolVersion::V2,
+        iroh::RelayProtocolVersion::V3 { .. } => iroh_RelayProtocolVersion::V3,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_RelayProtocolVersion_from(v: &iroh_RelayProtocolVersion) -> iroh::RelayProtocolVersion {
+    match v {
+        iroh_RelayProtocolVersion::V1 => iroh::RelayProtocolVersion::V1,
+        iroh_RelayProtocolVersion::V2 => iroh::RelayProtocolVersion::V2,
+        iroh_RelayProtocolVersion::V3 => iroh::RelayProtocolVersion::V3,
+    }
+}
+
+pub fn iroh_endpoint_Dir_to(v: iroh::endpoint::Dir) -> iroh_endpoint_Dir {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::Dir::Bi { .. } => iroh_endpoint_Dir::Bi,
+        iroh::endpoint::Dir::Uni { .. } => iroh_endpoint_Dir::Uni,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_Dir_from(v: &iroh_endpoint_Dir) -> iroh::endpoint::Dir {
+    match v {
+        iroh_endpoint_Dir::Bi => iroh::endpoint::Dir::Bi,
+        iroh_endpoint_Dir::Uni => iroh::endpoint::Dir::Uni,
+    }
+}
+
