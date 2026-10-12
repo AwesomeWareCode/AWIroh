@@ -353,3 +353,186 @@ pub fn iroh_unstable_net_report_NetReport_from(v: &iroh_unstable_net_report_NetR
     r
 }
 
+pub fn iroh_address_lookup_ServiceLabels_to(v: iroh::address_lookup::ServiceLabels) -> iroh_address_lookup_ServiceLabels {
+    iroh_address_lookup_ServiceLabels {
+        service: awiroh_String::new(String::from(v.service)),
+    }
+}
+
+pub fn iroh_address_lookup_ServiceLabels_from(v: &iroh_address_lookup_ServiceLabels) -> iroh::address_lookup::ServiceLabels {
+    iroh::address_lookup::ServiceLabels {
+        service: unsafe { (&v.service).as_str() }.to_owned(),
+    }
+}
+
+pub fn iroh_metrics_AddressLookupMetrics_to(v: &iroh::metrics::AddressLookupMetrics) -> iroh_metrics_AddressLookupMetrics {
+    iroh_metrics_AddressLookupMetrics {
+        lookups: (v.lookups).get(),
+        lookups_failed: (v.lookups_failed).get(),
+    }
+}
+
+pub fn iroh_metrics_NetReportMetrics_to(v: &iroh::metrics::NetReportMetrics) -> iroh_metrics_NetReportMetrics {
+    iroh_metrics_NetReportMetrics {
+        reports: (v.reports).get(),
+        reports_full: (v.reports_full).get(),
+        portmap_attempts: (v.portmap_attempts).get(),
+        portmap_external_address_updated: (v.portmap_external_address_updated).get(),
+    }
+}
+
+pub fn iroh_metrics_SocketMetrics_to(v: &iroh::metrics::SocketMetrics) -> iroh_metrics_SocketMetrics {
+    iroh_metrics_SocketMetrics {
+        update_direct_addrs: (v.update_direct_addrs).get(),
+        send_ipv4: (v.send_ipv4).get(),
+        send_ipv6: (v.send_ipv6).get(),
+        send_relay: (v.send_relay).get(),
+        send_relay_queue_full: (v.send_relay_queue_full).get(),
+        recv_data_relay: (v.recv_data_relay).get(),
+        recv_data_custom: (v.recv_data_custom).get(),
+        recv_data_ipv4: (v.recv_data_ipv4).get(),
+        recv_data_ipv6: (v.recv_data_ipv6).get(),
+        recv_datagrams: (v.recv_datagrams).get(),
+        recv_gro_datagrams: (v.recv_gro_datagrams).get(),
+        relay_home_change: (v.relay_home_change).get(),
+        relay_conns_success: (v.relay_conns_success).get(),
+        relay_conns_failed: (v.relay_conns_failed).get(),
+        relay_conns_closed: (v.relay_conns_closed).get(),
+        relay_conns_ratelimited: (v.relay_conns_ratelimited).get(),
+        holepunch_attempts: (v.holepunch_attempts).get(),
+        paths_direct: (v.paths_direct).get(),
+        paths_relay: (v.paths_relay).get(),
+        paths_custom: (v.paths_custom).get(),
+        num_conns_direct: (v.num_conns_direct).get(),
+        num_conns_opened: (v.num_conns_opened).get(),
+        num_conns_closed: (v.num_conns_closed).get(),
+        transport_ip_paths_added: (v.transport_ip_paths_added).get(),
+        transport_ip_paths_removed: (v.transport_ip_paths_removed).get(),
+        transport_relay_paths_added: (v.transport_relay_paths_added).get(),
+        transport_relay_paths_removed: (v.transport_relay_paths_removed).get(),
+        transport_custom_paths_added: (v.transport_custom_paths_added).get(),
+        transport_custom_paths_removed: (v.transport_custom_paths_removed).get(),
+        actor_tick_main: (v.actor_tick_main).get(),
+        actor_tick_msg: (v.actor_tick_msg).get(),
+        actor_tick_re_stun: (v.actor_tick_re_stun).get(),
+        actor_tick_portmap_changed: (v.actor_tick_portmap_changed).get(),
+        actor_tick_direct_addr_heartbeat: (v.actor_tick_direct_addr_heartbeat).get(),
+        actor_link_change: (v.actor_link_change).get(),
+        actor_tick_other: (v.actor_tick_other).get(),
+    }
+}
+
+pub fn iroh_metrics_EndpointMetrics_to(v: iroh::metrics::EndpointMetrics) -> iroh_metrics_EndpointMetrics {
+    iroh_metrics_EndpointMetrics {
+        socket: iroh_metrics_SocketMetrics_to(&*v.socket),
+        net_report: iroh_metrics_NetReportMetrics_to(&*v.net_report),
+        address_lookup: iroh_metrics_AddressLookupMetrics_to(&*v.address_lookup),
+    }
+}
+
+pub fn iroh_services_net_diagnostics_PortMapProbe_to(v: iroh_services::net_diagnostics::PortMapProbe) -> iroh_services_net_diagnostics_PortMapProbe {
+    iroh_services_net_diagnostics_PortMapProbe {
+        upnp: v.upnp,
+        pcp: v.pcp,
+        nat_pmp: v.nat_pmp,
+    }
+}
+
+pub fn iroh_services_net_diagnostics_PortMapProbe_from(v: &iroh_services_net_diagnostics_PortMapProbe) -> iroh_services::net_diagnostics::PortMapProbe {
+    iroh_services::net_diagnostics::PortMapProbe {
+        upnp: *&v.upnp,
+        pcp: *&v.pcp,
+        nat_pmp: *&v.nat_pmp,
+    }
+}
+
+pub fn iroh_services_Pong_to(v: &iroh_services::Pong) -> iroh_services_Pong {
+    iroh_services_Pong {
+        req_id: v.req_id,
+    }
+}
+
+pub fn iroh_services_Pong_from(v: &iroh_services_Pong) -> iroh_services::Pong {
+    iroh_services::Pong {
+        req_id: *&v.req_id,
+    }
+}
+
+pub fn iroh_services_net_diagnostics_DiagnosticsReport_to(v: iroh_services::net_diagnostics::DiagnosticsReport) -> iroh_services_net_diagnostics_DiagnosticsReport {
+    iroh_services_net_diagnostics_DiagnosticsReport {
+        endpoint_id: iroh_PublicKey_to(v.endpoint_id),
+        net_report: awiroh_Option::new((v.net_report).map(|x| iroh_unstable_net_report_NetReport_to(x))),
+        direct_addrs: awiroh_Vec::new((v.direct_addrs).into_iter().map(|x| socket_addr_to_ffi(x)).collect()),
+        portmap_probe: awiroh_Option::new((v.portmap_probe).map(|x| iroh_services_net_diagnostics_PortMapProbe_to(x))),
+        iroh_version: awiroh_String::new(String::from(v.iroh_version)),
+        iroh_services_version: awiroh_String::new(String::from(v.iroh_services_version)),
+    }
+}
+
+pub fn iroh_services_net_diagnostics_DiagnosticsReport_from(v: &iroh_services_net_diagnostics_DiagnosticsReport) -> iroh_services::net_diagnostics::DiagnosticsReport {
+    iroh_services::net_diagnostics::DiagnosticsReport {
+        endpoint_id: iroh_PublicKey_from(&v.endpoint_id),
+        net_report: unsafe { (&v.net_report).as_option() }.map(|x| iroh_unstable_net_report_NetReport_from(x)),
+        direct_addrs: unsafe { (&v.direct_addrs).as_slice() }.iter().map(|x| socket_addr_from_ffi(x)).collect::<Vec<_>>(),
+        portmap_probe: unsafe { (&v.portmap_probe).as_option() }.map(|x| iroh_services_net_diagnostics_PortMapProbe_from(x)),
+        iroh_version: unsafe { (&v.iroh_version).as_str() }.to_owned(),
+        iroh_services_version: unsafe { (&v.iroh_services_version).as_str() }.to_owned(),
+    }
+}
+
+pub fn iroh_PublicKey_to(v: iroh::PublicKey) -> iroh_PublicKey {
+    iroh_PublicKey { bytes: *v.as_bytes() }
+}
+
+pub fn iroh_PublicKey_from(v: &iroh_PublicKey) -> iroh::PublicKey {
+    iroh::PublicKey::from_bytes(&v.bytes).expect("invalid PublicKey")
+}
+
+pub fn iroh_Signature_to(v: iroh::Signature) -> iroh_Signature {
+    iroh_Signature { bytes: v.to_bytes() }
+}
+
+pub fn iroh_Signature_from(v: &iroh_Signature) -> iroh::Signature {
+    iroh::Signature::from_bytes(&v.bytes)
+}
+
+pub fn iroh_endpoint_VarInt_to(v: iroh::endpoint::VarInt) -> iroh_endpoint_VarInt {
+    iroh_endpoint_VarInt { value: v.into_inner() }
+}
+
+pub fn iroh_endpoint_VarInt_from(v: &iroh_endpoint_VarInt) -> iroh::endpoint::VarInt {
+    iroh::endpoint::VarInt::from_u64(v.value).expect("VarInt out of range")
+}
+
+pub fn iroh_endpoint_PathId_to(v: iroh::endpoint::PathId) -> iroh_endpoint_PathId {
+    iroh_endpoint_PathId { value: crate::rt::path_id_u32(v) }
+}
+
+pub fn iroh_endpoint_PathId_from(v: &iroh_endpoint_PathId) -> iroh::endpoint::PathId {
+    iroh::endpoint::PathId::from(v.value)
+}
+
+pub fn iroh_endpoint_StreamId_to(v: iroh::endpoint::StreamId) -> iroh_endpoint_StreamId {
+    iroh_endpoint_StreamId { value: u64::from(v) }
+}
+
+pub fn iroh_endpoint_StreamId_from(v: &iroh_endpoint_StreamId) -> iroh::endpoint::StreamId {
+    iroh::endpoint::StreamId::from(iroh::endpoint::VarInt::from_u64(v.value).expect("StreamId out of range"))
+}
+
+pub fn iroh_endpoint_TransportErrorCode_to(v: iroh::endpoint::TransportErrorCode) -> iroh_endpoint_TransportErrorCode {
+    iroh_endpoint_TransportErrorCode { value: u64::from(v) }
+}
+
+pub fn iroh_endpoint_TransportErrorCode_from(v: &iroh_endpoint_TransportErrorCode) -> iroh::endpoint::TransportErrorCode {
+    iroh::endpoint::TransportErrorCode::from(iroh::endpoint::VarInt::from_u64(v.value).expect("TransportErrorCode out of range"))
+}
+
+pub fn iroh_endpoint_IdleTimeout_to(v: iroh::endpoint::IdleTimeout) -> iroh_endpoint_IdleTimeout {
+    iroh_endpoint_IdleTimeout { value: iroh_endpoint_VarInt_to(unsafe { std::mem::transmute::<iroh::endpoint::IdleTimeout, iroh::endpoint::VarInt>(v) }) }
+}
+
+pub fn iroh_endpoint_IdleTimeout_from(v: &iroh_endpoint_IdleTimeout) -> iroh::endpoint::IdleTimeout {
+    iroh::endpoint::IdleTimeout::from(iroh_endpoint_VarInt_from(&v.value))
+}
+
