@@ -1224,3 +1224,84 @@ pub fn iroh_services_PresetError_to(v: iroh_services::PresetError) -> iroh_servi
     }
 }
 
+pub fn iroh_services_BuildError_to(v: iroh_services::BuildError) -> iroh_services_BuildError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh_services::BuildError::MissingRemote { .. } => iroh_services_BuildError::MissingRemote,
+        iroh_services::BuildError::MissingCapability { .. } => iroh_services_BuildError::MissingCapability,
+        iroh_services::BuildError::Unauthorized { .. } => iroh_services_BuildError::Unauthorized,
+        iroh_services::BuildError::Remote { source, .. } => iroh_services_BuildError::Remote { source: iroh_services_RemoteError_to(source) },
+        iroh_services::BuildError::InvalidName { source, .. } => iroh_services_BuildError::InvalidName { source: iroh_services_ValidateNameError_to(source) },
+        iroh_services::BuildError::InvalidGroup { source, .. } => iroh_services_BuildError::InvalidGroup { source: iroh_services_ValidateNameError_to(source) },
+        iroh_services::BuildError::InvalidAttributes { source, .. } => iroh_services_BuildError::InvalidAttributes { source: iroh_services_ValidateAttributesError_to(source) },
+        iroh_services::BuildError::ApiSecretEnv { source, .. } => iroh_services_BuildError::ApiSecretEnv { source: iroh_services_api_secret_FromEnvError_to(source) },
+        iroh_services::BuildError::ApiSecretParse { source, .. } => iroh_services_BuildError::ApiSecretParse { source: awiroh_String::new((source).to_string()) },
+        iroh_services::BuildError::SshKey { source, .. } => iroh_services_BuildError::SshKey { source: awiroh_Box::new(source) },
+        iroh_services::BuildError::SshKeyFile { source, .. } => iroh_services_BuildError::SshKeyFile { source: awiroh_String::new((source).to_string()) },
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_services_Error_to(v: iroh_services::Error) -> iroh_services_Error {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh_services::Error::InvalidName { source, .. } => iroh_services_Error::InvalidName { source: iroh_services_ValidateNameError_to(source) },
+        iroh_services::Error::InvalidGroup { source, .. } => iroh_services_Error::InvalidGroup { source: iroh_services_ValidateNameError_to(source) },
+        iroh_services::Error::InvalidAttributes { source, .. } => iroh_services_Error::InvalidAttributes { source: iroh_services_ValidateAttributesError_to(source) },
+        iroh_services::Error::Remote { source, .. } => iroh_services_Error::Remote { source: iroh_services_RemoteError_to(source) },
+        iroh_services::Error::Connect { source, .. } => iroh_services_Error::Connect { source: iroh_endpoint_ConnectError_to(source) },
+        iroh_services::Error::Rpc { source, .. } => iroh_services_Error::Rpc { source: awiroh_String::new((source).to_string()) },
+        iroh_services::Error::ActorStopped { .. } => iroh_services_Error::ActorStopped,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_services_ValidateNameError_to(v: iroh_services::ValidateNameError) -> iroh_services_ValidateNameError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh_services::ValidateNameError::TooLong { .. } => iroh_services_ValidateNameError::TooLong,
+        iroh_services::ValidateNameError::TooShort { .. } => iroh_services_ValidateNameError::TooShort,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_services_api_secret_FromEnvError_to(v: iroh_services::api_secret::FromEnvError) -> iroh_services_api_secret_FromEnvError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh_services::api_secret::FromEnvError::NotSet { .. } => iroh_services_api_secret_FromEnvError::NotSet,
+        iroh_services::api_secret::FromEnvError::Invalid { source, .. } => iroh_services_api_secret_FromEnvError::Invalid { source: awiroh_String::new((source).to_string()) },
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_services_ValidateAttributesError_to(v: iroh_services::ValidateAttributesError) -> iroh_services_ValidateAttributesError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh_services::ValidateAttributesError::TooManyEntries { .. } => iroh_services_ValidateAttributesError::TooManyEntries,
+        iroh_services::ValidateAttributesError::InvalidKey { source, .. } => iroh_services_ValidateAttributesError::InvalidKey { source: iroh_services_ValidateNameError_to(source) },
+        iroh_services::ValidateAttributesError::ValueTooLong { .. } => iroh_services_ValidateAttributesError::ValueTooLong,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_services_RemoteError_to(v: iroh_services::RemoteError) -> iroh_services_RemoteError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh_services::RemoteError::MissingCapability { 0: _0, .. } => iroh_services_RemoteError::MissingCapability(awiroh_Box::new(_0)),
+        iroh_services::RemoteError::AuthError { 0: _0, .. } => iroh_services_RemoteError::AuthError(awiroh_String::new(String::from(_0))),
+        iroh_services::RemoteError::InternalServerError { .. } => iroh_services_RemoteError::InternalServerError,
+        iroh_services::RemoteError::InvalidInput { 0: _0, .. } => iroh_services_RemoteError::InvalidInput(awiroh_String::new(String::from(_0))),
+        iroh_services::RemoteError::RateLimited { .. } => iroh_services_RemoteError::RateLimited,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_services_RemoteError_from(v: &iroh_services_RemoteError) -> iroh_services::RemoteError {
+    match v {
+        iroh_services_RemoteError::MissingCapability(_0) => iroh_services::RemoteError::MissingCapability(unsafe { (_0).as_ref() }.clone()),
+        iroh_services_RemoteError::AuthError(_0) => iroh_services::RemoteError::AuthError(unsafe { (_0).as_str() }.to_owned()),
+        iroh_services_RemoteError::InternalServerError => iroh_services::RemoteError::InternalServerError,
+        iroh_services_RemoteError::InvalidInput(_0) => iroh_services::RemoteError::InvalidInput(unsafe { (_0).as_str() }.to_owned()),
+        iroh_services_RemoteError::RateLimited => iroh_services::RemoteError::RateLimited,
+    }
+}
