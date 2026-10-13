@@ -1046,3 +1046,181 @@ pub fn iroh_address_lookup_pkarr_PkarrError_to(v: iroh::address_lookup::pkarr::P
     }
 }
 
+pub fn iroh_address_lookup_ParseError_to(v: iroh::address_lookup::ParseError) -> iroh_address_lookup_ParseError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::address_lookup::ParseError::UnexpectedFormat { s, .. } => iroh_address_lookup_ParseError::UnexpectedFormat { s: awiroh_String::new(String::from(s)) },
+        iroh::address_lookup::ParseError::AttrFromString { key, .. } => iroh_address_lookup_ParseError::AttrFromString { key: awiroh_String::new(String::from(key)) },
+        iroh::address_lookup::ParseError::NumLabels { num_labels, .. } => iroh_address_lookup_ParseError::NumLabels { num_labels: num_labels },
+        iroh::address_lookup::ParseError::Utf8 { source, .. } => iroh_address_lookup_ParseError::Utf8 { source: awiroh_String::new((source).to_string()) },
+        iroh::address_lookup::ParseError::NotAnIrohRecord { label, .. } => iroh_address_lookup_ParseError::NotAnIrohRecord { label: awiroh_String::new(String::from(label)) },
+        iroh::address_lookup::ParseError::DecodingError { source, .. } => iroh_address_lookup_ParseError::DecodingError { source: iroh_KeyParsingError_to(source) },
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_address_lookup_AddressLookupBuilderError_to(v: iroh::address_lookup::AddressLookupBuilderError) -> iroh_address_lookup_AddressLookupBuilderError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::address_lookup::AddressLookupBuilderError::User { provenance, source, .. } => iroh_address_lookup_AddressLookupBuilderError::User { provenance: awiroh_String::new(String::from(provenance)), source: awiroh_String::new((source).to_string()) },
+        iroh::address_lookup::AddressLookupBuilderError::EndpointClosed { source, .. } => iroh_address_lookup_AddressLookupBuilderError::EndpointClosed { source: iroh_endpoint_EndpointError_to(source) },
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_address_lookup_AddressLookupFailed_to(v: iroh::address_lookup::AddressLookupFailed) -> iroh_address_lookup_AddressLookupFailed {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::address_lookup::AddressLookupFailed::NoServiceConfigured { .. } => iroh_address_lookup_AddressLookupFailed::NoServiceConfigured,
+        iroh::address_lookup::AddressLookupFailed::NoResults { errors, .. } => iroh_address_lookup_AddressLookupFailed::NoResults { errors: awiroh_Vec::new((errors).into_iter().map(|x| awiroh_Box::new(x)).collect()) },
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_BindError_to(v: iroh::endpoint::BindError) -> iroh_endpoint_BindError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::BindError::Sockets { source, .. } => iroh_endpoint_BindError::Sockets { source: awiroh_String::new((source).to_string()) },
+        iroh::endpoint::BindError::CreateQuicEndpoint { source, .. } => iroh_endpoint_BindError::CreateQuicEndpoint { source: awiroh_String::new((source).to_string()) },
+        iroh::endpoint::BindError::CreateNetmonMonitor { source, .. } => iroh_endpoint_BindError::CreateNetmonMonitor { source: awiroh_String::new((source).to_string()) },
+        iroh::endpoint::BindError::InvalidTransportConfig { .. } => iroh_endpoint_BindError::InvalidTransportConfig,
+        iroh::endpoint::BindError::InvalidCaRootConfig { source, .. } => iroh_endpoint_BindError::InvalidCaRootConfig { source: awiroh_String::new((source).to_string()) },
+        iroh::endpoint::BindError::AddressLookup { source, .. } => iroh_endpoint_BindError::AddressLookup { source: iroh_address_lookup_AddressLookupBuilderError_to(source) },
+        iroh::endpoint::BindError::InvalidCryptoProvider { .. } => iroh_endpoint_BindError::InvalidCryptoProvider,
+        iroh::endpoint::BindError::TlsConfigError { source, .. } => iroh_endpoint_BindError::TlsConfigError { source: iroh_tls_TlsConfigError_to(source) },
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_InvalidSocketAddr_to(v: iroh::endpoint::InvalidSocketAddr) -> iroh_endpoint_InvalidSocketAddr {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::InvalidSocketAddr::AddrParse { source, .. } => iroh_endpoint_InvalidSocketAddr::AddrParse { source: awiroh_String::new((source).to_string()) },
+        iroh::endpoint::InvalidSocketAddr::InvalidPrefixLength { .. } => iroh_endpoint_InvalidSocketAddr::InvalidPrefixLength,
+        iroh::endpoint::InvalidSocketAddr::Infallible { source, .. } => iroh_endpoint_InvalidSocketAddr::Infallible { source: awiroh_String::new((source).to_string()) },
+        iroh::endpoint::InvalidSocketAddr::DuplicateDefaultAddr { .. } => iroh_endpoint_InvalidSocketAddr::DuplicateDefaultAddr,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_AlpnError_to(v: iroh::endpoint::AlpnError) -> iroh_endpoint_AlpnError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::AlpnError::ConnectionError { source, .. } => iroh_endpoint_AlpnError::ConnectionError { source: iroh_endpoint_ConnectionError_to(source) },
+        iroh::endpoint::AlpnError::Unavailable { .. } => iroh_endpoint_AlpnError::Unavailable,
+        iroh::endpoint::AlpnError::UnknownHandshake { .. } => iroh_endpoint_AlpnError::UnknownHandshake,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_AuthenticationError_to(v: iroh::endpoint::AuthenticationError) -> iroh_endpoint_AuthenticationError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::AuthenticationError::RemoteId { source, .. } => iroh_endpoint_AuthenticationError::RemoteId { source: awiroh_Box::new(source) },
+        iroh::endpoint::AuthenticationError::NoAlpn { .. } => iroh_endpoint_AuthenticationError::NoAlpn,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_ConnectingError_to(v: iroh::endpoint::ConnectingError) -> iroh_endpoint_ConnectingError {
+    let __source = std::error::Error::source(&v).map(|s| s.to_string()).unwrap_or_default();
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::ConnectingError::ConnectionError { source, .. } => iroh_endpoint_ConnectingError::ConnectionError { source: iroh_endpoint_ConnectionError_to(source) },
+        iroh::endpoint::ConnectingError::HandshakeFailure { source, .. } => iroh_endpoint_ConnectingError::HandshakeFailure { source: iroh_endpoint_AuthenticationError_to(source) },
+        iroh::endpoint::ConnectingError::InternalConsistencyError { .. } => iroh_endpoint_ConnectingError::InternalConsistencyError { source: awiroh_String::new(__source.clone()) },
+        iroh::endpoint::ConnectingError::LocallyRejected { .. } => iroh_endpoint_ConnectingError::LocallyRejected,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_ConnectWithOptsError_to(v: iroh::endpoint::ConnectWithOptsError) -> iroh_endpoint_ConnectWithOptsError {
+    let __source = std::error::Error::source(&v).map(|s| s.to_string()).unwrap_or_default();
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::ConnectWithOptsError::SelfConnect { .. } => iroh_endpoint_ConnectWithOptsError::SelfConnect,
+        iroh::endpoint::ConnectWithOptsError::NoAddress { source, .. } => iroh_endpoint_ConnectWithOptsError::NoAddress { source: iroh_address_lookup_AddressLookupFailed_to(source) },
+        iroh::endpoint::ConnectWithOptsError::Noq { source, .. } => iroh_endpoint_ConnectWithOptsError::Noq { source: iroh_endpoint_QuicConnectError_to(source) },
+        iroh::endpoint::ConnectWithOptsError::InternalConsistencyError { .. } => iroh_endpoint_ConnectWithOptsError::InternalConsistencyError { source: awiroh_String::new(__source.clone()) },
+        iroh::endpoint::ConnectWithOptsError::LocallyRejected { .. } => iroh_endpoint_ConnectWithOptsError::LocallyRejected,
+        iroh::endpoint::ConnectWithOptsError::EndpointClosed { .. } => iroh_endpoint_ConnectWithOptsError::EndpointClosed,
+        iroh::endpoint::ConnectWithOptsError::InvalidAlpn { .. } => iroh_endpoint_ConnectWithOptsError::InvalidAlpn,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_ConnectError_to(v: iroh::endpoint::ConnectError) -> iroh_endpoint_ConnectError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::ConnectError::Connect { source, .. } => iroh_endpoint_ConnectError::Connect { source: iroh_endpoint_ConnectWithOptsError_to(source) },
+        iroh::endpoint::ConnectError::Connecting { source, .. } => iroh_endpoint_ConnectError::Connecting { source: iroh_endpoint_ConnectingError_to(source) },
+        iroh::endpoint::ConnectError::Connection { source, .. } => iroh_endpoint_ConnectError::Connection { source: iroh_endpoint_ConnectionError_to(source) },
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_EndpointError_to(v: iroh::endpoint::EndpointError) -> iroh_endpoint_EndpointError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::EndpointError::Closed { .. } => iroh_endpoint_EndpointError::Closed,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_protocol_AcceptError_to(v: iroh::protocol::AcceptError) -> iroh_protocol_AcceptError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::protocol::AcceptError::Connecting { source, .. } => iroh_protocol_AcceptError::Connecting { source: iroh_endpoint_ConnectingError_to(source) },
+        iroh::protocol::AcceptError::Connection { source, .. } => iroh_protocol_AcceptError::Connection { source: iroh_endpoint_ConnectionError_to(source) },
+        iroh::protocol::AcceptError::MissingRemoteEndpointId { source, .. } => iroh_protocol_AcceptError::MissingRemoteEndpointId { source: awiroh_Box::new(source) },
+        iroh::protocol::AcceptError::NotAllowed { .. } => iroh_protocol_AcceptError::NotAllowed,
+        iroh::protocol::AcceptError::User { source, .. } => iroh_protocol_AcceptError::User { source: awiroh_String::new((source).to_string()) },
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_KeyParsingError_to(v: iroh::KeyParsingError) -> iroh_KeyParsingError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::KeyParsingError::FailedToDecodeHex { .. } => iroh_KeyParsingError::FailedToDecodeHex,
+        iroh::KeyParsingError::FailedToDecodeBase32 { .. } => iroh_KeyParsingError::FailedToDecodeBase32,
+        iroh::KeyParsingError::InvalidLength { .. } => iroh_KeyParsingError::InvalidLength,
+        iroh::KeyParsingError::InvalidKeyData { .. } => iroh_KeyParsingError::InvalidKeyData,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_dns_DnsError_to(v: iroh::dns::DnsError) -> iroh_dns_DnsError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::dns::DnsError::Timeout { .. } => iroh_dns_DnsError::Timeout,
+        iroh::dns::DnsError::NoResponse { .. } => iroh_dns_DnsError::NoResponse,
+        iroh::dns::DnsError::ResolveBoth { ipv4, ipv6, .. } => iroh_dns_DnsError::ResolveBoth { ipv4: awiroh_Box::new(iroh_dns_DnsError_to(*ipv4)), ipv6: awiroh_Box::new(iroh_dns_DnsError_to(*ipv6)) },
+        iroh::dns::DnsError::MissingHost { .. } => iroh_dns_DnsError::MissingHost,
+        iroh::dns::DnsError::Resolve { source, .. } => iroh_dns_DnsError::Resolve { source: awiroh_String::new((source).to_string()) },
+        iroh::dns::DnsError::InvalidResponse { .. } => iroh_dns_DnsError::InvalidResponse,
+        iroh::dns::DnsError::NxDomain { .. } => iroh_dns_DnsError::NxDomain,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_dns_LookupError_to(v: iroh::dns::LookupError) -> iroh_dns_LookupError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::dns::LookupError::ParseError { source, .. } => iroh_dns_LookupError::ParseError { source: iroh_address_lookup_ParseError_to(source) },
+        iroh::dns::LookupError::LookupFailed { source, .. } => iroh_dns_LookupError::LookupFailed { source: iroh_dns_DnsError_to(source) },
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_services_PresetError_to(v: iroh_services::PresetError) -> iroh_services_PresetError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh_services::PresetError::InvalidRelayUrl { url, source, .. } => iroh_services_PresetError::InvalidRelayUrl { url: awiroh_String::new(String::from(url)), source: awiroh_Box::new(source) },
+        iroh_services::PresetError::ApiSecretEnv { source, .. } => iroh_services_PresetError::ApiSecretEnv { source: iroh_services_api_secret_FromEnvError_to(source) },
+        iroh_services::PresetError::ApiSecretParse { source, .. } => iroh_services_PresetError::ApiSecretParse { source: awiroh_String::new((source).to_string()) },
+        iroh_services::PresetError::MissingApiSecret { .. } => iroh_services_PresetError::MissingApiSecret,
+        _ => unreachable!(),
+    }
+}
+
