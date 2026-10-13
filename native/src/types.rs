@@ -182,3 +182,186 @@ pub type iroh_services_PresetBuilder = iroh_services::PresetBuilder;
 
 pub type iroh_endpoint_CubicConfig = noq_proto::congestion::CubicConfig;
 
+pub type iroh_endpoint_Cubic = noq_proto::congestion::Cubic;
+
+pub type iroh_endpoint_NewRenoConfig = noq_proto::congestion::NewRenoConfig;
+
+pub type iroh_endpoint_NewReno = noq_proto::congestion::NewReno;
+
+pub type iroh_endpoint_Bbr3Config = noq_proto::congestion::Bbr3Config;
+
+pub type iroh_endpoint_Bbr3 = noq_proto::congestion::Bbr3;
+
+#[repr(C)]
+pub struct iroh_EndpointAddr {
+    pub id: iroh_PublicKey,
+    pub addrs: awiroh_Vec<iroh_TransportAddr>,
+}
+
+#[repr(C)]
+pub struct iroh_RelayConfig {
+    pub url: awiroh_Box<iroh_RelayUrl>,
+    pub quic: awiroh_Option<iroh_RelayQuicConfig>,
+    pub auth_token: awiroh_Option<awiroh_String>,
+}
+
+#[repr(C)]
+pub struct iroh_RelayQuicConfig {
+    pub port: u16,
+}
+
+#[repr(C)]
+pub struct iroh_endpoint_info_EndpointInfo {
+    pub endpoint_id: iroh_PublicKey,
+    pub data: awiroh_Box<iroh_endpoint_info_EndpointData>,
+}
+
+#[repr(C)]
+pub struct iroh_endpoint_DirectAddr {
+    pub addr: std_net_SocketAddr,
+    pub typ: iroh_endpoint_DirectAddrType,
+}
+
+#[repr(C)]
+pub struct iroh_endpoint_NetReportConfig {
+    pub https_probes: bool,
+    pub captive_portal_check: bool,
+}
+
+#[repr(C)]
+pub struct iroh_endpoint_ApplicationClose {
+    pub error_code: iroh_endpoint_VarInt,
+    pub reason: awiroh_Vec<u8>,
+}
+
+#[repr(C)]
+pub struct iroh_endpoint_Chunk {
+    pub offset: u64,
+    pub bytes: awiroh_Vec<u8>,
+}
+
+#[repr(C)]
+pub struct iroh_endpoint_Closed {
+    pub reason: iroh_endpoint_ConnectionError,
+    pub stats: iroh_endpoint_ConnectionStats,
+    pub path_stats: awiroh_Vec<awiroh_Tuple2<iroh_endpoint_PathId, iroh_endpoint_PathStats>>,
+}
+
+#[repr(C)]
+pub struct iroh_endpoint_ConnectionClose {
+    pub error_code: iroh_endpoint_TransportErrorCode,
+    pub frame_type: iroh_endpoint_MaybeFrame,
+    pub reason: awiroh_Vec<u8>,
+}
+
+#[repr(C)]
+pub struct iroh_endpoint_ConnectionStats {
+    pub udp_tx: iroh_endpoint_UdpStats,
+    pub udp_rx: iroh_endpoint_UdpStats,
+    pub frame_tx: iroh_endpoint_FrameStats,
+    pub frame_rx: iroh_endpoint_FrameStats,
+    pub sent_packets: u64,
+    pub sent_bytes: u64,
+    pub lost_packets: u64,
+    pub lost_bytes: u64,
+}
+
+#[repr(C)]
+pub struct iroh_endpoint_ControllerMetrics {
+    pub congestion_window: u64,
+    pub ssthresh: awiroh_Option<u64>,
+    pub pacing_rate: awiroh_Option<u64>,
+    pub send_quantum: awiroh_Option<u64>,
+    pub bandwidth_estimate: awiroh_Option<u64>,
+}
+
+#[repr(C)]
+pub struct iroh_endpoint_FrameStats {
+    pub acks: u64,
+    pub path_acks: u64,
+    pub ack_frequency: u64,
+    pub crypto: u64,
+    pub connection_close: u64,
+    pub data_blocked: u64,
+    pub datagram: u64,
+    pub handshake_done: u8,
+    pub immediate_ack: u64,
+    pub max_data: u64,
+    pub max_stream_data: u64,
+    pub max_streams_bidi: u64,
+    pub max_streams_uni: u64,
+    pub new_connection_id: u64,
+    pub path_new_connection_id: u64,
+    pub new_token: u64,
+    pub path_challenge: u64,
+    pub path_response: u64,
+    pub ping: u64,
+    pub reset_stream: u64,
+    pub retire_connection_id: u64,
+    pub path_retire_connection_id: u64,
+    pub stream_data_blocked: u64,
+    pub streams_blocked_bidi: u64,
+    pub streams_blocked_uni: u64,
+    pub stop_sending: u64,
+    pub stream: u64,
+    pub observed_addr: u64,
+    pub path_abandon: u64,
+    pub path_status_available: u64,
+    pub path_status_backup: u64,
+    pub max_path_id: u64,
+    pub paths_blocked: u64,
+    pub path_cids_blocked: u64,
+    pub add_address: u64,
+    pub reach_out: u64,
+    pub remove_address: u64,
+}
+
+#[repr(C)]
+pub struct iroh_endpoint_PathStats {
+    pub rtt: std_time_Duration,
+    pub udp_tx: iroh_endpoint_UdpStats,
+    pub udp_rx: iroh_endpoint_UdpStats,
+    pub frame_tx: iroh_endpoint_FrameStats,
+    pub frame_rx: iroh_endpoint_FrameStats,
+    pub cwnd: u64,
+    pub bandwidth_estimate: awiroh_Option<u64>,
+    pub congestion_events: u64,
+    pub spurious_congestion_events: u64,
+    pub sent_packets: u64,
+    pub sent_bytes: u64,
+    pub lost_packets: u64,
+    pub lost_bytes: u64,
+    pub sent_plpmtud_probes: u64,
+    pub lost_plpmtud_probes: u64,
+    pub black_holes_detected: u64,
+    pub current_mtu: u16,
+}
+
+#[repr(C)]
+pub struct iroh_endpoint_UdpStats {
+    pub datagrams: u64,
+    pub bytes: u64,
+    pub ios: u64,
+}
+
+#[repr(C)]
+pub struct iroh_endpoint_TransportError {
+    pub code: iroh_endpoint_TransportErrorCode,
+    pub frame: iroh_endpoint_MaybeFrame,
+    pub reason: awiroh_String,
+    pub crypto: awiroh_Option<awiroh_String>,
+}
+
+#[repr(C)]
+pub struct iroh_unstable_net_report_NetReport {
+    pub udp_v4: bool,
+    pub udp_v6: bool,
+    pub mapping_varies_by_dest_ipv4: awiroh_Option<bool>,
+    pub mapping_varies_by_dest_ipv6: awiroh_Option<bool>,
+    pub preferred_relay: awiroh_Box<iroh_RelayUrl>,
+    pub relay_latency: awiroh_Box<iroh_unstable_net_report_RelayLatencies>,
+    pub global_v4: awiroh_Option<std_net_SocketAddrV4>,
+    pub global_v6: awiroh_Option<std_net_SocketAddrV6>,
+    pub captive_portal: awiroh_Option<bool>,
+}
+
