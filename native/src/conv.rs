@@ -869,3 +869,180 @@ pub fn iroh_endpoint_ConnectionError_to(v: iroh::endpoint::ConnectionError) -> i
     }
 }
 
+pub fn iroh_endpoint_FrameType_to(v: iroh::endpoint::FrameType) -> iroh_endpoint_FrameType {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::FrameType::Padding { .. } => iroh_endpoint_FrameType::Padding,
+        iroh::endpoint::FrameType::Ping { .. } => iroh_endpoint_FrameType::Ping,
+        iroh::endpoint::FrameType::Ack { .. } => iroh_endpoint_FrameType::Ack,
+        iroh::endpoint::FrameType::AckEcn { .. } => iroh_endpoint_FrameType::AckEcn,
+        iroh::endpoint::FrameType::ResetStream { .. } => iroh_endpoint_FrameType::ResetStream,
+        iroh::endpoint::FrameType::StopSending { .. } => iroh_endpoint_FrameType::StopSending,
+        iroh::endpoint::FrameType::Crypto { .. } => iroh_endpoint_FrameType::Crypto,
+        iroh::endpoint::FrameType::NewToken { .. } => iroh_endpoint_FrameType::NewToken,
+        iroh::endpoint::FrameType::Stream { 0: _0, .. } => iroh_endpoint_FrameType::Stream(iroh_endpoint_StreamInfo_to(_0)),
+        iroh::endpoint::FrameType::MaxData { .. } => iroh_endpoint_FrameType::MaxData,
+        iroh::endpoint::FrameType::MaxStreamData { .. } => iroh_endpoint_FrameType::MaxStreamData,
+        iroh::endpoint::FrameType::MaxStreamsBidi { .. } => iroh_endpoint_FrameType::MaxStreamsBidi,
+        iroh::endpoint::FrameType::MaxStreamsUni { .. } => iroh_endpoint_FrameType::MaxStreamsUni,
+        iroh::endpoint::FrameType::DataBlocked { .. } => iroh_endpoint_FrameType::DataBlocked,
+        iroh::endpoint::FrameType::StreamDataBlocked { .. } => iroh_endpoint_FrameType::StreamDataBlocked,
+        iroh::endpoint::FrameType::StreamsBlockedBidi { .. } => iroh_endpoint_FrameType::StreamsBlockedBidi,
+        iroh::endpoint::FrameType::StreamsBlockedUni { .. } => iroh_endpoint_FrameType::StreamsBlockedUni,
+        iroh::endpoint::FrameType::NewConnectionId { .. } => iroh_endpoint_FrameType::NewConnectionId,
+        iroh::endpoint::FrameType::RetireConnectionId { .. } => iroh_endpoint_FrameType::RetireConnectionId,
+        iroh::endpoint::FrameType::PathChallenge { .. } => iroh_endpoint_FrameType::PathChallenge,
+        iroh::endpoint::FrameType::PathResponse { .. } => iroh_endpoint_FrameType::PathResponse,
+        iroh::endpoint::FrameType::ConnectionClose { .. } => iroh_endpoint_FrameType::ConnectionClose,
+        iroh::endpoint::FrameType::ApplicationClose { .. } => iroh_endpoint_FrameType::ApplicationClose,
+        iroh::endpoint::FrameType::HandshakeDone { .. } => iroh_endpoint_FrameType::HandshakeDone,
+        iroh::endpoint::FrameType::AckFrequency { .. } => iroh_endpoint_FrameType::AckFrequency,
+        iroh::endpoint::FrameType::ImmediateAck { .. } => iroh_endpoint_FrameType::ImmediateAck,
+        iroh::endpoint::FrameType::Datagram { 0: _0, .. } => iroh_endpoint_FrameType::Datagram(iroh_endpoint_DatagramInfo_to(_0)),
+        iroh::endpoint::FrameType::ObservedIpv4Addr { .. } => iroh_endpoint_FrameType::ObservedIpv4Addr,
+        iroh::endpoint::FrameType::ObservedIpv6Addr { .. } => iroh_endpoint_FrameType::ObservedIpv6Addr,
+        iroh::endpoint::FrameType::PathAck { .. } => iroh_endpoint_FrameType::PathAck,
+        iroh::endpoint::FrameType::PathAckEcn { .. } => iroh_endpoint_FrameType::PathAckEcn,
+        iroh::endpoint::FrameType::PathAbandon { .. } => iroh_endpoint_FrameType::PathAbandon,
+        iroh::endpoint::FrameType::PathStatusBackup { .. } => iroh_endpoint_FrameType::PathStatusBackup,
+        iroh::endpoint::FrameType::PathStatusAvailable { .. } => iroh_endpoint_FrameType::PathStatusAvailable,
+        iroh::endpoint::FrameType::PathNewConnectionId { .. } => iroh_endpoint_FrameType::PathNewConnectionId,
+        iroh::endpoint::FrameType::PathRetireConnectionId { .. } => iroh_endpoint_FrameType::PathRetireConnectionId,
+        iroh::endpoint::FrameType::MaxPathId { .. } => iroh_endpoint_FrameType::MaxPathId,
+        iroh::endpoint::FrameType::PathsBlocked { .. } => iroh_endpoint_FrameType::PathsBlocked,
+        iroh::endpoint::FrameType::PathCidsBlocked { .. } => iroh_endpoint_FrameType::PathCidsBlocked,
+        iroh::endpoint::FrameType::AddIpv4Address { .. } => iroh_endpoint_FrameType::AddIpv4Address,
+        iroh::endpoint::FrameType::AddIpv6Address { .. } => iroh_endpoint_FrameType::AddIpv6Address,
+        iroh::endpoint::FrameType::ReachOutAtIpv4 { .. } => iroh_endpoint_FrameType::ReachOutAtIpv4,
+        iroh::endpoint::FrameType::ReachOutAtIpv6 { .. } => iroh_endpoint_FrameType::ReachOutAtIpv6,
+        iroh::endpoint::FrameType::RemoveAddress { .. } => iroh_endpoint_FrameType::RemoveAddress,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_MaybeFrame_to(v: noq_proto::MaybeFrame) -> iroh_endpoint_MaybeFrame {
+    #[allow(unreachable_patterns)]
+    match v {
+        noq_proto::MaybeFrame::None { .. } => iroh_endpoint_MaybeFrame::None,
+        noq_proto::MaybeFrame::Unknown { 0: _0, .. } => iroh_endpoint_MaybeFrame::Unknown(_0),
+        noq_proto::MaybeFrame::Known { 0: _0, .. } => iroh_endpoint_MaybeFrame::Known(iroh_endpoint_FrameType_to(_0)),
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_ReadError_to(v: iroh::endpoint::ReadError) -> iroh_endpoint_ReadError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::ReadError::Reset { 0: _0, .. } => iroh_endpoint_ReadError::Reset(iroh_endpoint_VarInt_to(_0)),
+        iroh::endpoint::ReadError::ConnectionLost { 0: _0, .. } => iroh_endpoint_ReadError::ConnectionLost(iroh_endpoint_ConnectionError_to(_0)),
+        iroh::endpoint::ReadError::ClosedStream { .. } => iroh_endpoint_ReadError::ClosedStream,
+        iroh::endpoint::ReadError::ZeroRttRejected { .. } => iroh_endpoint_ReadError::ZeroRttRejected,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_ReadExactError_to(v: iroh::endpoint::ReadExactError) -> iroh_endpoint_ReadExactError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::ReadExactError::FinishedEarly { 0: _0, .. } => iroh_endpoint_ReadExactError::FinishedEarly(_0),
+        iroh::endpoint::ReadExactError::ReadError { 0: _0, .. } => iroh_endpoint_ReadExactError::ReadError(iroh_endpoint_ReadError_to(_0)),
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_ReadToEndError_to(v: iroh::endpoint::ReadToEndError) -> iroh_endpoint_ReadToEndError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::ReadToEndError::Read { 0: _0, .. } => iroh_endpoint_ReadToEndError::Read(iroh_endpoint_ReadError_to(_0)),
+        iroh::endpoint::ReadToEndError::TooLong { .. } => iroh_endpoint_ReadToEndError::TooLong,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_ResetError_to(v: iroh::endpoint::ResetError) -> iroh_endpoint_ResetError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::ResetError::ConnectionLost { 0: _0, .. } => iroh_endpoint_ResetError::ConnectionLost(iroh_endpoint_ConnectionError_to(_0)),
+        iroh::endpoint::ResetError::ZeroRttRejected { .. } => iroh_endpoint_ResetError::ZeroRttRejected,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_SendDatagramError_to(v: iroh::endpoint::SendDatagramError) -> iroh_endpoint_SendDatagramError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::SendDatagramError::UnsupportedByPeer { .. } => iroh_endpoint_SendDatagramError::UnsupportedByPeer,
+        iroh::endpoint::SendDatagramError::Disabled { .. } => iroh_endpoint_SendDatagramError::Disabled,
+        iroh::endpoint::SendDatagramError::TooLarge { .. } => iroh_endpoint_SendDatagramError::TooLarge,
+        iroh::endpoint::SendDatagramError::ConnectionLost { 0: _0, .. } => iroh_endpoint_SendDatagramError::ConnectionLost(iroh_endpoint_ConnectionError_to(_0)),
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_StoppedError_to(v: iroh::endpoint::StoppedError) -> iroh_endpoint_StoppedError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::StoppedError::ConnectionLost { 0: _0, .. } => iroh_endpoint_StoppedError::ConnectionLost(iroh_endpoint_ConnectionError_to(_0)),
+        iroh::endpoint::StoppedError::ZeroRttRejected { .. } => iroh_endpoint_StoppedError::ZeroRttRejected,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_WriteError_to(v: iroh::endpoint::WriteError) -> iroh_endpoint_WriteError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::WriteError::Stopped { 0: _0, .. } => iroh_endpoint_WriteError::Stopped(iroh_endpoint_VarInt_to(_0)),
+        iroh::endpoint::WriteError::ConnectionLost { 0: _0, .. } => iroh_endpoint_WriteError::ConnectionLost(iroh_endpoint_ConnectionError_to(_0)),
+        iroh::endpoint::WriteError::ClosedStream { .. } => iroh_endpoint_WriteError::ClosedStream,
+        iroh::endpoint::WriteError::ZeroRttRejected { .. } => iroh_endpoint_WriteError::ZeroRttRejected,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_QuicConnectError_to(v: iroh::endpoint::QuicConnectError) -> iroh_endpoint_QuicConnectError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::endpoint::QuicConnectError::EndpointStopping { .. } => iroh_endpoint_QuicConnectError::EndpointStopping,
+        iroh::endpoint::QuicConnectError::CidsExhausted { .. } => iroh_endpoint_QuicConnectError::CidsExhausted,
+        iroh::endpoint::QuicConnectError::InvalidServerName { 0: _0, .. } => iroh_endpoint_QuicConnectError::InvalidServerName(awiroh_String::new(String::from(_0))),
+        iroh::endpoint::QuicConnectError::InvalidRemoteAddress { 0: _0, .. } => iroh_endpoint_QuicConnectError::InvalidRemoteAddress(socket_addr_to_ffi(_0)),
+        iroh::endpoint::QuicConnectError::NoDefaultClientConfig { .. } => iroh_endpoint_QuicConnectError::NoDefaultClientConfig,
+        iroh::endpoint::QuicConnectError::UnsupportedVersion { .. } => iroh_endpoint_QuicConnectError::UnsupportedVersion,
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_endpoint_QuicConnectError_from(v: &iroh_endpoint_QuicConnectError) -> iroh::endpoint::QuicConnectError {
+    match v {
+        iroh_endpoint_QuicConnectError::EndpointStopping => iroh::endpoint::QuicConnectError::EndpointStopping,
+        iroh_endpoint_QuicConnectError::CidsExhausted => iroh::endpoint::QuicConnectError::CidsExhausted,
+        iroh_endpoint_QuicConnectError::InvalidServerName(_0) => iroh::endpoint::QuicConnectError::InvalidServerName(unsafe { (_0).as_str() }.to_owned()),
+        iroh_endpoint_QuicConnectError::InvalidRemoteAddress(_0) => iroh::endpoint::QuicConnectError::InvalidRemoteAddress(socket_addr_from_ffi(_0)),
+        iroh_endpoint_QuicConnectError::NoDefaultClientConfig => iroh::endpoint::QuicConnectError::NoDefaultClientConfig,
+        iroh_endpoint_QuicConnectError::UnsupportedVersion => iroh::endpoint::QuicConnectError::UnsupportedVersion,
+    }
+}
+
+pub fn iroh_tls_TlsConfigError_to(v: iroh::tls::TlsConfigError) -> iroh_tls_TlsConfigError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::tls::TlsConfigError::CryptoProviderNoInitialCipherSuite { source, .. } => iroh_tls_TlsConfigError::CryptoProviderNoInitialCipherSuite { source: awiroh_String::new((source).to_string()) },
+        iroh::tls::TlsConfigError::CryptoProviderIncompatible { source, .. } => iroh_tls_TlsConfigError::CryptoProviderIncompatible { source: awiroh_String::new((source).to_string()) },
+        _ => unreachable!(),
+    }
+}
+
+pub fn iroh_address_lookup_pkarr_PkarrError_to(v: iroh::address_lookup::pkarr::PkarrError) -> iroh_address_lookup_pkarr_PkarrError {
+    #[allow(unreachable_patterns)]
+    match v {
+        iroh::address_lookup::pkarr::PkarrError::PublicKey { source, .. } => iroh_address_lookup_pkarr_PkarrError::PublicKey { source: iroh_KeyParsingError_to(source) },
+        iroh::address_lookup::pkarr::PkarrError::Verify { source, .. } => iroh_address_lookup_pkarr_PkarrError::Verify { source: awiroh_String::new((source).to_string()) },
+        iroh::address_lookup::pkarr::PkarrError::InvalidRelayUrl { url, .. } => iroh_address_lookup_pkarr_PkarrError::InvalidRelayUrl { url: awiroh_Box::new(url) },
+        iroh::address_lookup::pkarr::PkarrError::HttpSend { source, .. } => iroh_address_lookup_pkarr_PkarrError::HttpSend { source: awiroh_String::new((source).to_string()) },
+        iroh::address_lookup::pkarr::PkarrError::HttpRequest { status, .. } => iroh_address_lookup_pkarr_PkarrError::HttpRequest { status: (status).as_u16() },
+        iroh::address_lookup::pkarr::PkarrError::HttpPayload { source, .. } => iroh_address_lookup_pkarr_PkarrError::HttpPayload { source: awiroh_String::new((source).to_string()) },
+        iroh::address_lookup::pkarr::PkarrError::Encoding { source, .. } => iroh_address_lookup_pkarr_PkarrError::Encoding { source: awiroh_String::new((source).to_string()) },
+        _ => unreachable!(),
+    }
+}
+
