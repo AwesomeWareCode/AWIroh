@@ -178,3 +178,144 @@ impl std::fmt::Debug for iroh_address_lookup_AddressLookup_Adapter {
     }
 }
 
+impl Drop for iroh_address_lookup_AddressLookup_Adapter {
+    fn drop(&mut self) {
+        unsafe { (self.0.drop)(self.0.user) }
+    }
+}
+
+impl iroh::address_lookup::AddressLookup for iroh_address_lookup_AddressLookup_Adapter {
+    fn publish(&self, _data: &iroh::endpoint_info::EndpointData) {
+        let (reply, rx) = crate::callbacks::channel(crate::callbacks::no_value);
+        let mut __data = awiroh_Box::new(_data.clone());
+        let token = unsafe { (self.0.publish)(self.0.user, &mut __data, reply) };
+        drop(__data);
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => v,
+            _ => <iroh_address_lookup_AddressLookup_Default as iroh::address_lookup::AddressLookup>::publish(&iroh_address_lookup_AddressLookup_Default, _data),
+        }
+    }
+
+    fn resolve(&self, _endpoint_id: iroh::EndpointId) -> Option<n0_future::boxed::BoxStream<Result<iroh::address_lookup::Item, iroh::address_lookup::Error>>> {
+        let (reply, rx) = crate::callbacks::channel(|p: *const c_void| unsafe { if p.is_null() { None } else { Some(Box::pin(awiroh_CStream_iroh_address_lookup_Item(*(p as *const awiroh_CStream_iroh_address_lookup_Item_VTable)).stream()) as n0_future::boxed::BoxStream<_>) } });
+        let mut __endpoint_id = iroh_PublicKey_to(_endpoint_id);
+        let token = unsafe { (self.0.resolve)(self.0.user, &mut __endpoint_id, reply) };
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => v,
+            _ => <iroh_address_lookup_AddressLookup_Default as iroh::address_lookup::AddressLookup>::resolve(&iroh_address_lookup_AddressLookup_Default, _endpoint_id),
+        }
+    }
+}
+
+#[derive(Debug)]
+pub struct iroh_address_lookup_AddressLookup_Default;
+
+impl iroh::address_lookup::AddressLookup for iroh_address_lookup_AddressLookup_Default {
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct iroh_address_lookup_AddressLookupBuilder_VTable {
+    pub user: *mut c_void,
+    pub drop: unsafe extern "C" fn(*mut c_void),
+    pub into_address_lookup: unsafe extern "C" fn(*mut c_void, *mut awiroh_Box<iroh_endpoint_Endpoint>, *mut c_void) -> *mut c_void,
+}
+
+pub struct iroh_address_lookup_AddressLookupBuilder_Adapter(pub iroh_address_lookup_AddressLookupBuilder_VTable);
+
+unsafe impl Send for iroh_address_lookup_AddressLookupBuilder_Adapter {}
+unsafe impl Sync for iroh_address_lookup_AddressLookupBuilder_Adapter {}
+
+impl std::fmt::Debug for iroh_address_lookup_AddressLookupBuilder_Adapter {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("AddressLookupBuilderAdapter")
+    }
+}
+
+impl Drop for iroh_address_lookup_AddressLookupBuilder_Adapter {
+    fn drop(&mut self) {
+        unsafe { (self.0.drop)(self.0.user) }
+    }
+}
+
+impl iroh::address_lookup::AddressLookupBuilder for iroh_address_lookup_AddressLookupBuilder_Adapter {
+    fn into_address_lookup(self, endpoint: &iroh::endpoint::Endpoint) -> Result<impl iroh::address_lookup::AddressLookup, iroh::address_lookup::AddressLookupBuilderError> {
+        let (reply, rx) = crate::callbacks::channel(|p: *const c_void| unsafe { iroh_address_lookup_AddressLookup_Adapter(*(p as *const iroh_address_lookup_AddressLookup_VTable)) });
+        let mut __endpoint = awiroh_Box::new(endpoint.clone());
+        let token = unsafe { (self.0.into_address_lookup)(self.0.user, &mut __endpoint, reply) };
+        drop(__endpoint);
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => Ok(v),
+            Reply::Err(m) => Err(iroh::address_lookup::AddressLookupBuilderError::from_err("awiroh", crate::callbacks::CallbackError(m))),
+            _ => Err(iroh::address_lookup::AddressLookupBuilderError::from_err("awiroh", crate::callbacks::CallbackError(crate::callbacks::unanswered("AddressLookupBuilder::into_address_lookup")))),
+        }
+    }
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct iroh_endpoint_presets_Preset_VTable {
+    pub user: *mut c_void,
+    pub drop: unsafe extern "C" fn(*mut c_void),
+    pub apply: unsafe extern "C" fn(*mut c_void, *mut awiroh_Box<iroh_endpoint_Builder>, *mut c_void) -> *mut c_void,
+}
+
+pub struct iroh_endpoint_presets_Preset_Adapter(pub iroh_endpoint_presets_Preset_VTable);
+
+unsafe impl Send for iroh_endpoint_presets_Preset_Adapter {}
+unsafe impl Sync for iroh_endpoint_presets_Preset_Adapter {}
+
+impl std::fmt::Debug for iroh_endpoint_presets_Preset_Adapter {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("PresetAdapter")
+    }
+}
+
+impl Drop for iroh_endpoint_presets_Preset_Adapter {
+    fn drop(&mut self) {
+        unsafe { (self.0.drop)(self.0.user) }
+    }
+}
+
+impl iroh::endpoint::presets::Preset for iroh_endpoint_presets_Preset_Adapter {
+    fn apply(self, builder: iroh::endpoint::Builder) -> iroh::endpoint::Builder {
+        let (reply, rx) = crate::callbacks::channel(|p: *const c_void| unsafe { *Box::from_raw(p as *mut iroh_endpoint_Builder) });
+        let mut __builder = awiroh_Box::new(builder);
+        let token = unsafe { (self.0.apply)(self.0.user, &mut __builder, reply) };
+        drop(__builder);
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => v,
+            _ => panic!("Preset::apply failed in C#, and has no default to fall back on"),
+        }
+    }
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct iroh_dns_Resolver_VTable {
+    pub user: *mut c_void,
+    pub drop: unsafe extern "C" fn(*mut c_void),
+    pub lookup_ipv4: unsafe extern "C" fn(*mut c_void, *mut awiroh_String, *mut c_void) -> *mut c_void,
+    pub lookup_ipv6: unsafe extern "C" fn(*mut c_void, *mut awiroh_String, *mut c_void) -> *mut c_void,
+    pub lookup_txt: unsafe extern "C" fn(*mut c_void, *mut awiroh_String, *mut c_void) -> *mut c_void,
+    pub clear_cache: unsafe extern "C" fn(*mut c_void, *mut c_void) -> *mut c_void,
+    pub reset: unsafe extern "C" fn(*mut c_void, *mut c_void) -> *mut c_void,
+}
+
+pub struct iroh_dns_Resolver_Adapter(pub iroh_dns_Resolver_VTable);
+
+unsafe impl Send for iroh_dns_Resolver_Adapter {}
+unsafe impl Sync for iroh_dns_Resolver_Adapter {}
+
+impl std::fmt::Debug for iroh_dns_Resolver_Adapter {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("ResolverAdapter")
+    }
+}
+
+impl Drop for iroh_dns_Resolver_Adapter {
+    fn drop(&mut self) {
+        unsafe { (self.0.drop)(self.0.user) }
+    }
+}
+
