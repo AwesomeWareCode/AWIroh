@@ -733,3 +733,182 @@ pub enum iroh_endpoint_MaybeFrame {
     Known(iroh_endpoint_FrameType),
 }
 
+#[repr(C, u32)]
+pub enum iroh_endpoint_ReadError {
+    Reset(iroh_endpoint_VarInt),
+    ConnectionLost(iroh_endpoint_ConnectionError),
+    ClosedStream,
+    ZeroRttRejected,
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_ReadExactError {
+    FinishedEarly(usize),
+    ReadError(iroh_endpoint_ReadError),
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_ReadToEndError {
+    Read(iroh_endpoint_ReadError),
+    TooLong,
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_ResetError {
+    ConnectionLost(iroh_endpoint_ConnectionError),
+    ZeroRttRejected,
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_SendDatagramError {
+    UnsupportedByPeer,
+    Disabled,
+    TooLarge,
+    ConnectionLost(iroh_endpoint_ConnectionError),
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_StoppedError {
+    ConnectionLost(iroh_endpoint_ConnectionError),
+    ZeroRttRejected,
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_WriteError {
+    Stopped(iroh_endpoint_VarInt),
+    ConnectionLost(iroh_endpoint_ConnectionError),
+    ClosedStream,
+    ZeroRttRejected,
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_QuicConnectError {
+    EndpointStopping,
+    CidsExhausted,
+    InvalidServerName(awiroh_String),
+    InvalidRemoteAddress(std_net_SocketAddr),
+    NoDefaultClientConfig,
+    UnsupportedVersion,
+}
+
+#[repr(C, u32)]
+pub enum iroh_tls_TlsConfigError {
+    CryptoProviderNoInitialCipherSuite {
+        source: awiroh_String,
+    },
+    CryptoProviderIncompatible {
+        source: awiroh_String,
+    },
+}
+
+#[repr(C, u32)]
+pub enum iroh_address_lookup_pkarr_PkarrError {
+    PublicKey {
+        source: iroh_KeyParsingError,
+    },
+    Verify {
+        source: awiroh_String,
+    },
+    InvalidRelayUrl {
+        url: awiroh_Box<iroh_RelayUrl>,
+    },
+    HttpSend {
+        source: awiroh_String,
+    },
+    HttpRequest {
+        status: u16,
+    },
+    HttpPayload {
+        source: awiroh_String,
+    },
+    Encoding {
+        source: awiroh_String,
+    },
+}
+
+#[repr(C, u32)]
+pub enum iroh_address_lookup_ParseError {
+    UnexpectedFormat {
+        s: awiroh_String,
+    },
+    AttrFromString {
+        key: awiroh_String,
+    },
+    NumLabels {
+        num_labels: usize,
+    },
+    Utf8 {
+        source: awiroh_String,
+    },
+    NotAnIrohRecord {
+        label: awiroh_String,
+    },
+    DecodingError {
+        source: iroh_KeyParsingError,
+    },
+}
+
+#[repr(C, u32)]
+pub enum iroh_address_lookup_AddressLookupBuilderError {
+    User {
+        provenance: awiroh_String,
+        source: awiroh_String,
+    },
+    EndpointClosed {
+        source: iroh_endpoint_EndpointError,
+    },
+}
+
+#[repr(C, u32)]
+pub enum iroh_address_lookup_AddressLookupFailed {
+    NoServiceConfigured,
+    NoResults {
+        errors: awiroh_Vec<awiroh_Box<iroh_address_lookup_Error>>,
+    },
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_BindError {
+    Sockets {
+        source: awiroh_String,
+    },
+    CreateQuicEndpoint {
+        source: awiroh_String,
+    },
+    CreateNetmonMonitor {
+        source: awiroh_String,
+    },
+    InvalidTransportConfig,
+    InvalidCaRootConfig {
+        source: awiroh_String,
+    },
+    AddressLookup {
+        source: iroh_address_lookup_AddressLookupBuilderError,
+    },
+    InvalidCryptoProvider,
+    TlsConfigError {
+        source: iroh_tls_TlsConfigError,
+    },
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_InvalidSocketAddr {
+    AddrParse {
+        source: awiroh_String,
+    },
+    InvalidPrefixLength,
+    Infallible {
+        source: awiroh_String,
+    },
+    DuplicateDefaultAddr,
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_AlpnError {
+    ConnectionError {
+        source: iroh_endpoint_ConnectionError,
+    },
+    Unavailable,
+    UnknownHandshake,
+}
+
