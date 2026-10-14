@@ -912,3 +912,186 @@ pub enum iroh_endpoint_AlpnError {
     UnknownHandshake,
 }
 
+#[repr(C, u32)]
+pub enum iroh_endpoint_AuthenticationError {
+    RemoteId {
+        source: awiroh_Box<iroh_endpoint_RemoteEndpointIdError>,
+    },
+    NoAlpn,
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_ConnectingError {
+    ConnectionError {
+        source: iroh_endpoint_ConnectionError,
+    },
+    HandshakeFailure {
+        source: iroh_endpoint_AuthenticationError,
+    },
+    InternalConsistencyError {
+        source: awiroh_String,
+    },
+    LocallyRejected,
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_ConnectWithOptsError {
+    SelfConnect,
+    NoAddress {
+        source: iroh_address_lookup_AddressLookupFailed,
+    },
+    Noq {
+        source: iroh_endpoint_QuicConnectError,
+    },
+    InternalConsistencyError {
+        source: awiroh_String,
+    },
+    LocallyRejected,
+    EndpointClosed,
+    InvalidAlpn,
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_ConnectError {
+    Connect {
+        source: iroh_endpoint_ConnectWithOptsError,
+    },
+    Connecting {
+        source: iroh_endpoint_ConnectingError,
+    },
+    Connection {
+        source: iroh_endpoint_ConnectionError,
+    },
+}
+
+#[repr(u32)]
+pub enum iroh_endpoint_EndpointError {
+    Closed,
+}
+
+#[repr(C, u32)]
+pub enum iroh_protocol_AcceptError {
+    Connecting {
+        source: iroh_endpoint_ConnectingError,
+    },
+    Connection {
+        source: iroh_endpoint_ConnectionError,
+    },
+    MissingRemoteEndpointId {
+        source: awiroh_Box<iroh_endpoint_RemoteEndpointIdError>,
+    },
+    NotAllowed,
+    User {
+        source: awiroh_String,
+    },
+}
+
+#[repr(u32)]
+pub enum iroh_KeyParsingError {
+    FailedToDecodeHex,
+    FailedToDecodeBase32,
+    InvalidLength,
+    InvalidKeyData,
+}
+
+#[repr(C, u32)]
+pub enum iroh_dns_DnsError {
+    Timeout,
+    NoResponse,
+    ResolveBoth {
+        ipv4: awiroh_Box<iroh_dns_DnsError>,
+        ipv6: awiroh_Box<iroh_dns_DnsError>,
+    },
+    MissingHost,
+    Resolve {
+        source: awiroh_String,
+    },
+    InvalidResponse,
+    NxDomain,
+}
+
+#[repr(C, u32)]
+pub enum iroh_dns_LookupError {
+    ParseError {
+        source: iroh_address_lookup_ParseError,
+    },
+    LookupFailed {
+        source: iroh_dns_DnsError,
+    },
+}
+
+#[repr(C, u32)]
+pub enum iroh_services_PresetError {
+    InvalidRelayUrl {
+        url: awiroh_String,
+        source: awiroh_Box<iroh_RelayUrlParseError>,
+    },
+    ApiSecretEnv {
+        source: iroh_services_api_secret_FromEnvError,
+    },
+    ApiSecretParse {
+        source: awiroh_String,
+    },
+    MissingApiSecret,
+}
+
+#[repr(C, u32)]
+pub enum iroh_services_BuildError {
+    MissingRemote,
+    MissingCapability,
+    Unauthorized,
+    Remote {
+        source: iroh_services_RemoteError,
+    },
+    InvalidName {
+        source: iroh_services_ValidateNameError,
+    },
+    InvalidGroup {
+        source: iroh_services_ValidateNameError,
+    },
+    InvalidAttributes {
+        source: iroh_services_ValidateAttributesError,
+    },
+    ApiSecretEnv {
+        source: iroh_services_api_secret_FromEnvError,
+    },
+    ApiSecretParse {
+        source: awiroh_String,
+    },
+    SshKey {
+        source: awiroh_Box<iroh_services_caps_OpenSshKeyError>,
+    },
+    SshKeyFile {
+        source: awiroh_String,
+    },
+}
+
+#[repr(C, u32)]
+pub enum iroh_services_Error {
+    InvalidName {
+        source: iroh_services_ValidateNameError,
+    },
+    InvalidGroup {
+        source: iroh_services_ValidateNameError,
+    },
+    InvalidAttributes {
+        source: iroh_services_ValidateAttributesError,
+    },
+    Remote {
+        source: iroh_services_RemoteError,
+    },
+    Connect {
+        source: iroh_endpoint_ConnectError,
+    },
+    Rpc {
+        source: awiroh_String,
+    },
+    ActorStopped,
+}
+
+#[repr(u32)]
+pub enum iroh_services_ValidateNameError {
+    TooLong,
+    TooShort,
+}
+
