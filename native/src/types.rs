@@ -1095,3 +1095,30 @@ pub enum iroh_services_ValidateNameError {
     TooShort,
 }
 
+#[repr(C, u32)]
+pub enum iroh_services_api_secret_FromEnvError {
+    NotSet,
+    Invalid {
+        source: awiroh_String,
+    },
+}
+
+#[repr(C, u32)]
+pub enum iroh_services_ValidateAttributesError {
+    TooManyEntries,
+    InvalidKey {
+        source: iroh_services_ValidateNameError,
+    },
+    ValueTooLong,
+}
+
+#[repr(C, u32)]
+pub enum iroh_services_RemoteError {
+    MissingCapability(awiroh_Box<iroh_services_caps_Caps>),
+    AuthError(awiroh_String),
+    InternalServerError,
+    InvalidInput(awiroh_String),
+    RateLimited,
+}
+
+pub type iroh_endpoint_DynController = Box<dyn noq_proto::congestion::Controller>;
