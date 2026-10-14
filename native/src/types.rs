@@ -548,3 +548,188 @@ pub enum iroh_protocol_IncomingFilterOutcome {
     Ignore,
 }
 
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum iroh_unstable_net_report_Probe {
+    Https,
+    QadIpv4,
+    QadIpv6,
+}
+
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum iroh_dns_FallbackMode {
+    Never,
+    Eager,
+    IfSystemEmpty,
+    Deferred,
+}
+
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum iroh_dns_DnsProtocol {
+    Udp,
+    Tcp,
+    Tls,
+    Https,
+}
+
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum iroh_RelayProtocolVersion {
+    V1,
+    V2,
+    V3,
+}
+
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum iroh_endpoint_Dir {
+    Bi = 0,
+    Uni = 1,
+}
+
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum iroh_endpoint_Side {
+    Client = 0,
+    Server = 1,
+}
+
+#[repr(C, u32)]
+pub enum iroh_TransportAddr {
+    Relay(awiroh_Box<iroh_RelayUrl>),
+    Ip(std_net_SocketAddr),
+    Custom(awiroh_Box<iroh_CustomAddr>),
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_RelayMode {
+    Disabled,
+    Default,
+    Staging,
+    Custom(awiroh_Box<iroh_RelayMap>),
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_PathEvent {
+    Opened {
+        id: iroh_endpoint_PathId,
+        remote_addr: iroh_TransportAddr,
+        local_addr: iroh_endpoint_LocalTransportAddr,
+    },
+    Closed {
+        id: iroh_endpoint_PathId,
+        remote_addr: iroh_TransportAddr,
+        local_addr: iroh_endpoint_LocalTransportAddr,
+        last_stats: awiroh_Box<iroh_endpoint_PathStats>,
+    },
+    Selected {
+        id: iroh_endpoint_PathId,
+        remote_addr: iroh_TransportAddr,
+        local_addr: iroh_endpoint_LocalTransportAddr,
+    },
+    Lagged {
+        missed: u64,
+    },
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_LocalTransportAddr {
+    Ip(awiroh_Option<std_net_IpAddr>),
+    Relay(awiroh_Box<iroh_RelayUrl>),
+    Custom(awiroh_Box<iroh_CustomAddr>),
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_IncomingAddr {
+    Ip(std_net_SocketAddr),
+    Relay {
+        url: awiroh_Box<iroh_RelayUrl>,
+        endpoint_id: iroh_PublicKey,
+    },
+    Custom(awiroh_Box<iroh_CustomAddr>),
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_AfterHandshakeOutcome {
+    Accept,
+    Reject {
+        error_code: iroh_endpoint_VarInt,
+        reason: awiroh_Vec<u8>,
+    },
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_ZeroRttStatus {
+    Accepted(awiroh_Box<iroh_endpoint_Connection>),
+    Rejected(awiroh_Box<iroh_endpoint_Connection>),
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_ConnectionError {
+    VersionMismatch,
+    TransportError(iroh_endpoint_TransportError),
+    ConnectionClosed(iroh_endpoint_ConnectionClose),
+    ApplicationClosed(iroh_endpoint_ApplicationClose),
+    Reset,
+    TimedOut,
+    LocallyClosed,
+    CidsExhausted,
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_FrameType {
+    Padding,
+    Ping,
+    Ack,
+    AckEcn,
+    ResetStream,
+    StopSending,
+    Crypto,
+    NewToken,
+    Stream(iroh_endpoint_StreamInfo),
+    MaxData,
+    MaxStreamData,
+    MaxStreamsBidi,
+    MaxStreamsUni,
+    DataBlocked,
+    StreamDataBlocked,
+    StreamsBlockedBidi,
+    StreamsBlockedUni,
+    NewConnectionId,
+    RetireConnectionId,
+    PathChallenge,
+    PathResponse,
+    ConnectionClose,
+    ApplicationClose,
+    HandshakeDone,
+    AckFrequency,
+    ImmediateAck,
+    Datagram(iroh_endpoint_DatagramInfo),
+    ObservedIpv4Addr,
+    ObservedIpv6Addr,
+    PathAck,
+    PathAckEcn,
+    PathAbandon,
+    PathStatusBackup,
+    PathStatusAvailable,
+    PathNewConnectionId,
+    PathRetireConnectionId,
+    MaxPathId,
+    PathsBlocked,
+    PathCidsBlocked,
+    AddIpv4Address,
+    AddIpv6Address,
+    ReachOutAtIpv4,
+    ReachOutAtIpv6,
+    RemoveAddress,
+}
+
+#[repr(C, u32)]
+pub enum iroh_endpoint_MaybeFrame {
+    None,
+    Unknown(u64),
+    Known(iroh_endpoint_FrameType),
+}
+
