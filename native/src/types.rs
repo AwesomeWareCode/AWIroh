@@ -365,3 +365,186 @@ pub struct iroh_unstable_net_report_NetReport {
     pub captive_portal: awiroh_Option<bool>,
 }
 
+#[repr(C)]
+pub struct iroh_address_lookup_ServiceLabels {
+    pub service: awiroh_String,
+}
+
+#[repr(C)]
+pub struct iroh_metrics_AddressLookupMetrics {
+    pub lookups: u64,
+    pub lookups_failed: u64,
+}
+
+#[repr(C)]
+pub struct iroh_metrics_NetReportMetrics {
+    pub reports: u64,
+    pub reports_full: u64,
+    pub portmap_attempts: u64,
+    pub portmap_external_address_updated: u64,
+}
+
+#[repr(C)]
+pub struct iroh_metrics_SocketMetrics {
+    pub update_direct_addrs: u64,
+    pub send_ipv4: u64,
+    pub send_ipv6: u64,
+    pub send_relay: u64,
+    pub send_relay_queue_full: u64,
+    pub recv_data_relay: u64,
+    pub recv_data_custom: u64,
+    pub recv_data_ipv4: u64,
+    pub recv_data_ipv6: u64,
+    pub recv_datagrams: u64,
+    pub recv_gro_datagrams: u64,
+    pub relay_home_change: u64,
+    pub relay_conns_success: u64,
+    pub relay_conns_failed: u64,
+    pub relay_conns_closed: u64,
+    pub relay_conns_ratelimited: u64,
+    pub holepunch_attempts: u64,
+    pub paths_direct: u64,
+    pub paths_relay: u64,
+    pub paths_custom: u64,
+    pub num_conns_direct: u64,
+    pub num_conns_opened: u64,
+    pub num_conns_closed: u64,
+    pub transport_ip_paths_added: u64,
+    pub transport_ip_paths_removed: u64,
+    pub transport_relay_paths_added: u64,
+    pub transport_relay_paths_removed: u64,
+    pub transport_custom_paths_added: u64,
+    pub transport_custom_paths_removed: u64,
+    pub actor_tick_main: u64,
+    pub actor_tick_msg: u64,
+    pub actor_tick_re_stun: u64,
+    pub actor_tick_portmap_changed: u64,
+    pub actor_tick_direct_addr_heartbeat: u64,
+    pub actor_link_change: u64,
+    pub actor_tick_other: u64,
+}
+
+#[repr(C)]
+pub struct iroh_metrics_EndpointMetrics {
+    pub socket: iroh_metrics_SocketMetrics,
+    pub net_report: iroh_metrics_NetReportMetrics,
+    pub address_lookup: iroh_metrics_AddressLookupMetrics,
+}
+
+#[repr(C)]
+pub struct iroh_services_net_diagnostics_PortMapProbe {
+    pub upnp: bool,
+    pub pcp: bool,
+    pub nat_pmp: bool,
+}
+
+#[repr(C)]
+pub struct iroh_services_Pong {
+    pub req_id: [u8; 16],
+}
+
+#[repr(C)]
+pub struct iroh_services_net_diagnostics_DiagnosticsReport {
+    pub endpoint_id: iroh_PublicKey,
+    pub net_report: awiroh_Option<iroh_unstable_net_report_NetReport>,
+    pub direct_addrs: awiroh_Vec<std_net_SocketAddr>,
+    pub portmap_probe: awiroh_Option<iroh_services_net_diagnostics_PortMapProbe>,
+    pub iroh_version: awiroh_String,
+    pub iroh_services_version: awiroh_String,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct iroh_PublicKey {
+    pub bytes: [u8; 32],
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct iroh_Signature {
+    pub bytes: [u8; 64],
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct iroh_endpoint_VarInt {
+    pub value: u64,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct iroh_endpoint_PathId {
+    pub value: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct iroh_endpoint_StreamId {
+    pub value: u64,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct iroh_endpoint_TransportErrorCode {
+    pub value: u64,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct iroh_endpoint_IdleTimeout {
+    pub value: iroh_endpoint_VarInt,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct iroh_endpoint_StreamInfo {
+    pub value: u8,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct iroh_endpoint_DatagramInfo {
+    pub value: u8,
+}
+
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum iroh_endpoint_DirectAddrType {
+    Unknown,
+    Local,
+    Qad,
+    Portmapped,
+    Qad4LocalPort,
+    Config,
+}
+
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum iroh_endpoint_TransportAddrUsage {
+    Active,
+    Inactive,
+}
+
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum iroh_endpoint_PortmapperConfig {
+    Enabled,
+    Disabled,
+}
+
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum iroh_endpoint_BeforeConnectOutcome {
+    Accept,
+    Reject,
+}
+
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum iroh_protocol_IncomingFilterOutcome {
+    Accept,
+    Retry,
+    Reject,
+    Ignore,
+}
+
