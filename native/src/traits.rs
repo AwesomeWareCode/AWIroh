@@ -861,3 +861,187 @@ pub unsafe extern "C" fn awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_N
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_update(this: *mut awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport) -> bool {
+    crate::rt::sync(|| unsafe { &mut *this }.0.update())
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_peek(this: *const awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport) -> awiroh_Option<iroh_unstable_net_report_NetReport> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.0.peek();
+        awiroh_Option::new((r).map(|x| iroh_unstable_net_report_NetReport_to(x)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_is_connected(this: *const awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport) -> bool {
+    crate::rt::sync(|| unsafe { &*this }.0.is_connected())
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_clone(this: *const awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport) -> *mut awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport {
+    crate::rt::sync(|| Box::into_raw(Box::new(awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport(unsafe { &*this }.0.clone_box()))))
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_updated(this: *mut awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport, cb: crate::rt::Callback, user: *mut c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = crate::rt::SendPtr(this);
+        crate::rt::spawn(cb, user, async move {
+            let this = unsafe { &mut *this.get() };
+            let r = this.0.updated().await;
+            awiroh_Result::new(r.map(|v| awiroh_Option::new((v).map(|x| iroh_unstable_net_report_NetReport_to(x)))).map_err(|e| awiroh_String::new(e.to_string())))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_stream(this: *mut awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport) -> awiroh_Box<crate::traits::awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let r = this.0.stream();
+        awiroh_Box::new(crate::traits::awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport(Box::pin(r)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_stream_updates_only(this: *mut awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport) -> awiroh_Box<crate::traits::awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let r = this.0.stream_updates_only();
+        awiroh_Box::new(crate::traits::awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport(Box::pin(r)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_initialized(this: *mut awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport, cb: crate::rt::Callback, user: *mut c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = crate::rt::SendPtr(this);
+        crate::rt::spawn(cb, user, async move {
+            let this = unsafe { &mut *this.get() };
+            let r = crate::watcher::initialized(&mut *this.0).await;
+            iroh_unstable_net_report_NetReport_to(r)
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_free(p: *mut awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct awiroh_CStream_iroh_address_lookup_Item_VTable {
+    pub user: *mut c_void,
+    pub drop: unsafe extern "C" fn(*mut c_void),
+    pub next: unsafe extern "C" fn(*mut c_void, *mut c_void) -> *mut c_void,
+}
+
+pub struct awiroh_CStream_iroh_address_lookup_Item(awiroh_CStream_iroh_address_lookup_Item_VTable);
+
+unsafe impl Send for awiroh_CStream_iroh_address_lookup_Item {}
+unsafe impl Sync for awiroh_CStream_iroh_address_lookup_Item {}
+
+impl Drop for awiroh_CStream_iroh_address_lookup_Item {
+    fn drop(&mut self) {
+        unsafe { (self.0.drop)(self.0.user) }
+    }
+}
+
+impl awiroh_CStream_iroh_address_lookup_Item {
+    pub fn stream(self) -> impl n0_future::Stream<Item = Result<iroh::address_lookup::Item, iroh::address_lookup::Error>> + Send + 'static {
+        futures_util::stream::unfold(self, |s| async move {
+            let (reply, rx) = crate::callbacks::channel(|p: *const c_void| unsafe {
+                if p.is_null() { None } else { Some(*Box::from_raw(p as *mut iroh_address_lookup_Item)) }
+            });
+            let token = crate::callbacks::token(unsafe { (s.0.next)(s.0.user, reply) });
+            match crate::callbacks::wait(token.get(), rx).await {
+                Reply::Ok(Some(v)) => Some((Ok(v), s)),
+                Reply::Err(m) => Some((Err(iroh::address_lookup::Error::from_err("awiroh", crate::callbacks::CallbackError(m))), s)),
+                _ => None,
+            }
+        })
+    }
+}
+
+pub struct awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr(pub std::pin::Pin<Box<dyn n0_future::Stream<Item = Result<iroh::address_lookup::Item, iroh::address_lookup::Error>> + Send>>);
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_next(this: *mut awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr, cb: crate::rt::Callback, user: *mut c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = crate::rt::SendPtr(this);
+        crate::rt::spawn(cb, user, async move {
+            let this = unsafe { &mut *this.get() };
+            let r = futures_util::StreamExt::next(&mut this.0).await;
+            awiroh_Option::new(r.map(|x| awiroh_Result::new(x.map(|v| awiroh_Box::new(v)).map_err(|e| awiroh_Box::new(e)))))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_free(p: *mut awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+pub struct awiroh_RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed(pub std::pin::Pin<Box<dyn n0_future::Stream<Item = Result<Result<iroh::address_lookup::Item, iroh::address_lookup::Error>, iroh::address_lookup::AddressLookupFailed>> + Send>>);
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed_next(this: *mut awiroh_RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed, cb: crate::rt::Callback, user: *mut c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = crate::rt::SendPtr(this);
+        crate::rt::spawn(cb, user, async move {
+            let this = unsafe { &mut *this.get() };
+            let r = futures_util::StreamExt::next(&mut this.0).await;
+            awiroh_Option::new(r.map(|x| awiroh_Result::new(x.map(|v| awiroh_Result::new(v.map(|v| awiroh_Box::new(v)).map_err(|e| awiroh_Box::new(e)))).map_err(|e| iroh_address_lookup_AddressLookupFailed_to(e)))))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed_free(p: *mut awiroh_RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+pub struct awiroh_RStream_iroh_EndpointAddr(pub std::pin::Pin<Box<dyn n0_future::Stream<Item = iroh::EndpointAddr> + Send>>);
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_RStream_iroh_EndpointAddr_next(this: *mut awiroh_RStream_iroh_EndpointAddr, cb: crate::rt::Callback, user: *mut c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = crate::rt::SendPtr(this);
+        crate::rt::spawn(cb, user, async move {
+            let this = unsafe { &mut *this.get() };
+            let r = futures_util::StreamExt::next(&mut this.0).await;
+            awiroh_Option::new(r.map(|x| iroh_EndpointAddr_to(x)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_RStream_iroh_EndpointAddr_free(p: *mut awiroh_RStream_iroh_EndpointAddr) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+pub struct awiroh_RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr(pub std::pin::Pin<Box<dyn n0_future::Stream<Item = Vec<iroh::endpoint::RelayStatus>> + Send>>);
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_next(this: *mut awiroh_RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr, cb: crate::rt::Callback, user: *mut c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = crate::rt::SendPtr(this);
+        crate::rt::spawn(cb, user, async move {
+            let this = unsafe { &mut *this.get() };
+            let r = futures_util::StreamExt::next(&mut this.0).await;
+            awiroh_Option::new(r.map(|x| awiroh_Vec::new((x).into_iter().map(|x| awiroh_Box::new(x)).collect())))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_free(p: *mut awiroh_RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+pub struct awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport(pub std::pin::Pin<Box<dyn n0_future::Stream<Item = Option<iroh::unstable_net_report::NetReport>> + Send>>);
+
