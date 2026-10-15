@@ -1045,3 +1045,38 @@ pub unsafe extern "C" fn awiroh_RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr
 
 pub struct awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport(pub std::pin::Pin<Box<dyn n0_future::Stream<Item = Option<iroh::unstable_net_report::NetReport>> + Send>>);
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport_next(this: *mut awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport, cb: crate::rt::Callback, user: *mut c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = crate::rt::SendPtr(this);
+        crate::rt::spawn(cb, user, async move {
+            let this = unsafe { &mut *this.get() };
+            let r = futures_util::StreamExt::next(&mut this.0).await;
+            awiroh_Option::new(r.map(|x| awiroh_Option::new((x).map(|x| iroh_unstable_net_report_NetReport_to(x)))))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport_free(p: *mut awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+pub struct awiroh_RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError(pub std::pin::Pin<Box<dyn n0_future::Stream<Item = Result<std::net::IpAddr, iroh::dns::DnsError>> + Send>>);
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError_next(this: *mut awiroh_RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError, cb: crate::rt::Callback, user: *mut c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = crate::rt::SendPtr(this);
+        crate::rt::spawn(cb, user, async move {
+            let this = unsafe { &mut *this.get() };
+            let r = futures_util::StreamExt::next(&mut this.0).await;
+            awiroh_Option::new(r.map(|x| awiroh_Result::new(x.map(|v| ip_addr_to_ffi(v)).map_err(|e| iroh_dns_DnsError_to(e)))))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError_free(p: *mut awiroh_RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
