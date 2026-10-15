@@ -500,5 +500,183 @@ impl iroh::endpoint::Controller for iroh_endpoint_Controller_Adapter {
         }
     }
 
+    fn on_packet_lost(&mut self, lost_bytes: u16, pn: u64, now: std::time::Instant) {
+        let (reply, rx) = crate::callbacks::channel(crate::callbacks::no_value);
+        let mut __lost_bytes = lost_bytes;
+        let mut __pn = pn;
+        let mut __now = instant_to_ffi(now);
+        let token = unsafe { (self.0.on_packet_lost)(self.0.user, &mut __lost_bytes, &mut __pn, &mut __now, reply) };
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => v,
+            _ => <iroh_endpoint_Controller_Default as iroh::endpoint::Controller>::on_packet_lost(&mut iroh_endpoint_Controller_Default, lost_bytes, pn, now),
+        }
+    }
+
+    fn on_spurious_congestion_event(&mut self) {
+        let (reply, rx) = crate::callbacks::channel(crate::callbacks::no_value);
+        let token = unsafe { (self.0.on_spurious_congestion_event)(self.0.user, reply) };
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => v,
+            _ => <iroh_endpoint_Controller_Default as iroh::endpoint::Controller>::on_spurious_congestion_event(&mut iroh_endpoint_Controller_Default, ),
+        }
+    }
+
+    fn on_mtu_update(&mut self, new_mtu: u16) {
+        let (reply, rx) = crate::callbacks::channel(crate::callbacks::no_value);
+        let mut __new_mtu = new_mtu;
+        let token = unsafe { (self.0.on_mtu_update)(self.0.user, &mut __new_mtu, reply) };
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => v,
+            _ => (),
+        }
+    }
+
+    fn on_ack_frequency_update(&mut self, ack_eliciting_threshold: u64, requested_max_ack_delay: std::time::Duration) {
+        let (reply, rx) = crate::callbacks::channel(crate::callbacks::no_value);
+        let mut __ack_eliciting_threshold = ack_eliciting_threshold;
+        let mut __requested_max_ack_delay = duration_to_ffi(requested_max_ack_delay);
+        let token = unsafe { (self.0.on_ack_frequency_update)(self.0.user, &mut __ack_eliciting_threshold, &mut __requested_max_ack_delay, reply) };
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => v,
+            _ => <iroh_endpoint_Controller_Default as iroh::endpoint::Controller>::on_ack_frequency_update(&mut iroh_endpoint_Controller_Default, ack_eliciting_threshold, requested_max_ack_delay),
+        }
+    }
+
+    fn window(&self) -> u64 {
+        let (reply, rx) = crate::callbacks::channel(|p: *const c_void| unsafe { *&*(p as *const u64) });
+        let token = unsafe { (self.0.window)(self.0.user, reply) };
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => v,
+            _ => panic!("Controller::window failed in C#, and has no default to fall back on"),
+        }
+    }
+
+    fn metrics(&self) -> iroh::endpoint::ControllerMetrics {
+        let (reply, rx) = crate::callbacks::channel(|p: *const c_void| unsafe { iroh_endpoint_ControllerMetrics_from(&*(p as *const iroh_endpoint_ControllerMetrics)) });
+        let token = unsafe { (self.0.metrics)(self.0.user, reply) };
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => v,
+            _ => panic!("Controller::metrics failed in C#, and has no default to fall back on"),
+        }
+    }
+
+    fn clone_box(&self) -> Box<dyn iroh::endpoint::Controller> {
+        let (reply, rx) = crate::callbacks::channel(|p: *const c_void| unsafe { Box::new(iroh_endpoint_Controller_Adapter(*(p as *const iroh_endpoint_Controller_VTable))) as Box<dyn iroh::endpoint::Controller> });
+        let token = unsafe { (self.0.clone_box)(self.0.user, reply) };
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => v,
+            _ => panic!("Controller::clone_box failed in C#, and has no default to fall back on"),
+        }
+    }
+
+    fn initial_window(&self) -> u64 {
+        let (reply, rx) = crate::callbacks::channel(|p: *const c_void| unsafe { *&*(p as *const u64) });
+        let token = unsafe { (self.0.initial_window)(self.0.user, reply) };
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => v,
+            _ => panic!("Controller::initial_window failed in C#, and has no default to fall back on"),
+        }
+    }
+
+    fn into_any(self: Box<Self>) -> Box<dyn std::any::Any> {
+        self
+    }
+}
+
+#[derive(Debug)]
+pub struct iroh_endpoint_Controller_Default;
+
+impl iroh::endpoint::Controller for iroh_endpoint_Controller_Default {
+    fn on_congestion_event(&mut self, _: std::time::Instant, _: std::time::Instant, _: bool, _: bool, _: u64, _: u64) {
+        unreachable!()
+    }
+    fn on_mtu_update(&mut self, _: u16) {
+        unreachable!()
+    }
+    fn window(&self) -> u64 {
+        unreachable!()
+    }
+    fn metrics(&self) -> iroh::endpoint::ControllerMetrics {
+        unreachable!()
+    }
+    fn clone_box(&self) -> Box<dyn iroh::endpoint::Controller> {
+        unreachable!()
+    }
+    fn initial_window(&self) -> u64 {
+        unreachable!()
+    }
+    fn into_any(self: Box<Self>) -> Box<dyn std::any::Any> {
+        self
+    }
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct iroh_endpoint_ControllerFactory_VTable {
+    pub user: *mut c_void,
+    pub drop: unsafe extern "C" fn(*mut c_void),
+    pub build: unsafe extern "C" fn(*mut c_void, *mut std_time_Duration, *mut u16, *mut c_void) -> *mut c_void,
+}
+
+pub struct iroh_endpoint_ControllerFactory_Adapter(pub iroh_endpoint_ControllerFactory_VTable);
+
+unsafe impl Send for iroh_endpoint_ControllerFactory_Adapter {}
+unsafe impl Sync for iroh_endpoint_ControllerFactory_Adapter {}
+
+impl std::fmt::Debug for iroh_endpoint_ControllerFactory_Adapter {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("ControllerFactoryAdapter")
+    }
+}
+
+impl Drop for iroh_endpoint_ControllerFactory_Adapter {
+    fn drop(&mut self) {
+        unsafe { (self.0.drop)(self.0.user) }
+    }
+}
+
+impl iroh::endpoint::ControllerFactory for iroh_endpoint_ControllerFactory_Adapter {
+    fn build(self: std::sync::Arc<Self>, now: std::time::Instant, current_mtu: u16) -> Box<dyn iroh::endpoint::Controller> {
+        let (reply, rx) = crate::callbacks::channel(|p: *const c_void| unsafe { Box::new(iroh_endpoint_Controller_Adapter(*(p as *const iroh_endpoint_Controller_VTable))) as Box<dyn iroh::endpoint::Controller> });
+        let mut __now = instant_to_ffi(now);
+        let mut __current_mtu = current_mtu;
+        let token = unsafe { (self.0.build)(self.0.user, &mut __now, &mut __current_mtu, reply) };
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => v,
+            _ => panic!("ControllerFactory::build failed in C#, and has no default to fall back on"),
+        }
+    }
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct awiroh_Closure_iroh_endpoint_info_AddrFilter_new_f_VTable {
+    pub user: *mut c_void,
+    pub drop: unsafe extern "C" fn(*mut c_void),
+    pub call: unsafe extern "C" fn(*mut c_void, *mut awiroh_Vec<iroh_TransportAddr>, *mut c_void) -> *mut c_void,
+}
+
+pub struct awiroh_Closure_iroh_endpoint_info_AddrFilter_new_f(pub awiroh_Closure_iroh_endpoint_info_AddrFilter_new_f_VTable);
+
+unsafe impl Send for awiroh_Closure_iroh_endpoint_info_AddrFilter_new_f {}
+unsafe impl Sync for awiroh_Closure_iroh_endpoint_info_AddrFilter_new_f {}
+
+impl Drop for awiroh_Closure_iroh_endpoint_info_AddrFilter_new_f {
+    fn drop(&mut self) {
+        unsafe { (self.0.drop)(self.0.user) }
+    }
+}
+
+impl awiroh_Closure_iroh_endpoint_info_AddrFilter_new_f {
+    pub fn call<'a>(&self, a0: &'a Vec<iroh::TransportAddr>) -> std::borrow::Cow<'a, Vec<iroh::TransportAddr>> {
+        let (reply, rx) = crate::callbacks::channel(|p: *const c_void| unsafe { unsafe { (&*(p as *const awiroh_Vec<iroh_TransportAddr>)).as_slice() }.iter().map(|x| iroh_TransportAddr_from(x)).collect::<Vec<_>>() });
+        let mut __a0 = awiroh_Vec::new((a0.clone()).into_iter().map(|x| iroh_TransportAddr_to(x)).collect());
+        let _ = unsafe { (self.0.call)(self.0.user, &mut __a0, reply) };
+        drop(__a0);
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => std::borrow::Cow::Owned(v),
+            _ => std::borrow::Cow::Borrowed(a0),
+        }
+    }
 }
 
