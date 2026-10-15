@@ -319,3 +319,186 @@ impl Drop for iroh_dns_Resolver_Adapter {
     }
 }
 
+impl iroh::dns::Resolver for iroh_dns_Resolver_Adapter {
+    fn lookup_ipv4(&self, host: String) -> n0_future::boxed::BoxFuture<Result<iroh::dns::BoxIter<std::net::Ipv4Addr>, iroh::dns::DnsError>> {
+        let (reply, rx) = crate::callbacks::channel(|p: *const c_void| unsafe { let v = unsafe { (&*(p as *const awiroh_Vec<std_net_IpAddr>)).as_slice() }.iter().map(|x| ipv4_addr_from_ffi(x)).collect::<Vec<_>>(); Box::new(v.into_iter()) as iroh::dns::BoxIter<_> });
+        let mut __host = awiroh_String::new(String::from(host));
+        let token = unsafe { (self.0.lookup_ipv4)(self.0.user, &mut __host, reply) };
+        drop(__host);
+        let r = crate::callbacks::wait(token, rx);
+        Box::pin(async move {
+            match r.await {
+                Reply::Ok(v) => Ok(v),
+                Reply::Err(m) => Err(iroh::dns::DnsError::from(n0_error::AnyError::from_std(crate::callbacks::CallbackError(m)))),
+                _ => Err(iroh::dns::DnsError::from(n0_error::AnyError::from_std(crate::callbacks::CallbackError(crate::callbacks::unanswered("Resolver::lookup_ipv4"))))),
+            }
+        })
+    }
+
+    fn lookup_ipv6(&self, host: String) -> n0_future::boxed::BoxFuture<Result<iroh::dns::BoxIter<std::net::Ipv6Addr>, iroh::dns::DnsError>> {
+        let (reply, rx) = crate::callbacks::channel(|p: *const c_void| unsafe { let v = unsafe { (&*(p as *const awiroh_Vec<std_net_IpAddr>)).as_slice() }.iter().map(|x| ipv6_addr_from_ffi(x)).collect::<Vec<_>>(); Box::new(v.into_iter()) as iroh::dns::BoxIter<_> });
+        let mut __host = awiroh_String::new(String::from(host));
+        let token = unsafe { (self.0.lookup_ipv6)(self.0.user, &mut __host, reply) };
+        drop(__host);
+        let r = crate::callbacks::wait(token, rx);
+        Box::pin(async move {
+            match r.await {
+                Reply::Ok(v) => Ok(v),
+                Reply::Err(m) => Err(iroh::dns::DnsError::from(n0_error::AnyError::from_std(crate::callbacks::CallbackError(m)))),
+                _ => Err(iroh::dns::DnsError::from(n0_error::AnyError::from_std(crate::callbacks::CallbackError(crate::callbacks::unanswered("Resolver::lookup_ipv6"))))),
+            }
+        })
+    }
+
+    fn lookup_txt(&self, host: String) -> n0_future::boxed::BoxFuture<Result<iroh::dns::BoxIter<iroh::dns::TxtRecordData>, iroh::dns::DnsError>> {
+        let (reply, rx) = crate::callbacks::channel(|p: *const c_void| unsafe { let v = unsafe { (&*(p as *const awiroh_Vec<awiroh_Box<iroh_dns_TxtRecordData>>)).as_slice() }.iter().map(|x| unsafe { (x).as_ref() }.clone()).collect::<Vec<_>>(); Box::new(v.into_iter()) as iroh::dns::BoxIter<_> });
+        let mut __host = awiroh_String::new(String::from(host));
+        let token = unsafe { (self.0.lookup_txt)(self.0.user, &mut __host, reply) };
+        drop(__host);
+        let r = crate::callbacks::wait(token, rx);
+        Box::pin(async move {
+            match r.await {
+                Reply::Ok(v) => Ok(v),
+                Reply::Err(m) => Err(iroh::dns::DnsError::from(n0_error::AnyError::from_std(crate::callbacks::CallbackError(m)))),
+                _ => Err(iroh::dns::DnsError::from(n0_error::AnyError::from_std(crate::callbacks::CallbackError(crate::callbacks::unanswered("Resolver::lookup_txt"))))),
+            }
+        })
+    }
+
+    fn clear_cache(&self) {
+        let (reply, rx) = crate::callbacks::channel(crate::callbacks::no_value);
+        let token = unsafe { (self.0.clear_cache)(self.0.user, reply) };
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => v,
+            _ => (),
+        }
+    }
+
+    fn reset(&self) -> Box<dyn iroh::dns::Resolver> {
+        let (reply, rx) = crate::callbacks::channel(|p: *const c_void| unsafe { Box::new(iroh_dns_Resolver_Adapter(*(p as *const iroh_dns_Resolver_VTable))) as Box<dyn iroh::dns::Resolver> });
+        let token = unsafe { (self.0.reset)(self.0.user, reply) };
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => v,
+            _ => panic!("Resolver::reset failed in C#, and has no default to fall back on"),
+        }
+    }
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct iroh_endpoint_Controller_VTable {
+    pub user: *mut c_void,
+    pub drop: unsafe extern "C" fn(*mut c_void),
+    pub on_sent: unsafe extern "C" fn(*mut c_void, *mut std_time_Duration, *mut u64, *mut u64, *mut c_void) -> *mut c_void,
+    pub on_packet_sent: unsafe extern "C" fn(*mut c_void, *mut std_time_Duration, *mut u16, *mut u64, *mut c_void) -> *mut c_void,
+    pub on_cwnd_limited: unsafe extern "C" fn(*mut c_void, *mut c_void) -> *mut c_void,
+    pub on_ack: unsafe extern "C" fn(*mut c_void, *mut std_time_Duration, *mut std_time_Duration, *mut u64, *mut u64, *mut bool, *mut awiroh_Box<iroh_endpoint_RttEstimator>, *mut c_void) -> *mut c_void,
+    pub on_end_acks: unsafe extern "C" fn(*mut c_void, *mut std_time_Duration, *mut u64, *mut bool, *mut awiroh_Option<u64>, *mut c_void) -> *mut c_void,
+    pub on_congestion_event: unsafe extern "C" fn(*mut c_void, *mut std_time_Duration, *mut std_time_Duration, *mut bool, *mut bool, *mut u64, *mut u64, *mut c_void) -> *mut c_void,
+    pub on_packet_lost: unsafe extern "C" fn(*mut c_void, *mut u16, *mut u64, *mut std_time_Duration, *mut c_void) -> *mut c_void,
+    pub on_spurious_congestion_event: unsafe extern "C" fn(*mut c_void, *mut c_void) -> *mut c_void,
+    pub on_mtu_update: unsafe extern "C" fn(*mut c_void, *mut u16, *mut c_void) -> *mut c_void,
+    pub on_ack_frequency_update: unsafe extern "C" fn(*mut c_void, *mut u64, *mut std_time_Duration, *mut c_void) -> *mut c_void,
+    pub window: unsafe extern "C" fn(*mut c_void, *mut c_void) -> *mut c_void,
+    pub metrics: unsafe extern "C" fn(*mut c_void, *mut c_void) -> *mut c_void,
+    pub clone_box: unsafe extern "C" fn(*mut c_void, *mut c_void) -> *mut c_void,
+    pub initial_window: unsafe extern "C" fn(*mut c_void, *mut c_void) -> *mut c_void,
+}
+
+pub struct iroh_endpoint_Controller_Adapter(pub iroh_endpoint_Controller_VTable);
+
+unsafe impl Send for iroh_endpoint_Controller_Adapter {}
+unsafe impl Sync for iroh_endpoint_Controller_Adapter {}
+
+impl std::fmt::Debug for iroh_endpoint_Controller_Adapter {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("ControllerAdapter")
+    }
+}
+
+impl Drop for iroh_endpoint_Controller_Adapter {
+    fn drop(&mut self) {
+        unsafe { (self.0.drop)(self.0.user) }
+    }
+}
+
+impl iroh::endpoint::Controller for iroh_endpoint_Controller_Adapter {
+    fn on_sent(&mut self, now: std::time::Instant, bytes: u64, largest_pn: u64) {
+        let (reply, rx) = crate::callbacks::channel(crate::callbacks::no_value);
+        let mut __now = instant_to_ffi(now);
+        let mut __bytes = bytes;
+        let mut __largest_pn = largest_pn;
+        let token = unsafe { (self.0.on_sent)(self.0.user, &mut __now, &mut __bytes, &mut __largest_pn, reply) };
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => v,
+            _ => <iroh_endpoint_Controller_Default as iroh::endpoint::Controller>::on_sent(&mut iroh_endpoint_Controller_Default, now, bytes, largest_pn),
+        }
+    }
+
+    fn on_packet_sent(&mut self, now: std::time::Instant, bytes: u16, pn: u64) {
+        let (reply, rx) = crate::callbacks::channel(crate::callbacks::no_value);
+        let mut __now = instant_to_ffi(now);
+        let mut __bytes = bytes;
+        let mut __pn = pn;
+        let token = unsafe { (self.0.on_packet_sent)(self.0.user, &mut __now, &mut __bytes, &mut __pn, reply) };
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => v,
+            _ => <iroh_endpoint_Controller_Default as iroh::endpoint::Controller>::on_packet_sent(&mut iroh_endpoint_Controller_Default, now, bytes, pn),
+        }
+    }
+
+    fn on_cwnd_limited(&mut self) {
+        let (reply, rx) = crate::callbacks::channel(crate::callbacks::no_value);
+        let token = unsafe { (self.0.on_cwnd_limited)(self.0.user, reply) };
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => v,
+            _ => <iroh_endpoint_Controller_Default as iroh::endpoint::Controller>::on_cwnd_limited(&mut iroh_endpoint_Controller_Default, ),
+        }
+    }
+
+    fn on_ack(&mut self, now: std::time::Instant, sent: std::time::Instant, bytes: u64, pn: u64, app_limited: bool, rtt: &iroh::endpoint::RttEstimator) {
+        let (reply, rx) = crate::callbacks::channel(crate::callbacks::no_value);
+        let mut __now = instant_to_ffi(now);
+        let mut __sent = instant_to_ffi(sent);
+        let mut __bytes = bytes;
+        let mut __pn = pn;
+        let mut __app_limited = app_limited;
+        let mut __rtt = awiroh_Box::new(rtt.clone());
+        let token = unsafe { (self.0.on_ack)(self.0.user, &mut __now, &mut __sent, &mut __bytes, &mut __pn, &mut __app_limited, &mut __rtt, reply) };
+        drop(__rtt);
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => v,
+            _ => <iroh_endpoint_Controller_Default as iroh::endpoint::Controller>::on_ack(&mut iroh_endpoint_Controller_Default, now, sent, bytes, pn, app_limited, rtt),
+        }
+    }
+
+    fn on_end_acks(&mut self, now: std::time::Instant, in_flight: u64, app_limited: bool, largest_packet_num_acked: Option<u64>) {
+        let (reply, rx) = crate::callbacks::channel(crate::callbacks::no_value);
+        let mut __now = instant_to_ffi(now);
+        let mut __in_flight = in_flight;
+        let mut __app_limited = app_limited;
+        let mut __largest_packet_num_acked = awiroh_Option::new((largest_packet_num_acked).map(|x| x));
+        let token = unsafe { (self.0.on_end_acks)(self.0.user, &mut __now, &mut __in_flight, &mut __app_limited, &mut __largest_packet_num_acked, reply) };
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => v,
+            _ => <iroh_endpoint_Controller_Default as iroh::endpoint::Controller>::on_end_acks(&mut iroh_endpoint_Controller_Default, now, in_flight, app_limited, largest_packet_num_acked),
+        }
+    }
+
+    fn on_congestion_event(&mut self, now: std::time::Instant, sent: std::time::Instant, is_persistent_congestion: bool, is_ecn: bool, lost_bytes: u64, largest_lost_pn: u64) {
+        let (reply, rx) = crate::callbacks::channel(crate::callbacks::no_value);
+        let mut __now = instant_to_ffi(now);
+        let mut __sent = instant_to_ffi(sent);
+        let mut __is_persistent_congestion = is_persistent_congestion;
+        let mut __is_ecn = is_ecn;
+        let mut __lost_bytes = lost_bytes;
+        let mut __largest_lost_pn = largest_lost_pn;
+        let token = unsafe { (self.0.on_congestion_event)(self.0.user, &mut __now, &mut __sent, &mut __is_persistent_congestion, &mut __is_ecn, &mut __lost_bytes, &mut __largest_lost_pn, reply) };
+        match crate::callbacks::now(rx) {
+            Reply::Ok(v) => v,
+            _ => (),
+        }
+    }
+
+}
+
