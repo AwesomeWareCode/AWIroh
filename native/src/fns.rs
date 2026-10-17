@@ -903,3 +903,185 @@ pub unsafe extern "C" fn iroh_endpoint_info_UserData_cmp(this: *const iroh_endpo
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_info_UserData_hash(this: *const iroh_endpoint_info_UserData) -> u64 {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = { use std::hash::{Hash, Hasher}; let mut h = std::collections::hash_map::DefaultHasher::new(); this.hash(&mut h); h.finish() };
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_info_UserData_try_from_0(a_value: *const awiroh_String) -> awiroh_Result<awiroh_Box<iroh_endpoint_info_UserData>, awiroh_Box<iroh_endpoint_info_MaxLengthExceededError>> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { (unsafe { &*a_value }).as_str() }.to_owned();
+        let r = <iroh::endpoint_info::UserData as TryFrom<_>>::try_from(a_value);
+        awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| awiroh_Box::new(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_info_UserData_from_str(a_s: *const awiroh_String) -> awiroh_Result<awiroh_Box<iroh_endpoint_info_UserData>, awiroh_Box<iroh_endpoint_info_MaxLengthExceededError>> {
+    crate::rt::sync(|| {
+        let a_s = unsafe { (unsafe { &*a_s }).as_str() }.to_owned();
+        let r = <iroh::endpoint_info::UserData as std::str::FromStr>::from_str(a_s.as_str());
+        awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| awiroh_Box::new(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_info_UserData_to_string(this: *const iroh_endpoint_info_UserData) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_info_MaxLengthExceededError_new() -> awiroh_Box<iroh_endpoint_info_MaxLengthExceededError> {
+    crate::rt::sync(|| {
+        let r = iroh::endpoint_info::MaxLengthExceededError::new();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_info_MaxLengthExceededError_from_0(a_value: *mut iroh_endpoint_info_MaxLengthExceededError) -> awiroh_Box<iroh_endpoint_info_MaxLengthExceededError> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { *Box::from_raw(a_value) };
+        let r = <iroh::endpoint_info::MaxLengthExceededError as From<_>>::from(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_info_MaxLengthExceededError_to_string(this: *const iroh_endpoint_info_MaxLengthExceededError) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Path_id(this: *const iroh_endpoint_Path) -> iroh_endpoint_PathId {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.id();
+        iroh_endpoint_PathId_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Path_remote_addr(this: *const iroh_endpoint_Path) -> iroh_TransportAddr {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.remote_addr();
+        iroh_TransportAddr_to(r.clone())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Path_local_addr(this: *const iroh_endpoint_Path) -> iroh_endpoint_LocalTransportAddr {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.local_addr();
+        iroh_endpoint_LocalTransportAddr_to(r.clone())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Path_is_selected(this: *const iroh_endpoint_Path) -> bool {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.is_selected();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Path_is_ip(this: *const iroh_endpoint_Path) -> bool {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.is_ip();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Path_is_relay(this: *const iroh_endpoint_Path) -> bool {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.is_relay();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Path_stats(this: *const iroh_endpoint_Path) -> iroh_endpoint_PathStats {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.stats();
+        iroh_endpoint_PathStats_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Path_rtt(this: *const iroh_endpoint_Path) -> std_time_Duration {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.rtt();
+        duration_to_ffi(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Path_clone(this: *const iroh_endpoint_Path) -> awiroh_Box<iroh_endpoint_Path> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_PathEventStream_next(this: *mut iroh_endpoint_PathEventStream, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = crate::rt::SendPtr(this as *mut iroh_endpoint_PathEventStream);
+        crate::rt::spawn(cb, user, async move {
+            let this = unsafe { &mut *this.get() };
+            let r = futures_util::StreamExt::next(this).await;
+            awiroh_Option::new((r).map(|x| iroh_endpoint_PathEvent_to(x)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_PathList_len(this: *const iroh_endpoint_PathList) -> usize {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.len();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_PathList_is_empty(this: *const iroh_endpoint_PathList) -> bool {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.is_empty();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_PathList_iter(this: *const iroh_endpoint_PathList) -> awiroh_Box<iroh_endpoint_PathListIter> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.iter();
+        awiroh_Box::new(r)
+    })
+}
+
