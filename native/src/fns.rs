@@ -182,3 +182,180 @@ pub unsafe extern "C" fn iroh_address_lookup_memory_MemoryLookup_AddressLookup_p
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_memory_MemoryLookup_AddressLookup_resolve(this: *const iroh_address_lookup_memory_MemoryLookup, a__endpoint_id: iroh_PublicKey) -> awiroh_Box<crate::traits::awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr> {
+    crate::rt::sync(|| {
+        let a__endpoint_id = iroh_PublicKey_from(&a__endpoint_id);
+        let this = unsafe { &*this };
+        let r = <iroh::address_lookup::memory::MemoryLookup as iroh::address_lookup::AddressLookup>::resolve(this, a__endpoint_id);
+        match r { Some(x) => awiroh_Box::new(crate::traits::awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr(Box::pin(x))), None => awiroh_Box::null() }
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrPublisherBuilder_ttl(this: *mut iroh_address_lookup_pkarr_PkarrPublisherBuilder, a_ttl: u32) -> awiroh_Box<iroh_address_lookup_pkarr_PkarrPublisherBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_ttl = *&a_ttl;
+        let r = this.ttl(a_ttl);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrPublisherBuilder_republish_interval(this: *mut iroh_address_lookup_pkarr_PkarrPublisherBuilder, a_republish_interval: std_time_Duration) -> awiroh_Box<iroh_address_lookup_pkarr_PkarrPublisherBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_republish_interval = duration_from_ffi(&a_republish_interval);
+        let r = this.republish_interval(a_republish_interval);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrPublisherBuilder_dns_resolver(this: *mut iroh_address_lookup_pkarr_PkarrPublisherBuilder, a_dns_resolver: *mut iroh_dns_DnsResolver) -> awiroh_Box<iroh_address_lookup_pkarr_PkarrPublisherBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_dns_resolver = unsafe { *Box::from_raw(a_dns_resolver) };
+        let r = this.dns_resolver(a_dns_resolver);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrPublisherBuilder_addr_filter(this: *mut iroh_address_lookup_pkarr_PkarrPublisherBuilder, a_filter: *mut iroh_endpoint_info_AddrFilter) -> awiroh_Box<iroh_address_lookup_pkarr_PkarrPublisherBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_filter = unsafe { *Box::from_raw(a_filter) };
+        let r = this.addr_filter(a_filter);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrPublisher_builder(a_pkarr_relay: *const awiroh_String) -> awiroh_Box<iroh_address_lookup_pkarr_PkarrPublisherBuilder> {
+    crate::rt::sync(|| {
+        let a_pkarr_relay = url::Url::parse(unsafe { (unsafe { &*a_pkarr_relay }).as_str() }).expect("invalid URL");
+        let r = iroh::address_lookup::pkarr::PkarrPublisher::builder(a_pkarr_relay);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrPublisher_n0_dns() -> awiroh_Box<iroh_address_lookup_pkarr_PkarrPublisherBuilder> {
+    crate::rt::sync(|| {
+        let r = iroh::address_lookup::pkarr::PkarrPublisher::n0_dns();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrPublisher_update_endpoint_data(this: *const iroh_address_lookup_pkarr_PkarrPublisher, a_data: *const iroh_endpoint_info_EndpointData) {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let a_data = unsafe { &*a_data };
+        this.update_endpoint_data(a_data);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrPublisher_clone(this: *const iroh_address_lookup_pkarr_PkarrPublisher) -> awiroh_Box<iroh_address_lookup_pkarr_PkarrPublisher> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrPublisher_AddressLookup_publish(this: *const iroh_address_lookup_pkarr_PkarrPublisher, a__data: *const iroh_endpoint_info_EndpointData) {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let a__data = unsafe { &*a__data };
+        <iroh::address_lookup::pkarr::PkarrPublisher as iroh::address_lookup::AddressLookup>::publish(this, a__data);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrPublisher_AddressLookup_resolve(this: *const iroh_address_lookup_pkarr_PkarrPublisher, a__endpoint_id: iroh_PublicKey) -> awiroh_Box<crate::traits::awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr> {
+    crate::rt::sync(|| {
+        let a__endpoint_id = iroh_PublicKey_from(&a__endpoint_id);
+        let this = unsafe { &*this };
+        let r = <iroh::address_lookup::pkarr::PkarrPublisher as iroh::address_lookup::AddressLookup>::resolve(this, a__endpoint_id);
+        match r { Some(x) => awiroh_Box::new(crate::traits::awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr(Box::pin(x))), None => awiroh_Box::null() }
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrResolverBuilder_dns_resolver(this: *mut iroh_address_lookup_pkarr_PkarrResolverBuilder, a_dns_resolver: *mut iroh_dns_DnsResolver) -> awiroh_Box<iroh_address_lookup_pkarr_PkarrResolverBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_dns_resolver = unsafe { *Box::from_raw(a_dns_resolver) };
+        let r = this.dns_resolver(a_dns_resolver);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrResolver_builder(a_pkarr_relay: *const awiroh_String) -> awiroh_Box<iroh_address_lookup_pkarr_PkarrResolverBuilder> {
+    crate::rt::sync(|| {
+        let a_pkarr_relay = url::Url::parse(unsafe { (unsafe { &*a_pkarr_relay }).as_str() }).expect("invalid URL");
+        let r = iroh::address_lookup::pkarr::PkarrResolver::builder(a_pkarr_relay);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrResolver_n0_dns() -> awiroh_Box<iroh_address_lookup_pkarr_PkarrResolverBuilder> {
+    crate::rt::sync(|| {
+        let r = iroh::address_lookup::pkarr::PkarrResolver::n0_dns();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrResolver_clone(this: *const iroh_address_lookup_pkarr_PkarrResolver) -> awiroh_Box<iroh_address_lookup_pkarr_PkarrResolver> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrResolver_AddressLookup_publish(this: *const iroh_address_lookup_pkarr_PkarrResolver, a__data: *const iroh_endpoint_info_EndpointData) {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let a__data = unsafe { &*a__data };
+        <iroh::address_lookup::pkarr::PkarrResolver as iroh::address_lookup::AddressLookup>::publish(this, a__data);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrResolver_AddressLookup_resolve(this: *const iroh_address_lookup_pkarr_PkarrResolver, a__endpoint_id: iroh_PublicKey) -> awiroh_Box<crate::traits::awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr> {
+    crate::rt::sync(|| {
+        let a__endpoint_id = iroh_PublicKey_from(&a__endpoint_id);
+        let this = unsafe { &*this };
+        let r = <iroh::address_lookup::pkarr::PkarrResolver as iroh::address_lookup::AddressLookup>::resolve(this, a__endpoint_id);
+        match r { Some(x) => awiroh_Box::new(crate::traits::awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr(Box::pin(x))), None => awiroh_Box::null() }
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrRelayClient_clone(this: *const iroh_address_lookup_pkarr_PkarrRelayClient) -> awiroh_Box<iroh_address_lookup_pkarr_PkarrRelayClient> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrRelayClientBuilder_build(this: *mut iroh_address_lookup_pkarr_PkarrRelayClientBuilder) -> awiroh_Box<iroh_address_lookup_pkarr_PkarrRelayClient> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let r = this.build();
+        awiroh_Box::new(r)
+    })
+}
+
