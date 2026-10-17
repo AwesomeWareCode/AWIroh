@@ -543,3 +543,182 @@ pub unsafe extern "C" fn iroh_address_lookup_AddressLookupServices_add_PkarrPubl
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_AddressLookupServices_add_PkarrResolver(this: *const iroh_address_lookup_AddressLookupServices, a_service: *mut iroh_address_lookup_pkarr_PkarrResolver) {
+    crate::rt::sync(|| {
+        let a_service = unsafe { *Box::from_raw(a_service) };
+        let this = unsafe { &*this };
+        this.add(a_service);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_AddressLookupServices_add_boxed_AddressLookupAdapter(this: *const iroh_address_lookup_AddressLookupServices, a_service: *const crate::traits::iroh_address_lookup_AddressLookup_VTable) {
+    crate::rt::sync(|| {
+        let a_service = crate::traits::iroh_address_lookup_AddressLookup_Adapter(unsafe { *a_service });
+        let this = unsafe { &*this };
+        this.add_boxed(Box::new(a_service) as Box<dyn iroh::address_lookup::AddressLookup>);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_AddressLookupServices_add_boxed_DnsAddressLookup(this: *const iroh_address_lookup_AddressLookupServices, a_service: *mut iroh_address_lookup_dns_DnsAddressLookup) {
+    crate::rt::sync(|| {
+        let a_service = unsafe { *Box::from_raw(a_service) };
+        let this = unsafe { &*this };
+        this.add_boxed(Box::new(a_service) as Box<dyn iroh::address_lookup::AddressLookup>);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_AddressLookupServices_add_boxed_MemoryLookup(this: *const iroh_address_lookup_AddressLookupServices, a_service: *mut iroh_address_lookup_memory_MemoryLookup) {
+    crate::rt::sync(|| {
+        let a_service = unsafe { *Box::from_raw(a_service) };
+        let this = unsafe { &*this };
+        this.add_boxed(Box::new(a_service) as Box<dyn iroh::address_lookup::AddressLookup>);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_AddressLookupServices_add_boxed_PkarrPublisher(this: *const iroh_address_lookup_AddressLookupServices, a_service: *mut iroh_address_lookup_pkarr_PkarrPublisher) {
+    crate::rt::sync(|| {
+        let a_service = unsafe { *Box::from_raw(a_service) };
+        let this = unsafe { &*this };
+        this.add_boxed(Box::new(a_service) as Box<dyn iroh::address_lookup::AddressLookup>);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_AddressLookupServices_add_boxed_PkarrResolver(this: *const iroh_address_lookup_AddressLookupServices, a_service: *mut iroh_address_lookup_pkarr_PkarrResolver) {
+    crate::rt::sync(|| {
+        let a_service = unsafe { *Box::from_raw(a_service) };
+        let this = unsafe { &*this };
+        this.add_boxed(Box::new(a_service) as Box<dyn iroh::address_lookup::AddressLookup>);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_AddressLookupServices_is_empty(this: *const iroh_address_lookup_AddressLookupServices) -> bool {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.is_empty();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_AddressLookupServices_len(this: *const iroh_address_lookup_AddressLookupServices) -> usize {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.len();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_AddressLookupServices_clear(this: *const iroh_address_lookup_AddressLookupServices) {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        this.clear();
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_AddressLookupServices_resolve(this: *const iroh_address_lookup_AddressLookupServices, a_endpoint_id: iroh_PublicKey) -> awiroh_Box<crate::traits::awiroh_RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed> {
+    crate::rt::sync(|| {
+        let a_endpoint_id = iroh_PublicKey_from(&a_endpoint_id);
+        let this = unsafe { &*this };
+        let r = this.resolve(a_endpoint_id);
+        awiroh_Box::new(crate::traits::awiroh_RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed(Box::pin(r)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_AddressLookupServices_default() -> awiroh_Box<iroh_address_lookup_AddressLookupServices> {
+    crate::rt::sync(|| {
+        let r = <iroh::address_lookup::AddressLookupServices as Default>::default();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_AddressLookupServices_clone(this: *const iroh_address_lookup_AddressLookupServices) -> awiroh_Box<iroh_address_lookup_AddressLookupServices> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_info_EndpointData_new(a_addrs: *const awiroh_Vec<iroh_TransportAddr>) -> awiroh_Box<iroh_endpoint_info_EndpointData> {
+    crate::rt::sync(|| {
+        let a_addrs = unsafe { (unsafe { &*a_addrs }).as_slice() }.iter().map(|x| iroh_TransportAddr_from(x)).collect::<Vec<_>>();
+        let r = iroh::endpoint_info::EndpointData::new(a_addrs);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_info_EndpointData_with_user_data(this: *mut iroh_endpoint_info_EndpointData, a_user_data: *mut iroh_endpoint_info_UserData) -> awiroh_Box<iroh_endpoint_info_EndpointData> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_user_data = unsafe { *Box::from_raw(a_user_data) };
+        let r = this.with_user_data(a_user_data);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_info_EndpointData_add_relay_url(this: *mut iroh_endpoint_info_EndpointData, a_relay_url: *mut iroh_RelayUrl) {
+    crate::rt::sync(|| {
+        let a_relay_url = unsafe { *Box::from_raw(a_relay_url) };
+        let this = unsafe { &mut *this };
+        this.add_relay_url(a_relay_url);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_info_EndpointData_add_ip_addrs(this: *mut iroh_endpoint_info_EndpointData, a_addresses: *const awiroh_Vec<std_net_SocketAddr>) {
+    crate::rt::sync(|| {
+        let a_addresses = unsafe { (unsafe { &*a_addresses }).as_slice() }.iter().map(|x| socket_addr_from_ffi(x)).collect::<Vec<_>>();
+        let this = unsafe { &mut *this };
+        this.add_ip_addrs(a_addresses);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_info_EndpointData_add_addrs(this: *mut iroh_endpoint_info_EndpointData, a_addrs: *const awiroh_Vec<iroh_TransportAddr>) {
+    crate::rt::sync(|| {
+        let a_addrs = unsafe { (unsafe { &*a_addrs }).as_slice() }.iter().map(|x| iroh_TransportAddr_from(x)).collect::<Vec<_>>();
+        let this = unsafe { &mut *this };
+        this.add_addrs(a_addrs);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_info_EndpointData_set_user_data(this: *mut iroh_endpoint_info_EndpointData, a_user_data: *mut iroh_endpoint_info_UserData) {
+    crate::rt::sync(|| {
+        let a_user_data = std::mem::ManuallyDrop::new(awiroh_Box(a_user_data));
+        let a_user_data = if (&*a_user_data).is_null() { None } else { Some(unsafe { (&*a_user_data).as_ref() }.clone()) };
+        let this = unsafe { &mut *this };
+        this.set_user_data(a_user_data);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_info_EndpointData_clear_ip_addrs(this: *mut iroh_endpoint_info_EndpointData) {
+    crate::rt::sync(|| {
+        let this = unsafe { &mut *this };
+        this.clear_ip_addrs();
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_info_EndpointData_clear_relay_urls(this: *mut iroh_endpoint_info_EndpointData) {
+    crate::rt::sync(|| {
+        let this = unsafe { &mut *this };
+        this.clear_relay_urls();
+    })
+}
+
