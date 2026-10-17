@@ -1085,3 +1085,185 @@ pub unsafe extern "C" fn iroh_endpoint_PathList_iter(this: *const iroh_endpoint_
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_PathList_get(this: *const iroh_endpoint_PathList, a_id: iroh_endpoint_PathId) -> awiroh_Box<iroh_endpoint_Path> {
+    crate::rt::sync(|| {
+        let a_id = iroh_endpoint_PathId_from(&a_id);
+        let this = unsafe { &*this };
+        let r = this.get(a_id);
+        match r { Some(x) => awiroh_Box::new(x), None => awiroh_Box::null() }
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_PathList_clone(this: *const iroh_endpoint_PathList) -> awiroh_Box<iroh_endpoint_PathList> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_PathListIter_next(this: *mut iroh_endpoint_PathListIter) -> awiroh_Box<iroh_endpoint_Path> {
+    crate::rt::sync(|| {
+        let this = unsafe { &mut *this };
+        let r = Iterator::next(this);
+        match r { Some(x) => awiroh_Box::new(x), None => awiroh_Box::null() }
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_PathListStream_wait_closed(this: *mut iroh_endpoint_PathListStream, a_id: iroh_endpoint_PathId, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = crate::rt::SendPtr(this as *mut iroh_endpoint_PathListStream);
+        let a_id = iroh_endpoint_PathId_from(&a_id);
+        crate::rt::spawn(cb, user, async move {
+            let this = unsafe { &mut *this.get() };
+            let r = this.wait_closed(a_id).await;
+            match r { Some(x) => awiroh_Box::new(x.clone()), None => awiroh_Box::null() }
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_PathListStream_next(this: *mut iroh_endpoint_PathListStream, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = crate::rt::SendPtr(this as *mut iroh_endpoint_PathListStream);
+        crate::rt::spawn(cb, user, async move {
+            let this = unsafe { &mut *this.get() };
+            let r = futures_util::StreamExt::next(this).await;
+            match r { Some(x) => awiroh_Box::new(x), None => awiroh_Box::null() }
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RemoteInfo_id(this: *const iroh_endpoint_RemoteInfo) -> iroh_PublicKey {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.id();
+        iroh_PublicKey_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RemoteInfo_addrs(this: *const iroh_endpoint_RemoteInfo) -> awiroh_Vec<awiroh_Box<iroh_endpoint_TransportAddrInfo>> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.addrs();
+        awiroh_Vec::new(r.map(|x| awiroh_Box::new(x.clone())).collect())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RemoteInfo_into_addrs(this: *mut iroh_endpoint_RemoteInfo) -> awiroh_Vec<awiroh_Box<iroh_endpoint_TransportAddrInfo>> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let r = this.into_addrs();
+        awiroh_Vec::new(r.map(|x| awiroh_Box::new(x)).collect())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RemoteInfo_clone(this: *const iroh_endpoint_RemoteInfo) -> awiroh_Box<iroh_endpoint_RemoteInfo> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_TransportAddrInfo_addr(this: *const iroh_endpoint_TransportAddrInfo) -> iroh_TransportAddr {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.addr();
+        iroh_TransportAddr_to(r.clone())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_TransportAddrInfo_into_addr(this: *mut iroh_endpoint_TransportAddrInfo) -> iroh_TransportAddr {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let r = this.into_addr();
+        iroh_TransportAddr_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_TransportAddrInfo_usage(this: *const iroh_endpoint_TransportAddrInfo) -> iroh_endpoint_TransportAddrUsage {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.usage();
+        iroh_endpoint_TransportAddrUsage_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_TransportAddrInfo_clone(this: *const iroh_endpoint_TransportAddrInfo) -> awiroh_Box<iroh_endpoint_TransportAddrInfo> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_TransportAddrInfo_from_0(a_value: *mut iroh_endpoint_TransportAddrInfo) -> awiroh_Box<iroh_endpoint_TransportAddrInfo> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { *Box::from_raw(a_value) };
+        let r = <iroh::endpoint::TransportAddrInfo as From<_>>::from(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_BindOpts_set_prefix_len(this: *mut iroh_endpoint_BindOpts, a_prefix_len: u8) -> awiroh_Box<iroh_endpoint_BindOpts> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_prefix_len = *&a_prefix_len;
+        let r = this.set_prefix_len(a_prefix_len);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_BindOpts_prefix_len(this: *const iroh_endpoint_BindOpts) -> u8 {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.prefix_len();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_BindOpts_set_is_required(this: *mut iroh_endpoint_BindOpts, a_is_required: bool) -> awiroh_Box<iroh_endpoint_BindOpts> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_is_required = *&a_is_required;
+        let r = this.set_is_required(a_is_required);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_BindOpts_is_required(this: *const iroh_endpoint_BindOpts) -> bool {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.is_required();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_BindOpts_set_is_default_route(this: *mut iroh_endpoint_BindOpts, a_is_default_route: bool) -> awiroh_Box<iroh_endpoint_BindOpts> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_is_default_route = *&a_is_default_route;
+        let r = this.set_is_default_route(a_is_default_route);
+        awiroh_Box::new(r)
+    })
+}
+
