@@ -1443,3 +1443,185 @@ pub unsafe extern "C" fn iroh_endpoint_Connection_close_reason(this: *const iroh
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_close(this: *const iroh_endpoint_Connection, a_error_code: iroh_endpoint_VarInt, a_reason_ptr: *const u8, a_reason_len: usize) {
+    crate::rt::sync(|| {
+        let a_error_code = iroh_endpoint_VarInt_from(&a_error_code);
+        let this = unsafe { &*this };
+        let a_reason = unsafe { slice_from_raw(a_reason_ptr, a_reason_len) };
+        this.close(a_error_code, a_reason);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_send_datagram(this: *const iroh_endpoint_Connection, a_data: *const awiroh_Vec<u8>) -> awiroh_Result<awiroh_Unit, iroh_endpoint_SendDatagramError> {
+    crate::rt::sync(|| {
+        let a_data = bytes::Bytes::copy_from_slice(unsafe { (unsafe { &*a_data }).as_slice() });
+        let this = unsafe { &*this };
+        let r = this.send_datagram(a_data);
+        awiroh_Result::new(r.map(|v| awiroh_Unit::default()).map_err(|e| iroh_endpoint_SendDatagramError_to(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_send_many_datagrams(this: *const iroh_endpoint_Connection, a_datagrams: *const awiroh_Vec<awiroh_Vec<u8>>) -> awiroh_Result<usize, iroh_endpoint_SendDatagramError> {
+    crate::rt::sync(|| {
+        let a_datagrams = unsafe { (unsafe { &*a_datagrams }).as_slice() }.iter().map(|x| bytes::Bytes::copy_from_slice(unsafe { (x).as_slice() })).collect::<Vec<_>>();
+        let this = unsafe { &*this };
+        let r = this.send_many_datagrams(&a_datagrams);
+        awiroh_Result::new(r.map(|v| v).map_err(|e| iroh_endpoint_SendDatagramError_to(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_send_datagram_wait(this: *const iroh_endpoint_Connection, a_data: *const awiroh_Vec<u8>, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { (*this).clone() };
+        let a_data = bytes::Bytes::copy_from_slice(unsafe { (unsafe { &*a_data }).as_slice() });
+        crate::rt::spawn(cb, user, async move {
+            let r = (&this).send_datagram_wait(a_data).await;
+            awiroh_Result::new(r.map(|v| awiroh_Unit::default()).map_err(|e| iroh_endpoint_SendDatagramError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_max_datagram_size(this: *const iroh_endpoint_Connection) -> awiroh_Option<usize> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.max_datagram_size();
+        awiroh_Option::new((r).map(|x| x))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_datagram_send_buffer_space(this: *const iroh_endpoint_Connection) -> usize {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.datagram_send_buffer_space();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_rtt(this: *const iroh_endpoint_Connection, a_path_id: iroh_endpoint_PathId) -> awiroh_Option<std_time_Duration> {
+    crate::rt::sync(|| {
+        let a_path_id = iroh_endpoint_PathId_from(&a_path_id);
+        let this = unsafe { &*this };
+        let r = this.rtt(a_path_id);
+        awiroh_Option::new((r).map(|x| duration_to_ffi(x)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_stats(this: *const iroh_endpoint_Connection) -> iroh_endpoint_ConnectionStats {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.stats();
+        iroh_endpoint_ConnectionStats_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_congestion_state(this: *const iroh_endpoint_Connection, a_path_id: iroh_endpoint_PathId) -> awiroh_Box<iroh_endpoint_DynController> {
+    crate::rt::sync(|| {
+        let a_path_id = iroh_endpoint_PathId_from(&a_path_id);
+        let this = unsafe { &*this };
+        let r = this.congestion_state(a_path_id);
+        match r { Some(x) => awiroh_Box::new(x), None => awiroh_Box::null() }
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_stable_id(this: *const iroh_endpoint_Connection) -> usize {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.stable_id();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_export_keying_material(this: *const iroh_endpoint_Connection, a_output_ptr: *mut u8, a_output_len: usize, a_label_ptr: *const u8, a_label_len: usize, a_context_ptr: *const u8, a_context_len: usize) -> awiroh_Result<awiroh_Unit, awiroh_Box<iroh_endpoint_ExportKeyingMaterialError>> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let a_output = unsafe { slice_from_raw_mut(a_output_ptr, a_output_len) };
+        let a_label = unsafe { slice_from_raw(a_label_ptr, a_label_len) };
+        let a_context = unsafe { slice_from_raw(a_context_ptr, a_context_len) };
+        let r = this.export_keying_material(a_output, a_label, a_context);
+        awiroh_Result::new(r.map(|v| awiroh_Unit::default()).map_err(|e| awiroh_Box::new(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_set_max_concurrent_uni_streams(this: *const iroh_endpoint_Connection, a_count: iroh_endpoint_VarInt) {
+    crate::rt::sync(|| {
+        let a_count = iroh_endpoint_VarInt_from(&a_count);
+        let this = unsafe { &*this };
+        this.set_max_concurrent_uni_streams(a_count);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_set_receive_window(this: *const iroh_endpoint_Connection, a_receive_window: iroh_endpoint_VarInt) {
+    crate::rt::sync(|| {
+        let a_receive_window = iroh_endpoint_VarInt_from(&a_receive_window);
+        let this = unsafe { &*this };
+        this.set_receive_window(a_receive_window);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_set_max_concurrent_bi_streams(this: *const iroh_endpoint_Connection, a_count: iroh_endpoint_VarInt) {
+    crate::rt::sync(|| {
+        let a_count = iroh_endpoint_VarInt_from(&a_count);
+        let this = unsafe { &*this };
+        this.set_max_concurrent_bi_streams(a_count);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_alpn(this: *const iroh_endpoint_Connection) -> awiroh_Vec<u8> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.alpn();
+        awiroh_Vec::new((r.to_vec()).into_iter().map(|x| x).collect())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_remote_id(this: *const iroh_endpoint_Connection) -> iroh_PublicKey {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.remote_id();
+        iroh_PublicKey_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_paths(this: *const iroh_endpoint_Connection) -> awiroh_Box<iroh_endpoint_PathList> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.paths();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_paths_stream(this: *const iroh_endpoint_Connection) -> awiroh_Box<iroh_endpoint_PathListStream> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.paths_stream();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_path_events(this: *const iroh_endpoint_Connection) -> awiroh_Box<iroh_endpoint_PathEventStream> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.path_events();
+        awiroh_Box::new(r)
+    })
+}
+
