@@ -2349,3 +2349,188 @@ pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_max_remote_nat
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_clone(this: *const iroh_endpoint_QuicTransportConfigBuilder) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RecvStream_read(this: *mut iroh_endpoint_RecvStream, a_buf_ptr: *mut u8, a_buf_len: usize, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = crate::rt::SendPtr(this as *mut iroh_endpoint_RecvStream);
+        let a_buf_ptr = crate::rt::SendPtr(a_buf_ptr as *mut u8);
+        crate::rt::spawn(cb, user, async move {
+            let this = unsafe { &mut *this.get() };
+            let a_buf = unsafe { slice_from_raw_mut(a_buf_ptr.get(), a_buf_len) };
+            let r = this.read(a_buf).await;
+            awiroh_Result::new(r.map(|v| awiroh_Option::new((v).map(|x| x))).map_err(|e| iroh_endpoint_ReadError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RecvStream_read_exact(this: *mut iroh_endpoint_RecvStream, a_buf_ptr: *mut u8, a_buf_len: usize, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = crate::rt::SendPtr(this as *mut iroh_endpoint_RecvStream);
+        let a_buf_ptr = crate::rt::SendPtr(a_buf_ptr as *mut u8);
+        crate::rt::spawn(cb, user, async move {
+            let this = unsafe { &mut *this.get() };
+            let a_buf = unsafe { slice_from_raw_mut(a_buf_ptr.get(), a_buf_len) };
+            let r = this.read_exact(a_buf).await;
+            awiroh_Result::new(r.map(|v| awiroh_Unit::default()).map_err(|e| iroh_endpoint_ReadExactError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RecvStream_read_chunk(this: *mut iroh_endpoint_RecvStream, a_max_length: usize, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = crate::rt::SendPtr(this as *mut iroh_endpoint_RecvStream);
+        let a_max_length = *&a_max_length;
+        crate::rt::spawn(cb, user, async move {
+            let this = unsafe { &mut *this.get() };
+            let r = this.read_chunk(a_max_length).await;
+            awiroh_Result::new(r.map(|v| awiroh_Option::new((v).map(|x| awiroh_Vec::new(Vec::from(x))))).map_err(|e| iroh_endpoint_ReadError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RecvStream_read_to_end(this: *mut iroh_endpoint_RecvStream, a_size_limit: usize, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = crate::rt::SendPtr(this as *mut iroh_endpoint_RecvStream);
+        let a_size_limit = *&a_size_limit;
+        crate::rt::spawn(cb, user, async move {
+            let this = unsafe { &mut *this.get() };
+            let r = this.read_to_end(a_size_limit).await;
+            awiroh_Result::new(r.map(|v| awiroh_Vec::new((v).into_iter().map(|x| x).collect())).map_err(|e| iroh_endpoint_ReadToEndError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RecvStream_stop(this: *mut iroh_endpoint_RecvStream, a_error_code: iroh_endpoint_VarInt) -> awiroh_Result<awiroh_Unit, awiroh_Box<iroh_endpoint_ClosedStream>> {
+    crate::rt::sync(|| {
+        let a_error_code = iroh_endpoint_VarInt_from(&a_error_code);
+        let this = unsafe { &mut *this };
+        let r = this.stop(a_error_code);
+        awiroh_Result::new(r.map(|v| awiroh_Unit::default()).map_err(|e| awiroh_Box::new(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RecvStream_is_0rtt(this: *const iroh_endpoint_RecvStream) -> bool {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.is_0rtt();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RecvStream_id(this: *const iroh_endpoint_RecvStream) -> iroh_endpoint_StreamId {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.id();
+        iroh_endpoint_StreamId_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RecvStream_bytes_read(this: *const iroh_endpoint_RecvStream) -> awiroh_Result<u64, awiroh_Box<iroh_endpoint_ClosedStream>> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.bytes_read();
+        awiroh_Result::new(r.map(|v| v).map_err(|e| awiroh_Box::new(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RecvStream_received_reset(this: *mut iroh_endpoint_RecvStream, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = crate::rt::SendPtr(this as *mut iroh_endpoint_RecvStream);
+        crate::rt::spawn(cb, user, async move {
+            let this = unsafe { &mut *this.get() };
+            let r = this.received_reset().await;
+            awiroh_Result::new(r.map(|v| awiroh_Option::new((v).map(|x| iroh_endpoint_VarInt_to(x)))).map_err(|e| iroh_endpoint_ResetError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RecvStream_into_unordered(this: *mut iroh_endpoint_RecvStream) -> awiroh_Box<iroh_endpoint_UnorderedRecvStream> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let r = this.into_unordered();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RttEstimator_get(this: *const iroh_endpoint_RttEstimator) -> std_time_Duration {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.get();
+        duration_to_ffi(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RttEstimator_conservative(this: *const iroh_endpoint_RttEstimator) -> std_time_Duration {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.conservative();
+        duration_to_ffi(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RttEstimator_min(this: *const iroh_endpoint_RttEstimator) -> std_time_Duration {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.min();
+        duration_to_ffi(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RttEstimator_clone(this: *const iroh_endpoint_RttEstimator) -> awiroh_Box<iroh_endpoint_RttEstimator> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_SendStream_write(this: *mut iroh_endpoint_SendStream, a_buf_ptr: *const u8, a_buf_len: usize, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = crate::rt::SendPtr(this as *mut iroh_endpoint_SendStream);
+        let a_buf_ptr = crate::rt::SendPtr(a_buf_ptr as *mut u8);
+        crate::rt::spawn(cb, user, async move {
+            let this = unsafe { &mut *this.get() };
+            let a_buf = unsafe { slice_from_raw(a_buf_ptr.get(), a_buf_len) };
+            let r = this.write(a_buf).await;
+            awiroh_Result::new(r.map(|v| v).map_err(|e| iroh_endpoint_WriteError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_SendStream_write_all(this: *mut iroh_endpoint_SendStream, a_buf_ptr: *const u8, a_buf_len: usize, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = crate::rt::SendPtr(this as *mut iroh_endpoint_SendStream);
+        let a_buf_ptr = crate::rt::SendPtr(a_buf_ptr as *mut u8);
+        crate::rt::spawn(cb, user, async move {
+            let this = unsafe { &mut *this.get() };
+            let a_buf = unsafe { slice_from_raw(a_buf_ptr.get(), a_buf_len) };
+            let r = this.write_all(a_buf).await;
+            awiroh_Result::new(r.map(|v| awiroh_Unit::default()).map_err(|e| iroh_endpoint_WriteError_to(e)))
+        })
+    })
+}
+
