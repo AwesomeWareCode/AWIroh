@@ -1805,3 +1805,183 @@ pub unsafe extern "C" fn iroh_endpoint_RetryError_from_0(a_value: *mut iroh_endp
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RetryError_to_string(this: *const iroh_endpoint_RetryError) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_WeakConnectionHandle_upgrade(this: *const iroh_endpoint_WeakConnectionHandle) -> awiroh_Box<iroh_endpoint_Connection> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.upgrade();
+        match r { Some(x) => awiroh_Box::new(x), None => awiroh_Box::null() }
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_WeakConnectionHandle_closed(this: *const iroh_endpoint_WeakConnectionHandle, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { (*this).clone() };
+        crate::rt::spawn(cb, user, async move {
+            let r = (&this).closed().await;
+            awiroh_Option::new((r).map(|x| iroh_endpoint_Closed_to(x)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_WeakConnectionHandle_clone(this: *const iroh_endpoint_WeakConnectionHandle) -> awiroh_Box<iroh_endpoint_WeakConnectionHandle> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_AckFrequencyConfig_ack_eliciting_threshold(this: *mut iroh_endpoint_AckFrequencyConfig, a_value: iroh_endpoint_VarInt) -> awiroh_Box<iroh_endpoint_AckFrequencyConfig> {
+    crate::rt::sync(|| {
+        let a_value = iroh_endpoint_VarInt_from(&a_value);
+        let this = unsafe { &mut *this };
+        let r = this.ack_eliciting_threshold(a_value);
+        awiroh_Box::new(r.clone())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_AckFrequencyConfig_max_ack_delay(this: *mut iroh_endpoint_AckFrequencyConfig, a_value: awiroh_Option<std_time_Duration>) -> awiroh_Box<iroh_endpoint_AckFrequencyConfig> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { (&a_value).as_option() }.map(|x| duration_from_ffi(x));
+        let this = unsafe { &mut *this };
+        let r = this.max_ack_delay(a_value);
+        awiroh_Box::new(r.clone())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_AckFrequencyConfig_reordering_threshold(this: *mut iroh_endpoint_AckFrequencyConfig, a_value: iroh_endpoint_VarInt) -> awiroh_Box<iroh_endpoint_AckFrequencyConfig> {
+    crate::rt::sync(|| {
+        let a_value = iroh_endpoint_VarInt_from(&a_value);
+        let this = unsafe { &mut *this };
+        let r = this.reordering_threshold(a_value);
+        awiroh_Box::new(r.clone())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_AckFrequencyConfig_clone(this: *const iroh_endpoint_AckFrequencyConfig) -> awiroh_Box<iroh_endpoint_AckFrequencyConfig> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_AckFrequencyConfig_default() -> awiroh_Box<iroh_endpoint_AckFrequencyConfig> {
+    crate::rt::sync(|| {
+        let r = <iroh::endpoint::AckFrequencyConfig as Default>::default();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ClosedStream_default() -> awiroh_Box<iroh_endpoint_ClosedStream> {
+    crate::rt::sync(|| {
+        let r = <iroh::endpoint::ClosedStream as Default>::default();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ClosedStream_to_string(this: *const iroh_endpoint_ClosedStream) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ClosedStream_clone(this: *const iroh_endpoint_ClosedStream) -> awiroh_Box<iroh_endpoint_ClosedStream> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ClosedStream_eq(this: *const iroh_endpoint_ClosedStream, a_other: *mut iroh_endpoint_ClosedStream) -> bool {
+    crate::rt::sync(|| {
+        let a_other = std::mem::ManuallyDrop::new(awiroh_Box(a_other));
+        let a_other = unsafe { (&*a_other).as_ref() }.clone();
+        let this = unsafe { &*this };
+        let r = PartialEq::eq(this, &a_other);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ClosedStream_from_0(a_value: *mut iroh_endpoint_ClosedStream) -> awiroh_Box<iroh_endpoint_ClosedStream> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { *Box::from_raw(a_value) };
+        let r = <iroh::endpoint::ClosedStream as From<_>>::from(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_MtuDiscoveryConfig_interval(this: *mut iroh_endpoint_MtuDiscoveryConfig, a_value: std_time_Duration) -> awiroh_Box<iroh_endpoint_MtuDiscoveryConfig> {
+    crate::rt::sync(|| {
+        let a_value = duration_from_ffi(&a_value);
+        let this = unsafe { &mut *this };
+        let r = this.interval(a_value);
+        awiroh_Box::new(r.clone())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_MtuDiscoveryConfig_upper_bound(this: *mut iroh_endpoint_MtuDiscoveryConfig, a_value: u16) -> awiroh_Box<iroh_endpoint_MtuDiscoveryConfig> {
+    crate::rt::sync(|| {
+        let a_value = *&a_value;
+        let this = unsafe { &mut *this };
+        let r = this.upper_bound(a_value);
+        awiroh_Box::new(r.clone())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_MtuDiscoveryConfig_black_hole_cooldown(this: *mut iroh_endpoint_MtuDiscoveryConfig, a_value: std_time_Duration) -> awiroh_Box<iroh_endpoint_MtuDiscoveryConfig> {
+    crate::rt::sync(|| {
+        let a_value = duration_from_ffi(&a_value);
+        let this = unsafe { &mut *this };
+        let r = this.black_hole_cooldown(a_value);
+        awiroh_Box::new(r.clone())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_MtuDiscoveryConfig_minimum_change(this: *mut iroh_endpoint_MtuDiscoveryConfig, a_value: u16) -> awiroh_Box<iroh_endpoint_MtuDiscoveryConfig> {
+    crate::rt::sync(|| {
+        let a_value = *&a_value;
+        let this = unsafe { &mut *this };
+        let r = this.minimum_change(a_value);
+        awiroh_Box::new(r.clone())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_MtuDiscoveryConfig_clone(this: *const iroh_endpoint_MtuDiscoveryConfig) -> awiroh_Box<iroh_endpoint_MtuDiscoveryConfig> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
