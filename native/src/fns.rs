@@ -2168,3 +2168,184 @@ pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_pad_to_mtu(thi
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_ack_frequency_config(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_value: *mut iroh_endpoint_AckFrequencyConfig) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = std::mem::ManuallyDrop::new(awiroh_Box(a_value));
+        let a_value = if (&*a_value).is_null() { None } else { Some(unsafe { (&*a_value).as_ref() }.clone()) };
+        let r = this.ack_frequency_config(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_persistent_congestion_threshold(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_value: u32) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = *&a_value;
+        let r = this.persistent_congestion_threshold(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_keep_alive_interval(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_value: std_time_Duration) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = duration_from_ffi(&a_value);
+        let r = this.keep_alive_interval(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_crypto_buffer_size(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_value: usize) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = *&a_value;
+        let r = this.crypto_buffer_size(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_allow_spin(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_value: bool) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = *&a_value;
+        let r = this.allow_spin(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_datagram_receive_buffer_size(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_value: awiroh_Option<usize>) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = unsafe { (&a_value).as_option() }.map(|x| *x);
+        let r = this.datagram_receive_buffer_size(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_datagram_send_buffer_size(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_value: usize) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = *&a_value;
+        let r = this.datagram_send_buffer_size(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_congestion_controller_factory_ControllerFactoryAdapter(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_factory: *const crate::traits::iroh_endpoint_ControllerFactory_VTable) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_factory = crate::traits::iroh_endpoint_ControllerFactory_Adapter(unsafe { *a_factory });
+        let r = this.congestion_controller_factory(std::sync::Arc::new(a_factory) as std::sync::Arc<dyn iroh::endpoint::ControllerFactory + Send + Sync + 'static>);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_congestion_controller_factory_CubicConfig(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_factory: *mut iroh_endpoint_CubicConfig) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_factory = unsafe { *Box::from_raw(a_factory) };
+        let r = this.congestion_controller_factory(std::sync::Arc::new(a_factory) as std::sync::Arc<dyn iroh::endpoint::ControllerFactory + Send + Sync + 'static>);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_congestion_controller_factory_NewRenoConfig(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_factory: *mut iroh_endpoint_NewRenoConfig) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_factory = unsafe { *Box::from_raw(a_factory) };
+        let r = this.congestion_controller_factory(std::sync::Arc::new(a_factory) as std::sync::Arc<dyn iroh::endpoint::ControllerFactory + Send + Sync + 'static>);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_congestion_controller_factory_Bbr3Config(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_factory: *mut iroh_endpoint_Bbr3Config) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_factory = unsafe { *Box::from_raw(a_factory) };
+        let r = this.congestion_controller_factory(std::sync::Arc::new(a_factory) as std::sync::Arc<dyn iroh::endpoint::ControllerFactory + Send + Sync + 'static>);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_enable_segmentation_offload(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_enabled: bool) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_enabled = *&a_enabled;
+        let r = this.enable_segmentation_offload(a_enabled);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_send_observed_address_reports(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_enabled: bool) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_enabled = *&a_enabled;
+        let r = this.send_observed_address_reports(a_enabled);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_receive_observed_address_reports(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_enabled: bool) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_enabled = *&a_enabled;
+        let r = this.receive_observed_address_reports(a_enabled);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_max_concurrent_multipath_paths(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_max_concurrent: u32) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_max_concurrent = *&a_max_concurrent;
+        let r = this.max_concurrent_multipath_paths(a_max_concurrent);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_default_path_max_idle_timeout(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_timeout: std_time_Duration) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_timeout = duration_from_ffi(&a_timeout);
+        let r = this.default_path_max_idle_timeout(a_timeout);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_default_path_keep_alive_interval(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_interval: std_time_Duration) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_interval = duration_from_ffi(&a_interval);
+        let r = this.default_path_keep_alive_interval(a_interval);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_max_remote_nat_traversal_addresses(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_max_addresses: u8) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_max_addresses = *&a_max_addresses;
+        let r = this.max_remote_nat_traversal_addresses(a_max_addresses);
+        awiroh_Box::new(r)
+    })
+}
+
