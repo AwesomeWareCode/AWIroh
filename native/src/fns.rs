@@ -1625,3 +1625,183 @@ pub unsafe extern "C" fn iroh_endpoint_Connection_path_events(this: *const iroh_
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_side(this: *const iroh_endpoint_Connection) -> iroh_endpoint_Side {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.side();
+        iroh_endpoint_Side_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_weak_handle(this: *const iroh_endpoint_Connection) -> awiroh_Box<iroh_endpoint_WeakConnectionHandle> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.weak_handle();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_clone(this: *const iroh_endpoint_Connection) -> awiroh_Box<iroh_endpoint_Connection> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Incoming_accept(this: *mut iroh_endpoint_Incoming) -> awiroh_Result<awiroh_Box<iroh_endpoint_Accepting>, iroh_endpoint_ConnectionError> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let r = this.accept();
+        awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| iroh_endpoint_ConnectionError_to(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Incoming_accept_with(this: *mut iroh_endpoint_Incoming, a_server_config: *const iroh_endpoint_ServerConfig) -> awiroh_Result<awiroh_Box<iroh_endpoint_Accepting>, iroh_endpoint_ConnectionError> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_server_config = std::sync::Arc::new(unsafe { (*a_server_config).clone() });
+        let r = this.accept_with(a_server_config);
+        awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| iroh_endpoint_ConnectionError_to(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Incoming_refuse(this: *mut iroh_endpoint_Incoming) {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        this.refuse();
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Incoming_retry(this: *mut iroh_endpoint_Incoming) -> awiroh_Result<awiroh_Unit, awiroh_Box<iroh_endpoint_RetryError>> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let r = this.retry();
+        awiroh_Result::new(r.map(|v| awiroh_Unit::default()).map_err(|e| awiroh_Box::new(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Incoming_ignore(this: *mut iroh_endpoint_Incoming) {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        this.ignore();
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Incoming_local_addr(this: *const iroh_endpoint_Incoming) -> iroh_endpoint_LocalTransportAddr {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.local_addr();
+        iroh_endpoint_LocalTransportAddr_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Incoming_remote_addr(this: *const iroh_endpoint_Incoming) -> iroh_endpoint_IncomingAddr {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.remote_addr();
+        iroh_endpoint_IncomingAddr_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Incoming_remote_addr_validated(this: *const iroh_endpoint_Incoming) -> bool {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.remote_addr_validated();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Incoming_await(this: *mut iroh_endpoint_Incoming, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        crate::rt::spawn(cb, user, async move {
+            let r = this.into_future().await;
+            awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| iroh_endpoint_ConnectingError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RemoteEndpointIdError_new() -> awiroh_Box<iroh_endpoint_RemoteEndpointIdError> {
+    crate::rt::sync(|| {
+        let r = iroh::endpoint::RemoteEndpointIdError::new();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RemoteEndpointIdError_from_0(a_value: *mut iroh_endpoint_RemoteEndpointIdError) -> awiroh_Box<iroh_endpoint_RemoteEndpointIdError> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { *Box::from_raw(a_value) };
+        let r = <iroh::endpoint::RemoteEndpointIdError as From<_>>::from(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RemoteEndpointIdError_clone(this: *const iroh_endpoint_RemoteEndpointIdError) -> awiroh_Box<iroh_endpoint_RemoteEndpointIdError> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RemoteEndpointIdError_from_1(a_value: *mut iroh_endpoint_RemoteEndpointIdError) -> awiroh_Box<iroh_endpoint_RemoteEndpointIdError> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { *Box::from_raw(a_value) };
+        let r = <iroh::endpoint::RemoteEndpointIdError as From<_>>::from(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RemoteEndpointIdError_to_string(this: *const iroh_endpoint_RemoteEndpointIdError) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RemoteEndpointIdError_from_2(a_value: *mut iroh_endpoint_RemoteEndpointIdError) -> awiroh_Box<iroh_endpoint_RemoteEndpointIdError> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { *Box::from_raw(a_value) };
+        let r = <iroh::endpoint::RemoteEndpointIdError as From<_>>::from(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RetryError_into_incoming(this: *mut iroh_endpoint_RetryError) -> awiroh_Box<iroh_endpoint_Incoming> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let r = this.into_incoming();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RetryError_from_0(a_value: *mut iroh_endpoint_RetryError) -> awiroh_Box<iroh_endpoint_RetryError> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { *Box::from_raw(a_value) };
+        let r = <iroh::endpoint::RetryError as From<_>>::from(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
