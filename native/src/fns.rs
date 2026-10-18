@@ -1985,3 +1985,186 @@ pub unsafe extern "C" fn iroh_endpoint_MtuDiscoveryConfig_clone(this: *const iro
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_MtuDiscoveryConfig_default() -> awiroh_Box<iroh_endpoint_MtuDiscoveryConfig> {
+    crate::rt::sync(|| {
+        let r = <iroh::endpoint::MtuDiscoveryConfig as Default>::default();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfig_builder() -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let r = iroh::endpoint::QuicTransportConfig::builder();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfig_clone(this: *const iroh_endpoint_QuicTransportConfig) -> awiroh_Box<iroh_endpoint_QuicTransportConfig> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfig_default() -> awiroh_Box<iroh_endpoint_QuicTransportConfig> {
+    crate::rt::sync(|| {
+        let r = <iroh::endpoint::QuicTransportConfig as Default>::default();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_build(this: *mut iroh_endpoint_QuicTransportConfigBuilder) -> awiroh_Box<iroh_endpoint_QuicTransportConfig> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let r = this.build();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_max_concurrent_bidi_streams(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_value: iroh_endpoint_VarInt) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = iroh_endpoint_VarInt_from(&a_value);
+        let r = this.max_concurrent_bidi_streams(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_max_concurrent_uni_streams(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_value: iroh_endpoint_VarInt) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = iroh_endpoint_VarInt_from(&a_value);
+        let r = this.max_concurrent_uni_streams(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_max_idle_timeout(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_value: awiroh_Option<iroh_endpoint_IdleTimeout>) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = unsafe { (&a_value).as_option() }.map(|x| iroh_endpoint_IdleTimeout_from(x));
+        let r = this.max_idle_timeout(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_stream_receive_window(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_value: iroh_endpoint_VarInt) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = iroh_endpoint_VarInt_from(&a_value);
+        let r = this.stream_receive_window(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_receive_window(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_value: iroh_endpoint_VarInt) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = iroh_endpoint_VarInt_from(&a_value);
+        let r = this.receive_window(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_send_window(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_value: u64) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = *&a_value;
+        let r = this.send_window(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_send_fairness(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_value: bool) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = *&a_value;
+        let r = this.send_fairness(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_packet_threshold(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_value: u32) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = *&a_value;
+        let r = this.packet_threshold(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_time_threshold(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_value: f32) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = *&a_value;
+        let r = this.time_threshold(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_initial_rtt(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_value: std_time_Duration) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = duration_from_ffi(&a_value);
+        let r = this.initial_rtt(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_initial_mtu(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_value: u16) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = *&a_value;
+        let r = this.initial_mtu(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_min_mtu(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_value: u16) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = *&a_value;
+        let r = this.min_mtu(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_mtu_discovery_config(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_value: *mut iroh_endpoint_MtuDiscoveryConfig) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = std::mem::ManuallyDrop::new(awiroh_Box(a_value));
+        let a_value = if (&*a_value).is_null() { None } else { Some(unsafe { (&*a_value).as_ref() }.clone()) };
+        let r = this.mtu_discovery_config(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_pad_to_mtu(this: *mut iroh_endpoint_QuicTransportConfigBuilder, a_value: bool) -> awiroh_Box<iroh_endpoint_QuicTransportConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = *&a_value;
+        let r = this.pad_to_mtu(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
