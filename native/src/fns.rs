@@ -3249,3 +3249,184 @@ pub unsafe extern "C" fn iroh_endpoint_Builder_proxy_url(this: *mut iroh_endpoin
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Builder_proxy_from_env(this: *mut iroh_endpoint_Builder) -> awiroh_Box<iroh_endpoint_Builder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let r = this.proxy_from_env();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Builder_ca_tls_config(this: *mut iroh_endpoint_Builder, a_ca_tls_config: *mut iroh_tls_CaTlsConfig) -> awiroh_Box<iroh_endpoint_Builder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_ca_tls_config = unsafe { *Box::from_raw(a_ca_tls_config) };
+        let r = this.ca_tls_config(a_ca_tls_config);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Builder_ca_roots_config(this: *mut iroh_endpoint_Builder, a_ca_roots_config: *mut iroh_tls_CaTlsConfig) -> awiroh_Box<iroh_endpoint_Builder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_ca_roots_config = unsafe { *Box::from_raw(a_ca_roots_config) };
+        let r = this.ca_roots_config(a_ca_roots_config);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Builder_keylog(this: *mut iroh_endpoint_Builder, a_keylog: bool) -> awiroh_Box<iroh_endpoint_Builder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_keylog = *&a_keylog;
+        let r = this.keylog(a_keylog);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Builder_max_tls_tickets(this: *mut iroh_endpoint_Builder, a_n: usize) -> awiroh_Box<iroh_endpoint_Builder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_n = *&a_n;
+        let r = this.max_tls_tickets(a_n);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Builder_hooks_EndpointHooksAdapter(this: *mut iroh_endpoint_Builder, a_hooks: *const crate::traits::iroh_endpoint_EndpointHooks_VTable) -> awiroh_Box<iroh_endpoint_Builder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_hooks = crate::traits::iroh_endpoint_EndpointHooks_Adapter(unsafe { *a_hooks });
+        let r = this.hooks(a_hooks);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Builder_net_report_config(this: *mut iroh_endpoint_Builder, a_config: iroh_endpoint_NetReportConfig) -> awiroh_Box<iroh_endpoint_Builder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_config = iroh_endpoint_NetReportConfig_from(&a_config);
+        let r = this.net_report_config(a_config);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_builder_Empty() -> awiroh_Box<iroh_endpoint_Builder> {
+    crate::rt::sync(|| {
+        let r = iroh::endpoint::Endpoint::builder(iroh::endpoint::presets::Empty);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_builder_Minimal() -> awiroh_Box<iroh_endpoint_Builder> {
+    crate::rt::sync(|| {
+        let r = iroh::endpoint::Endpoint::builder(iroh::endpoint::presets::Minimal);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_builder_N0() -> awiroh_Box<iroh_endpoint_Builder> {
+    crate::rt::sync(|| {
+        let r = iroh::endpoint::Endpoint::builder(iroh::endpoint::presets::N0);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_builder_N0DisableRelay() -> awiroh_Box<iroh_endpoint_Builder> {
+    crate::rt::sync(|| {
+        let r = iroh::endpoint::Endpoint::builder(iroh::endpoint::presets::N0DisableRelay);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_builder_PresetAdapter(a_preset: *const crate::traits::iroh_endpoint_presets_Preset_VTable) -> awiroh_Box<iroh_endpoint_Builder> {
+    crate::rt::sync(|| {
+        let a_preset = crate::traits::iroh_endpoint_presets_Preset_Adapter(unsafe { *a_preset });
+        let r = iroh::endpoint::Endpoint::builder(a_preset);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_builder_IrohServicesPreset(a_preset: *mut iroh_services_IrohServicesPreset) -> awiroh_Box<iroh_endpoint_Builder> {
+    crate::rt::sync(|| {
+        let a_preset = unsafe { *Box::from_raw(a_preset) };
+        let r = iroh::endpoint::Endpoint::builder(a_preset);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_bind_Empty(cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        crate::rt::spawn(cb, user, async move {
+            let r = iroh::endpoint::Endpoint::bind(iroh::endpoint::presets::Empty).await;
+            awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| iroh_endpoint_BindError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_bind_Minimal(cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        crate::rt::spawn(cb, user, async move {
+            let r = iroh::endpoint::Endpoint::bind(iroh::endpoint::presets::Minimal).await;
+            awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| iroh_endpoint_BindError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_bind_N0(cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        crate::rt::spawn(cb, user, async move {
+            let r = iroh::endpoint::Endpoint::bind(iroh::endpoint::presets::N0).await;
+            awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| iroh_endpoint_BindError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_bind_N0DisableRelay(cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        crate::rt::spawn(cb, user, async move {
+            let r = iroh::endpoint::Endpoint::bind(iroh::endpoint::presets::N0DisableRelay).await;
+            awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| iroh_endpoint_BindError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_bind_PresetAdapter(a_preset: *const crate::traits::iroh_endpoint_presets_Preset_VTable, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let a_preset = crate::traits::iroh_endpoint_presets_Preset_Adapter(unsafe { *a_preset });
+        crate::rt::spawn(cb, user, async move {
+            let r = iroh::endpoint::Endpoint::bind(a_preset).await;
+            awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| iroh_endpoint_BindError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_bind_IrohServicesPreset(a_preset: *mut iroh_services_IrohServicesPreset, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let a_preset = unsafe { *Box::from_raw(a_preset) };
+        crate::rt::spawn(cb, user, async move {
+            let r = iroh::endpoint::Endpoint::bind(a_preset).await;
+            awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| iroh_endpoint_BindError_to(e)))
+        })
+    })
+}
+
