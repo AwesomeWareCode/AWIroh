@@ -2534,3 +2534,180 @@ pub unsafe extern "C" fn iroh_endpoint_SendStream_write_all(this: *mut iroh_endp
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_SendStream_write_chunk(this: *mut iroh_endpoint_SendStream, a_buf: *const awiroh_Vec<u8>, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = crate::rt::SendPtr(this as *mut iroh_endpoint_SendStream);
+        let a_buf = bytes::Bytes::copy_from_slice(unsafe { (unsafe { &*a_buf }).as_slice() });
+        crate::rt::spawn(cb, user, async move {
+            let this = unsafe { &mut *this.get() };
+            let r = this.write_chunk(a_buf).await;
+            awiroh_Result::new(r.map(|v| awiroh_Unit::default()).map_err(|e| iroh_endpoint_WriteError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_SendStream_finish(this: *mut iroh_endpoint_SendStream) -> awiroh_Result<awiroh_Unit, awiroh_Box<iroh_endpoint_ClosedStream>> {
+    crate::rt::sync(|| {
+        let this = unsafe { &mut *this };
+        let r = this.finish();
+        awiroh_Result::new(r.map(|v| awiroh_Unit::default()).map_err(|e| awiroh_Box::new(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_SendStream_reset(this: *mut iroh_endpoint_SendStream, a_error_code: iroh_endpoint_VarInt) -> awiroh_Result<awiroh_Unit, awiroh_Box<iroh_endpoint_ClosedStream>> {
+    crate::rt::sync(|| {
+        let a_error_code = iroh_endpoint_VarInt_from(&a_error_code);
+        let this = unsafe { &mut *this };
+        let r = this.reset(a_error_code);
+        awiroh_Result::new(r.map(|v| awiroh_Unit::default()).map_err(|e| awiroh_Box::new(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_SendStream_set_priority(this: *const iroh_endpoint_SendStream, a_priority: i32) -> awiroh_Result<awiroh_Unit, awiroh_Box<iroh_endpoint_ClosedStream>> {
+    crate::rt::sync(|| {
+        let a_priority = *&a_priority;
+        let this = unsafe { &*this };
+        let r = this.set_priority(a_priority);
+        awiroh_Result::new(r.map(|v| awiroh_Unit::default()).map_err(|e| awiroh_Box::new(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_SendStream_priority(this: *const iroh_endpoint_SendStream) -> awiroh_Result<i32, awiroh_Box<iroh_endpoint_ClosedStream>> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.priority();
+        awiroh_Result::new(r.map(|v| v).map_err(|e| awiroh_Box::new(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_SendStream_set_incremental(this: *const iroh_endpoint_SendStream, a_incremental: bool) -> awiroh_Result<awiroh_Unit, awiroh_Box<iroh_endpoint_ClosedStream>> {
+    crate::rt::sync(|| {
+        let a_incremental = *&a_incremental;
+        let this = unsafe { &*this };
+        let r = this.set_incremental(a_incremental);
+        awiroh_Result::new(r.map(|v| awiroh_Unit::default()).map_err(|e| awiroh_Box::new(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_SendStream_incremental(this: *const iroh_endpoint_SendStream) -> awiroh_Result<bool, awiroh_Box<iroh_endpoint_ClosedStream>> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.incremental();
+        awiroh_Result::new(r.map(|v| v).map_err(|e| awiroh_Box::new(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_SendStream_stopped(this: *const iroh_endpoint_SendStream, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { (*this).clone() };
+        crate::rt::spawn(cb, user, async move {
+            let r = (&this).stopped().await;
+            awiroh_Result::new(r.map(|v| awiroh_Option::new((v).map(|x| iroh_endpoint_VarInt_to(x)))).map_err(|e| iroh_endpoint_StoppedError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_SendStream_id(this: *const iroh_endpoint_SendStream) -> iroh_endpoint_StreamId {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.id();
+        iroh_endpoint_StreamId_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_SendStream_clone(this: *const iroh_endpoint_SendStream) -> awiroh_Box<iroh_endpoint_SendStream> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ServerConfig_clone(this: *const iroh_endpoint_ServerConfig) -> awiroh_Box<iroh_endpoint_ServerConfig> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ServerConfigBuilder_build(this: *mut iroh_endpoint_ServerConfigBuilder) -> awiroh_Box<iroh_endpoint_ServerConfig> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let r = this.build();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ServerConfigBuilder_set_transport_config(this: *mut iroh_endpoint_ServerConfigBuilder, a_transport: *mut iroh_endpoint_QuicTransportConfig) -> awiroh_Box<iroh_endpoint_ServerConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_transport = unsafe { *Box::from_raw(a_transport) };
+        let r = this.set_transport_config(a_transport);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ServerConfigBuilder_set_validation_token_config(this: *mut iroh_endpoint_ServerConfigBuilder, a_validation_token: *mut iroh_endpoint_ValidationTokenConfig) -> awiroh_Box<iroh_endpoint_ServerConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_validation_token = unsafe { *Box::from_raw(a_validation_token) };
+        let r = this.set_validation_token_config(a_validation_token);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ServerConfigBuilder_set_retry_token_lifetime(this: *mut iroh_endpoint_ServerConfigBuilder, a_value: std_time_Duration) -> awiroh_Box<iroh_endpoint_ServerConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_value = duration_from_ffi(&a_value);
+        let r = this.set_retry_token_lifetime(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ServerConfigBuilder_set_max_incoming(this: *mut iroh_endpoint_ServerConfigBuilder, a_max_incoming: usize) -> awiroh_Box<iroh_endpoint_ServerConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_max_incoming = *&a_max_incoming;
+        let r = this.set_max_incoming(a_max_incoming);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ServerConfigBuilder_set_incoming_buffer_size(this: *mut iroh_endpoint_ServerConfigBuilder, a_incoming_buffer_size: u64) -> awiroh_Box<iroh_endpoint_ServerConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_incoming_buffer_size = *&a_incoming_buffer_size;
+        let r = this.set_incoming_buffer_size(a_incoming_buffer_size);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ServerConfigBuilder_set_incoming_buffer_size_total(this: *mut iroh_endpoint_ServerConfigBuilder, a_incoming_buffer_size_total: u64) -> awiroh_Box<iroh_endpoint_ServerConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_incoming_buffer_size_total = *&a_incoming_buffer_size_total;
+        let r = this.set_incoming_buffer_size_total(a_incoming_buffer_size_total);
+        awiroh_Box::new(r)
+    })
+}
+
