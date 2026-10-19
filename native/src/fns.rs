@@ -2711,3 +2711,185 @@ pub unsafe extern "C" fn iroh_endpoint_ServerConfigBuilder_set_incoming_buffer_s
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ServerConfigBuilder_clone(this: *const iroh_endpoint_ServerConfigBuilder) -> awiroh_Box<iroh_endpoint_ServerConfigBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_TransportParameters_clone(this: *const iroh_endpoint_TransportParameters) -> awiroh_Box<iroh_endpoint_TransportParameters> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_TransportParameters_eq(this: *const iroh_endpoint_TransportParameters, a_other: *mut iroh_endpoint_TransportParameters) -> bool {
+    crate::rt::sync(|| {
+        let a_other = std::mem::ManuallyDrop::new(awiroh_Box(a_other));
+        let a_other = unsafe { (&*a_other).as_ref() }.clone();
+        let this = unsafe { &*this };
+        let r = PartialEq::eq(this, &a_other);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_UnorderedRecvStream_read_chunk(this: *mut iroh_endpoint_UnorderedRecvStream, a_max_length: usize, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = crate::rt::SendPtr(this as *mut iroh_endpoint_UnorderedRecvStream);
+        let a_max_length = *&a_max_length;
+        crate::rt::spawn(cb, user, async move {
+            let this = unsafe { &mut *this.get() };
+            let r = this.read_chunk(a_max_length).await;
+            awiroh_Result::new(r.map(|v| awiroh_Option::new((v).map(|x| iroh_endpoint_Chunk_to(&x)))).map_err(|e| iroh_endpoint_ReadError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_UnorderedRecvStream_id(this: *const iroh_endpoint_UnorderedRecvStream) -> iroh_endpoint_StreamId {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.id();
+        iroh_endpoint_StreamId_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_UnorderedRecvStream_is_0rtt(this: *const iroh_endpoint_UnorderedRecvStream) -> bool {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.is_0rtt();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_UnorderedRecvStream_stop(this: *mut iroh_endpoint_UnorderedRecvStream, a_error_code: iroh_endpoint_VarInt) -> awiroh_Result<awiroh_Unit, awiroh_Box<iroh_endpoint_ClosedStream>> {
+    crate::rt::sync(|| {
+        let a_error_code = iroh_endpoint_VarInt_from(&a_error_code);
+        let this = unsafe { &mut *this };
+        let r = this.stop(a_error_code);
+        awiroh_Result::new(r.map(|v| awiroh_Unit::default()).map_err(|e| awiroh_Box::new(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_UnorderedRecvStream_received_reset(this: *mut iroh_endpoint_UnorderedRecvStream, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = crate::rt::SendPtr(this as *mut iroh_endpoint_UnorderedRecvStream);
+        crate::rt::spawn(cb, user, async move {
+            let this = unsafe { &mut *this.get() };
+            let r = this.received_reset().await;
+            awiroh_Result::new(r.map(|v| awiroh_Option::new((v).map(|x| iroh_endpoint_VarInt_to(x)))).map_err(|e| iroh_endpoint_ResetError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_UnsupportedVersion_from_0(a_value: *mut iroh_endpoint_UnsupportedVersion) -> awiroh_Box<iroh_endpoint_UnsupportedVersion> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { *Box::from_raw(a_value) };
+        let r = <iroh::endpoint::UnsupportedVersion as From<_>>::from(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ValidationTokenConfig_lifetime(this: *mut iroh_endpoint_ValidationTokenConfig, a_value: std_time_Duration) -> awiroh_Box<iroh_endpoint_ValidationTokenConfig> {
+    crate::rt::sync(|| {
+        let a_value = duration_from_ffi(&a_value);
+        let this = unsafe { &mut *this };
+        let r = this.lifetime(a_value);
+        awiroh_Box::new(r.clone())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ValidationTokenConfig_sent(this: *mut iroh_endpoint_ValidationTokenConfig, a_value: u32) -> awiroh_Box<iroh_endpoint_ValidationTokenConfig> {
+    crate::rt::sync(|| {
+        let a_value = *&a_value;
+        let this = unsafe { &mut *this };
+        let r = this.sent(a_value);
+        awiroh_Box::new(r.clone())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ValidationTokenConfig_clone(this: *const iroh_endpoint_ValidationTokenConfig) -> awiroh_Box<iroh_endpoint_ValidationTokenConfig> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ValidationTokenConfig_default() -> awiroh_Box<iroh_endpoint_ValidationTokenConfig> {
+    crate::rt::sync(|| {
+        let r = <iroh::endpoint::ValidationTokenConfig as Default>::default();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarIntBoundsExceeded_clone(this: *const iroh_endpoint_VarIntBoundsExceeded) -> awiroh_Box<iroh_endpoint_VarIntBoundsExceeded> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarIntBoundsExceeded_eq(this: *const iroh_endpoint_VarIntBoundsExceeded, a_other: *mut iroh_endpoint_VarIntBoundsExceeded) -> bool {
+    crate::rt::sync(|| {
+        let a_other = std::mem::ManuallyDrop::new(awiroh_Box(a_other));
+        let a_other = unsafe { (&*a_other).as_ref() }.clone();
+        let this = unsafe { &*this };
+        let r = PartialEq::eq(this, &a_other);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarIntBoundsExceeded_to_string(this: *const iroh_endpoint_VarIntBoundsExceeded) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarIntBoundsExceeded_from_0(a_value: *mut iroh_endpoint_VarIntBoundsExceeded) -> awiroh_Box<iroh_endpoint_VarIntBoundsExceeded> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { *Box::from_raw(a_value) };
+        let r = <iroh::endpoint::VarIntBoundsExceeded as From<_>>::from(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Builder_new_Empty() -> awiroh_Box<iroh_endpoint_Builder> {
+    crate::rt::sync(|| {
+        let r = iroh::endpoint::Builder::new(iroh::endpoint::presets::Empty);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Builder_new_Minimal() -> awiroh_Box<iroh_endpoint_Builder> {
+    crate::rt::sync(|| {
+        let r = iroh::endpoint::Builder::new(iroh::endpoint::presets::Minimal);
+        awiroh_Box::new(r)
+    })
+}
+
