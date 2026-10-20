@@ -4151,3 +4151,185 @@ pub unsafe extern "C" fn iroh_dns_NameserverConfig_eq(this: *const iroh_dns_Name
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_DnsResolver_new() -> awiroh_Box<iroh_dns_DnsResolver> {
+    crate::rt::sync(|| {
+        let r = iroh::dns::DnsResolver::new();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_DnsResolver_with_nameserver(a_nameserver: std_net_SocketAddr) -> awiroh_Box<iroh_dns_DnsResolver> {
+    crate::rt::sync(|| {
+        let a_nameserver = socket_addr_from_ffi(&a_nameserver);
+        let r = iroh::dns::DnsResolver::with_nameserver(a_nameserver);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_DnsResolver_builder() -> awiroh_Box<iroh_dns_Builder> {
+    crate::rt::sync(|| {
+        let r = iroh::dns::DnsResolver::builder();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_DnsResolver_custom_ResolverAdapter(a_resolver: *const crate::traits::iroh_dns_Resolver_VTable) -> awiroh_Box<iroh_dns_DnsResolver> {
+    crate::rt::sync(|| {
+        let a_resolver = crate::traits::iroh_dns_Resolver_Adapter(unsafe { *a_resolver });
+        let r = iroh::dns::DnsResolver::custom(a_resolver);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_DnsResolver_clear_cache(this: *const iroh_dns_DnsResolver) {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        this.clear_cache();
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_DnsResolver_reset(this: *const iroh_dns_DnsResolver) {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        this.reset();
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_DnsResolver_lookup_txt(this: *const iroh_dns_DnsResolver, a_host: *const awiroh_String, a_timeout: std_time_Duration, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { (*this).clone() };
+        let a_host = unsafe { (unsafe { &*a_host }).as_str() }.to_owned();
+        let a_timeout = duration_from_ffi(&a_timeout);
+        crate::rt::spawn(cb, user, async move {
+            let r = (&this).lookup_txt(a_host.as_str(), a_timeout).await;
+            awiroh_Result::new(r.map(|v| awiroh_Vec::new(v.map(|x| awiroh_Box::new(x)).collect())).map_err(|e| iroh_dns_DnsError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_DnsResolver_lookup_ipv4(this: *const iroh_dns_DnsResolver, a_host: *const awiroh_String, a_timeout: std_time_Duration, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { (*this).clone() };
+        let a_host = unsafe { (unsafe { &*a_host }).as_str() }.to_owned();
+        let a_timeout = duration_from_ffi(&a_timeout);
+        crate::rt::spawn(cb, user, async move {
+            let r = (&this).lookup_ipv4(a_host.as_str(), a_timeout).await;
+            awiroh_Result::new(r.map(|v| awiroh_Vec::new(v.map(|x| ip_addr_to_ffi(x)).collect())).map_err(|e| iroh_dns_DnsError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_DnsResolver_lookup_ipv6(this: *const iroh_dns_DnsResolver, a_host: *const awiroh_String, a_timeout: std_time_Duration, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { (*this).clone() };
+        let a_host = unsafe { (unsafe { &*a_host }).as_str() }.to_owned();
+        let a_timeout = duration_from_ffi(&a_timeout);
+        crate::rt::spawn(cb, user, async move {
+            let r = (&this).lookup_ipv6(a_host.as_str(), a_timeout).await;
+            awiroh_Result::new(r.map(|v| awiroh_Vec::new(v.map(|x| ip_addr_to_ffi(x)).collect())).map_err(|e| iroh_dns_DnsError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_DnsResolver_lookup_ipv4_ipv6(this: *const iroh_dns_DnsResolver, a_host: *const awiroh_String, a_timeout: std_time_Duration, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { (*this).clone() };
+        let a_host = unsafe { (unsafe { &*a_host }).as_str() }.to_owned();
+        let a_timeout = duration_from_ffi(&a_timeout);
+        crate::rt::spawn(cb, user, async move {
+            let r = (&this).lookup_ipv4_ipv6(a_host.as_str(), a_timeout).await;
+            awiroh_Result::new(r.map(|v| awiroh_Vec::new(v.map(|x| ip_addr_to_ffi(x)).collect())).map_err(|e| iroh_dns_DnsError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_DnsResolver_resolve_host(this: *const iroh_dns_DnsResolver, a_url: *const awiroh_String, a_prefer_ipv6: bool, a_timeout: std_time_Duration, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { (*this).clone() };
+        let a_url = url::Url::parse(unsafe { (unsafe { &*a_url }).as_str() }).expect("invalid URL");
+        let a_prefer_ipv6 = *&a_prefer_ipv6;
+        let a_timeout = duration_from_ffi(&a_timeout);
+        crate::rt::spawn(cb, user, async move {
+            let r = (&this).resolve_host(&a_url, a_prefer_ipv6, a_timeout).await;
+            awiroh_Result::new(r.map(|v| ip_addr_to_ffi(v)).map_err(|e| iroh_dns_DnsError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_DnsResolver_resolve_host_all(this: *const iroh_dns_DnsResolver, a_url: *const awiroh_String, a_timeout: std_time_Duration) -> awiroh_Box<crate::traits::awiroh_RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError> {
+    crate::rt::sync(|| {
+        let a_url = url::Url::parse(unsafe { (unsafe { &*a_url }).as_str() }).expect("invalid URL");
+        let a_timeout = duration_from_ffi(&a_timeout);
+        let this = unsafe { &*this };
+        let r = this.resolve_host_all(&a_url, a_timeout);
+        awiroh_Box::new(crate::traits::awiroh_RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError(Box::pin(r)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_DnsResolver_lookup_ipv4_staggered(this: *const iroh_dns_DnsResolver, a_host: *const awiroh_String, a_timeout: std_time_Duration, a_delays_ms: *const awiroh_Vec<u64>, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { (*this).clone() };
+        let a_host = unsafe { (unsafe { &*a_host }).as_str() }.to_owned();
+        let a_timeout = duration_from_ffi(&a_timeout);
+        let a_delays_ms = unsafe { (unsafe { &*a_delays_ms }).as_slice() }.iter().map(|x| *x).collect::<Vec<_>>();
+        crate::rt::spawn(cb, user, async move {
+            let r = (&this).lookup_ipv4_staggered(a_host.as_str(), a_timeout, &a_delays_ms).await;
+            awiroh_Result::new(r.map(|v| awiroh_Vec::new(v.map(|x| ip_addr_to_ffi(x)).collect())).map_err(|e| awiroh_Box::new(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_DnsResolver_lookup_ipv6_staggered(this: *const iroh_dns_DnsResolver, a_host: *const awiroh_String, a_timeout: std_time_Duration, a_delays_ms: *const awiroh_Vec<u64>, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { (*this).clone() };
+        let a_host = unsafe { (unsafe { &*a_host }).as_str() }.to_owned();
+        let a_timeout = duration_from_ffi(&a_timeout);
+        let a_delays_ms = unsafe { (unsafe { &*a_delays_ms }).as_slice() }.iter().map(|x| *x).collect::<Vec<_>>();
+        crate::rt::spawn(cb, user, async move {
+            let r = (&this).lookup_ipv6_staggered(a_host.as_str(), a_timeout, &a_delays_ms).await;
+            awiroh_Result::new(r.map(|v| awiroh_Vec::new(v.map(|x| ip_addr_to_ffi(x)).collect())).map_err(|e| awiroh_Box::new(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_DnsResolver_lookup_ipv4_ipv6_staggered(this: *const iroh_dns_DnsResolver, a_host: *const awiroh_String, a_timeout: std_time_Duration, a_delays_ms: *const awiroh_Vec<u64>, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { (*this).clone() };
+        let a_host = unsafe { (unsafe { &*a_host }).as_str() }.to_owned();
+        let a_timeout = duration_from_ffi(&a_timeout);
+        let a_delays_ms = unsafe { (unsafe { &*a_delays_ms }).as_slice() }.iter().map(|x| *x).collect::<Vec<_>>();
+        crate::rt::spawn(cb, user, async move {
+            let r = (&this).lookup_ipv4_ipv6_staggered(a_host.as_str(), a_timeout, &a_delays_ms).await;
+            awiroh_Result::new(r.map(|v| awiroh_Vec::new(v.map(|x| ip_addr_to_ffi(x)).collect())).map_err(|e| awiroh_Box::new(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_DnsResolver_lookup_endpoint_by_id(this: *const iroh_dns_DnsResolver, a_endpoint_id: iroh_PublicKey, a_origin: *const awiroh_String, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { (*this).clone() };
+        let a_endpoint_id = iroh_PublicKey_from(&a_endpoint_id);
+        let a_origin = unsafe { (unsafe { &*a_origin }).as_str() }.to_owned();
+        crate::rt::spawn(cb, user, async move {
+            let r = (&this).lookup_endpoint_by_id(&a_endpoint_id, a_origin.as_str()).await;
+            awiroh_Result::new(r.map(|v| iroh_endpoint_info_EndpointInfo_to(v)).map_err(|e| iroh_dns_LookupError_to(e)))
+        })
+    })
+}
+
