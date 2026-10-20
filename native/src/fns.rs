@@ -4333,3 +4333,185 @@ pub unsafe extern "C" fn iroh_dns_DnsResolver_lookup_endpoint_by_id(this: *const
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_DnsResolver_lookup_endpoint_by_domain_name(this: *const iroh_dns_DnsResolver, a_name: *const awiroh_String, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { (*this).clone() };
+        let a_name = unsafe { (unsafe { &*a_name }).as_str() }.to_owned();
+        crate::rt::spawn(cb, user, async move {
+            let r = (&this).lookup_endpoint_by_domain_name(a_name.as_str()).await;
+            awiroh_Result::new(r.map(|v| iroh_endpoint_info_EndpointInfo_to(v)).map_err(|e| iroh_dns_LookupError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_DnsResolver_clone(this: *const iroh_dns_DnsResolver) -> awiroh_Box<iroh_dns_DnsResolver> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_DnsResolver_default() -> awiroh_Box<iroh_dns_DnsResolver> {
+    crate::rt::sync(|| {
+        let r = <iroh::dns::DnsResolver as Default>::default();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_TxtRecordData_iter(this: *const iroh_dns_TxtRecordData) -> awiroh_Vec<awiroh_Vec<u8>> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.iter();
+        awiroh_Vec::new(r.map(|x| awiroh_Vec::new((x.to_vec()).into_iter().map(|x| x).collect())).collect())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_TxtRecordData_clone(this: *const iroh_dns_TxtRecordData) -> awiroh_Box<iroh_dns_TxtRecordData> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_TxtRecordData_to_string(this: *const iroh_dns_TxtRecordData) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_TxtRecordData_from_0(a_value: *const awiroh_Vec<awiroh_Vec<u8>>) -> awiroh_Box<iroh_dns_TxtRecordData> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { (unsafe { &*a_value }).as_slice() }.iter().map(|x| unsafe { (x).as_slice() }.iter().map(|x| *x).collect::<Box<[_]>>()).collect::<Vec<_>>();
+        let r = <iroh::dns::TxtRecordData as From<_>>::from(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_TxtRecordData_from_1(a_value: *const awiroh_Vec<awiroh_String>) -> awiroh_Box<iroh_dns_TxtRecordData> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { (unsafe { &*a_value }).as_slice() }.iter().map(|x| unsafe { (x).as_str() }.to_owned()).collect::<Vec<_>>();
+        let r = <iroh::dns::TxtRecordData as From<_>>::from(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_SecretKey_public(this: *const iroh_SecretKey) -> iroh_PublicKey {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.public();
+        iroh_PublicKey_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_SecretKey_generate() -> awiroh_Box<iroh_SecretKey> {
+    crate::rt::sync(|| {
+        let r = iroh::SecretKey::generate();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_SecretKey_sign(this: *const iroh_SecretKey, a_msg_ptr: *const u8, a_msg_len: usize) -> iroh_Signature {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let a_msg = unsafe { slice_from_raw(a_msg_ptr, a_msg_len) };
+        let r = this.sign(a_msg);
+        iroh_Signature_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_SecretKey_to_bytes(this: *const iroh_SecretKey) -> awiroh_Vec<u8> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.to_bytes();
+        awiroh_Vec::new(r.to_vec())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_SecretKey_from_bytes(a_bytes_ptr: *const u8) -> awiroh_Box<iroh_SecretKey> {
+    crate::rt::sync(|| {
+        let a_bytes = unsafe { *(a_bytes_ptr as *const [u8; 32]) };
+        let r = iroh::SecretKey::from_bytes(&a_bytes);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_SecretKey_clone(this: *const iroh_SecretKey) -> awiroh_Box<iroh_SecretKey> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_SecretKey_from_str(a_s: *const awiroh_String) -> awiroh_Result<awiroh_Box<iroh_SecretKey>, iroh_KeyParsingError> {
+    crate::rt::sync(|| {
+        let a_s = unsafe { (unsafe { &*a_s }).as_str() }.to_owned();
+        let r = <iroh::SecretKey as std::str::FromStr>::from_str(a_s.as_str());
+        awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| iroh_KeyParsingError_to(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_SecretKey_from_0(a_value_ptr: *const u8) -> awiroh_Box<iroh_SecretKey> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { *(a_value_ptr as *const [u8; 32]) };
+        let r = <iroh::SecretKey as From<_>>::from(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_SecretKey_from_1(a_value_ptr: *const u8) -> awiroh_Box<iroh_SecretKey> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { *(a_value_ptr as *const [u8; 32]) };
+        let r = <iroh::SecretKey as From<_>>::from(&a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_SecretKey_try_from_0(a_value_ptr: *const u8, a_value_len: usize) -> awiroh_Result<awiroh_Box<iroh_SecretKey>, iroh_KeyParsingError> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { slice_from_raw(a_value_ptr, a_value_len) };
+        let r = <iroh::SecretKey as TryFrom<_>>::try_from(a_value);
+        awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| iroh_KeyParsingError_to(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayUrl_signature_canonical(this: *const iroh_RelayUrl) -> awiroh_Option<awiroh_String> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.signature_canonical();
+        awiroh_Option::new((r).map(|x| awiroh_String::new(String::from(x))))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayUrl_clone(this: *const iroh_RelayUrl) -> awiroh_Box<iroh_RelayUrl> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
