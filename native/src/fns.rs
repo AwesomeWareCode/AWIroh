@@ -4515,3 +4515,188 @@ pub unsafe extern "C" fn iroh_RelayUrl_clone(this: *const iroh_RelayUrl) -> awir
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayUrl_to_string(this: *const iroh_RelayUrl) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayUrl_eq(this: *const iroh_RelayUrl, a_other: *mut iroh_RelayUrl) -> bool {
+    crate::rt::sync(|| {
+        let a_other = std::mem::ManuallyDrop::new(awiroh_Box(a_other));
+        let a_other = unsafe { (&*a_other).as_ref() }.clone();
+        let this = unsafe { &*this };
+        let r = PartialEq::eq(this, &a_other);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayUrl_cmp(this: *const iroh_RelayUrl, a_other: *mut iroh_RelayUrl) -> i8 {
+    crate::rt::sync(|| {
+        let a_other = std::mem::ManuallyDrop::new(awiroh_Box(a_other));
+        let a_other = unsafe { (&*a_other).as_ref() }.clone();
+        let this = unsafe { &*this };
+        let r = (Ord::cmp(this, &a_other) as i8);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayUrl_hash(this: *const iroh_RelayUrl) -> u64 {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = { use std::hash::{Hash, Hasher}; let mut h = std::collections::hash_map::DefaultHasher::new(); this.hash(&mut h); h.finish() };
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayUrl_from_0(a_value: *const awiroh_String) -> awiroh_Box<iroh_RelayUrl> {
+    crate::rt::sync(|| {
+        let a_value = url::Url::parse(unsafe { (unsafe { &*a_value }).as_str() }).expect("invalid URL");
+        let r = <iroh::RelayUrl as From<_>>::from(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayUrl_from_str(a_s: *const awiroh_String) -> awiroh_Result<awiroh_Box<iroh_RelayUrl>, awiroh_Box<iroh_RelayUrlParseError>> {
+    crate::rt::sync(|| {
+        let a_s = unsafe { (unsafe { &*a_s }).as_str() }.to_owned();
+        let r = <iroh::RelayUrl as std::str::FromStr>::from_str(a_s.as_str());
+        awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| awiroh_Box::new(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayUrl_from_1(a_value: *mut iroh_RelayUrl) -> awiroh_Box<iroh_RelayUrl> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { *Box::from_raw(a_value) };
+        let r = <iroh::RelayUrl as From<_>>::from(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayUrlParseError_from_0(a_value: *mut iroh_RelayUrlParseError) -> awiroh_Box<iroh_RelayUrlParseError> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { *Box::from_raw(a_value) };
+        let r = <iroh::RelayUrlParseError as From<_>>::from(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayUrlParseError_to_string(this: *const iroh_RelayUrlParseError) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_SignatureError_new() -> awiroh_Box<iroh_SignatureError> {
+    crate::rt::sync(|| {
+        let r = iroh::SignatureError::new();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_SignatureError_from_0(a_value: *mut iroh_SignatureError) -> awiroh_Box<iroh_SignatureError> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { *Box::from_raw(a_value) };
+        let r = <iroh::SignatureError as From<_>>::from(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_SignatureError_to_string(this: *const iroh_SignatureError) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayMap_empty() -> awiroh_Box<iroh_RelayMap> {
+    crate::rt::sync(|| {
+        let r = iroh::RelayMap::empty();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayMap_try_from_iter(a_urls: *const awiroh_Vec<awiroh_String>) -> awiroh_Result<awiroh_Box<iroh_RelayMap>, awiroh_Box<iroh_RelayUrlParseError>> {
+    crate::rt::sync(|| {
+        let a_urls = unsafe { (unsafe { &*a_urls }).as_slice() }.iter().map(|x| unsafe { (x).as_str() }.to_owned()).collect::<Vec<_>>();
+        let r = iroh::RelayMap::try_from_iter(a_urls.iter().map(|x| x.as_str()));
+        awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| awiroh_Box::new(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayMap_contains(this: *const iroh_RelayMap, a_url: *const iroh_RelayUrl) -> bool {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let a_url = unsafe { &*a_url };
+        let r = this.contains(a_url);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayMap_get(this: *const iroh_RelayMap, a_url: *const iroh_RelayUrl) -> awiroh_Option<iroh_RelayConfig> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let a_url = unsafe { &*a_url };
+        let r = this.get(a_url);
+        awiroh_Option::new((r).map(|x| iroh_RelayConfig_to((*x).clone())))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayMap_len(this: *const iroh_RelayMap) -> usize {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.len();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayMap_is_empty(this: *const iroh_RelayMap) -> bool {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.is_empty();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayMap_remove(this: *const iroh_RelayMap, a_url: *const iroh_RelayUrl) -> awiroh_Option<iroh_RelayConfig> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let a_url = unsafe { &*a_url };
+        let r = this.remove(a_url);
+        awiroh_Option::new((r).map(|x| iroh_RelayConfig_to((*x).clone())))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayMap_extend(this: *const iroh_RelayMap, a_other: *const iroh_RelayMap) {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let a_other = unsafe { &*a_other };
+        this.extend(a_other);
+    })
+}
+
