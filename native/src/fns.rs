@@ -3970,3 +3970,184 @@ pub unsafe extern "C" fn iroh_dns_StaggeredError_to_string(this: *const iroh_dns
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_Builder_with_system_defaults(this: *mut iroh_dns_Builder) -> awiroh_Box<iroh_dns_Builder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let r = this.with_system_defaults();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_Builder_with_nameserver(this: *mut iroh_dns_Builder, a_addr: std_net_SocketAddr, a_protocol: iroh_dns_DnsProtocol) -> awiroh_Box<iroh_dns_Builder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_addr = socket_addr_from_ffi(&a_addr);
+        let a_protocol = iroh_dns_DnsProtocol_from(&a_protocol);
+        let r = this.with_nameserver(a_addr, a_protocol);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_Builder_with_nameservers(this: *mut iroh_dns_Builder, a_nameservers: *const awiroh_Vec<awiroh_Tuple2<std_net_SocketAddr, iroh_dns_DnsProtocol>>) -> awiroh_Box<iroh_dns_Builder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_nameservers = unsafe { (unsafe { &*a_nameservers }).as_slice() }.iter().map(|x| (socket_addr_from_ffi(&x._0), iroh_dns_DnsProtocol_from(&x._1))).collect::<Vec<_>>();
+        let r = this.with_nameservers(a_nameservers);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_Builder_add_nameserver_config(this: *mut iroh_dns_Builder, a_nameserver: *mut iroh_dns_NameserverConfig) -> awiroh_Box<iroh_dns_Builder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_nameserver = unsafe { *Box::from_raw(a_nameserver) };
+        let r = this.add_nameserver_config(a_nameserver);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_Builder_add_nameserver_configs(this: *mut iroh_dns_Builder, a_nameservers: *const awiroh_Vec<awiroh_Box<iroh_dns_NameserverConfig>>) -> awiroh_Box<iroh_dns_Builder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_nameservers = unsafe { (unsafe { &*a_nameservers }).as_slice() }.iter().map(|x| unsafe { (x).as_ref() }.clone()).collect::<Vec<_>>();
+        let r = this.add_nameserver_configs(a_nameservers);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_Builder_with_fallback_mode(this: *mut iroh_dns_Builder, a_mode: iroh_dns_FallbackMode) -> awiroh_Box<iroh_dns_Builder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_mode = iroh_dns_FallbackMode_from(&a_mode);
+        let r = this.with_fallback_mode(a_mode);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_Builder_disable_fallback(this: *mut iroh_dns_Builder) -> awiroh_Box<iroh_dns_Builder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let r = this.disable_fallback();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_Builder_fallback_nameserver_configs(this: *mut iroh_dns_Builder, a_nameservers: *const awiroh_Vec<awiroh_Box<iroh_dns_NameserverConfig>>) -> awiroh_Box<iroh_dns_Builder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_nameservers = unsafe { (unsafe { &*a_nameservers }).as_slice() }.iter().map(|x| unsafe { (x).as_ref() }.clone()).collect::<Vec<_>>();
+        let r = this.fallback_nameserver_configs(a_nameservers);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_Builder_build(this: *mut iroh_dns_Builder) -> awiroh_Box<iroh_dns_DnsResolver> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let r = this.build();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_Builder_clone(this: *const iroh_dns_Builder) -> awiroh_Box<iroh_dns_Builder> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_Builder_default() -> awiroh_Box<iroh_dns_Builder> {
+    crate::rt::sync(|| {
+        let r = <iroh::dns::Builder as Default>::default();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_NameserverConfig_udp(a_addr: std_net_IpAddr) -> awiroh_Box<iroh_dns_NameserverConfig> {
+    crate::rt::sync(|| {
+        let a_addr = ip_addr_from_ffi(&a_addr);
+        let r = iroh::dns::NameserverConfig::udp(a_addr);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_NameserverConfig_tcp(a_addr: std_net_IpAddr) -> awiroh_Box<iroh_dns_NameserverConfig> {
+    crate::rt::sync(|| {
+        let a_addr = ip_addr_from_ffi(&a_addr);
+        let r = iroh::dns::NameserverConfig::tcp(a_addr);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_NameserverConfig_tls(a_addr: std_net_IpAddr) -> awiroh_Box<iroh_dns_NameserverConfig> {
+    crate::rt::sync(|| {
+        let a_addr = ip_addr_from_ffi(&a_addr);
+        let r = iroh::dns::NameserverConfig::tls(a_addr);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_NameserverConfig_https(a_addr: std_net_IpAddr) -> awiroh_Box<iroh_dns_NameserverConfig> {
+    crate::rt::sync(|| {
+        let a_addr = ip_addr_from_ffi(&a_addr);
+        let r = iroh::dns::NameserverConfig::https(a_addr);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_NameserverConfig_with_port(this: *mut iroh_dns_NameserverConfig, a_port: u16) -> awiroh_Box<iroh_dns_NameserverConfig> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_port = *&a_port;
+        let r = this.with_port(a_port);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_NameserverConfig_with_tls_server_name(this: *mut iroh_dns_NameserverConfig, a_server_name: *const awiroh_String) -> awiroh_Box<iroh_dns_NameserverConfig> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_server_name = unsafe { (unsafe { &*a_server_name }).as_str() }.to_owned();
+        let r = this.with_tls_server_name(a_server_name);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_NameserverConfig_clone(this: *const iroh_dns_NameserverConfig) -> awiroh_Box<iroh_dns_NameserverConfig> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_NameserverConfig_eq(this: *const iroh_dns_NameserverConfig, a_other: *mut iroh_dns_NameserverConfig) -> bool {
+    crate::rt::sync(|| {
+        let a_other = std::mem::ManuallyDrop::new(awiroh_Box(a_other));
+        let a_other = unsafe { (&*a_other).as_ref() }.clone();
+        let this = unsafe { &*this };
+        let r = PartialEq::eq(this, &a_other);
+        r
+    })
+}
+
