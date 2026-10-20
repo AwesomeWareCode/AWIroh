@@ -3607,3 +3607,185 @@ pub unsafe extern "C" fn iroh_endpoint_Endpoint_address_lookup(this: *const iroh
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_metrics(this: *const iroh_endpoint_Endpoint) -> iroh_metrics_EndpointMetrics {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.metrics();
+        iroh_metrics_EndpointMetrics_to(r.clone())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_remote_info(this: *const iroh_endpoint_Endpoint, a_endpoint_id: iroh_PublicKey, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { (*this).clone() };
+        let a_endpoint_id = iroh_PublicKey_from(&a_endpoint_id);
+        crate::rt::spawn(cb, user, async move {
+            let r = (&this).remote_info(a_endpoint_id).await;
+            match r { Some(x) => awiroh_Box::new(x), None => awiroh_Box::null() }
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_network_change(this: *const iroh_endpoint_Endpoint, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { (*this).clone() };
+        crate::rt::spawn(cb, user, async move {
+            let r = (&this).network_change().await;
+            let _ = r; awiroh_Unit::default()
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_set_user_data_for_address_lookup(this: *const iroh_endpoint_Endpoint, a_user_data: *mut iroh_endpoint_info_UserData) {
+    crate::rt::sync(|| {
+        let a_user_data = std::mem::ManuallyDrop::new(awiroh_Box(a_user_data));
+        let a_user_data = if (&*a_user_data).is_null() { None } else { Some(unsafe { (&*a_user_data).as_ref() }.clone()) };
+        let this = unsafe { &*this };
+        this.set_user_data_for_address_lookup(a_user_data);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_close(this: *const iroh_endpoint_Endpoint, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { (*this).clone() };
+        crate::rt::spawn(cb, user, async move {
+            let r = (&this).close().await;
+            let _ = r; awiroh_Unit::default()
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_is_closed(this: *const iroh_endpoint_Endpoint) -> bool {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.is_closed();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_closed(this: *const iroh_endpoint_Endpoint) -> awiroh_Box<iroh_endpoint_EndpointClosed> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.closed();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_create_server_config_builder(this: *const iroh_endpoint_Endpoint, a_alpns: *const awiroh_Vec<awiroh_Vec<u8>>) -> awiroh_Box<iroh_endpoint_ServerConfigBuilder> {
+    crate::rt::sync(|| {
+        let a_alpns = unsafe { (unsafe { &*a_alpns }).as_slice() }.iter().map(|x| unsafe { (x).as_slice() }.iter().map(|x| *x).collect::<Vec<_>>()).collect::<Vec<_>>();
+        let this = unsafe { &*this };
+        let r = this.create_server_config_builder(a_alpns);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_clone(this: *const iroh_endpoint_Endpoint) -> awiroh_Box<iroh_endpoint_Endpoint> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ConnectOptions_new() -> awiroh_Box<iroh_endpoint_ConnectOptions> {
+    crate::rt::sync(|| {
+        let r = iroh::endpoint::ConnectOptions::new();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ConnectOptions_with_transport_config(this: *mut iroh_endpoint_ConnectOptions, a_transport_config: *mut iroh_endpoint_QuicTransportConfig) -> awiroh_Box<iroh_endpoint_ConnectOptions> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_transport_config = unsafe { *Box::from_raw(a_transport_config) };
+        let r = this.with_transport_config(a_transport_config);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ConnectOptions_with_additional_alpns(this: *mut iroh_endpoint_ConnectOptions, a_alpns: *const awiroh_Vec<awiroh_Vec<u8>>) -> awiroh_Box<iroh_endpoint_ConnectOptions> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_alpns = unsafe { (unsafe { &*a_alpns }).as_slice() }.iter().map(|x| unsafe { (x).as_slice() }.iter().map(|x| *x).collect::<Vec<_>>()).collect::<Vec<_>>();
+        let r = this.with_additional_alpns(a_alpns);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ConnectOptions_default() -> awiroh_Box<iroh_endpoint_ConnectOptions> {
+    crate::rt::sync(|| {
+        let r = <iroh::endpoint::ConnectOptions as Default>::default();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ConnectOptions_clone(this: *const iroh_endpoint_ConnectOptions) -> awiroh_Box<iroh_endpoint_ConnectOptions> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_EndpointClosed_await(this: *mut iroh_endpoint_EndpointClosed, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        crate::rt::spawn(cb, user, async move {
+            let r = this.await;
+            let _ = r; awiroh_Unit::default()
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RelayStatus_url(this: *const iroh_endpoint_RelayStatus) -> awiroh_Box<iroh_RelayUrl> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.url();
+        awiroh_Box::new(r.clone())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RelayStatus_is_connected(this: *const iroh_endpoint_RelayStatus) -> bool {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.is_connected();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RelayStatus_last_error(this: *const iroh_endpoint_RelayStatus) -> awiroh_Option<awiroh_String> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.last_error();
+        awiroh_Option::new(r.map(|x| awiroh_String::new((x.clone()).to_string())))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RelayStatus_auth_denied_reason(this: *const iroh_endpoint_RelayStatus) -> awiroh_Option<awiroh_String> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.auth_denied_reason();
+        awiroh_Option::new(r.map(|x| awiroh_String::new(String::from(x))))
+    })
+}
+
