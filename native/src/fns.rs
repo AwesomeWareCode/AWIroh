@@ -3789,3 +3789,184 @@ pub unsafe extern "C" fn iroh_endpoint_RelayStatus_auth_denied_reason(this: *con
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RelayStatus_is_protocol_incompatible(this: *const iroh_endpoint_RelayStatus) -> bool {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.is_protocol_incompatible();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RelayStatus_clone(this: *const iroh_endpoint_RelayStatus) -> awiroh_Box<iroh_endpoint_RelayStatus> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RelayStatus_eq(this: *const iroh_endpoint_RelayStatus, a_other: *mut iroh_endpoint_RelayStatus) -> bool {
+    crate::rt::sync(|| {
+        let a_other = std::mem::ManuallyDrop::new(awiroh_Box(a_other));
+        let a_other = unsafe { (&*a_other).as_ref() }.clone();
+        let this = unsafe { &*this };
+        let r = PartialEq::eq(this, &a_other);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_protocol_Router_builder(a_endpoint: *mut iroh_endpoint_Endpoint) -> awiroh_Box<iroh_protocol_RouterBuilder> {
+    crate::rt::sync(|| {
+        let a_endpoint = unsafe { *Box::from_raw(a_endpoint) };
+        let r = iroh::protocol::Router::builder(a_endpoint);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_protocol_Router_endpoint(this: *const iroh_protocol_Router) -> awiroh_Box<iroh_endpoint_Endpoint> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.endpoint();
+        awiroh_Box::new(r.clone())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_protocol_Router_is_shutdown(this: *const iroh_protocol_Router) -> bool {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.is_shutdown();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_protocol_Router_shutdown(this: *const iroh_protocol_Router, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { (*this).clone() };
+        crate::rt::spawn(cb, user, async move {
+            let r = (&this).shutdown().await;
+            awiroh_Result::new(r.map(|v| awiroh_Unit::default()).map_err(|e| awiroh_String::new((e).to_string())))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_protocol_Router_clone(this: *const iroh_protocol_Router) -> awiroh_Box<iroh_protocol_Router> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_protocol_RouterBuilder_new(a_endpoint: *mut iroh_endpoint_Endpoint) -> awiroh_Box<iroh_protocol_RouterBuilder> {
+    crate::rt::sync(|| {
+        let a_endpoint = unsafe { *Box::from_raw(a_endpoint) };
+        let r = iroh::protocol::RouterBuilder::new(a_endpoint);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_protocol_RouterBuilder_incoming_filter(this: *mut iroh_protocol_RouterBuilder, a_filter: *const crate::traits::awiroh_Closure_iroh_protocol_RouterBuilder_incoming_filter_filter_VTable) -> awiroh_Box<iroh_protocol_RouterBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_filter = crate::traits::awiroh_Closure_iroh_protocol_RouterBuilder_incoming_filter_filter(unsafe { *a_filter });
+        let r = this.incoming_filter(std::sync::Arc::new(move |a0: &iroh::endpoint::Incoming| a_filter.call(a0)));
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_protocol_RouterBuilder_accept_ProtocolHandlerAdapter(this: *mut iroh_protocol_RouterBuilder, a_alpn_ptr: *const u8, a_alpn_len: usize, a_handler: *const crate::traits::iroh_protocol_ProtocolHandler_VTable) -> awiroh_Box<iroh_protocol_RouterBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_handler = crate::traits::iroh_protocol_ProtocolHandler_Adapter(unsafe { *a_handler });
+        let a_alpn = unsafe { slice_from_raw(a_alpn_ptr, a_alpn_len) };
+        let r = this.accept(a_alpn, Box::new(a_handler) as Box<dyn iroh::protocol::DynProtocolHandler>);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_protocol_RouterBuilder_accept_ClientHost(this: *mut iroh_protocol_RouterBuilder, a_alpn_ptr: *const u8, a_alpn_len: usize, a_handler: *mut iroh_services_ClientHost) -> awiroh_Box<iroh_protocol_RouterBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_handler = unsafe { *Box::from_raw(a_handler) };
+        let a_alpn = unsafe { slice_from_raw(a_alpn_ptr, a_alpn_len) };
+        let r = this.accept(a_alpn, Box::new(a_handler) as Box<dyn iroh::protocol::DynProtocolHandler>);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_protocol_RouterBuilder_endpoint(this: *const iroh_protocol_RouterBuilder) -> awiroh_Box<iroh_endpoint_Endpoint> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.endpoint();
+        awiroh_Box::new(r.clone())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_protocol_RouterBuilder_spawn(this: *mut iroh_protocol_RouterBuilder) -> awiroh_Box<iroh_protocol_Router> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let r = this.spawn();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_unstable_net_report_RelayLatencies_iter(this: *const iroh_unstable_net_report_RelayLatencies) -> awiroh_Vec<awiroh_Tuple3<iroh_unstable_net_report_Probe, awiroh_Box<iroh_RelayUrl>, std_time_Duration>> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.iter();
+        awiroh_Vec::new(r.map(|x| { let (t0, t1, t2) = x; awiroh_Tuple3 { _0: iroh_unstable_net_report_Probe_to(t0), _1: awiroh_Box::new(t1.clone()), _2: duration_to_ffi(t2) } }).collect())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_unstable_net_report_RelayLatencies_default() -> awiroh_Box<iroh_unstable_net_report_RelayLatencies> {
+    crate::rt::sync(|| {
+        let r = <iroh::unstable_net_report::RelayLatencies as Default>::default();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_unstable_net_report_RelayLatencies_eq(this: *const iroh_unstable_net_report_RelayLatencies, a_other: *mut iroh_unstable_net_report_RelayLatencies) -> bool {
+    crate::rt::sync(|| {
+        let a_other = std::mem::ManuallyDrop::new(awiroh_Box(a_other));
+        let a_other = unsafe { (&*a_other).as_ref() }.clone();
+        let this = unsafe { &*this };
+        let r = PartialEq::eq(this, &a_other);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_unstable_net_report_RelayLatencies_clone(this: *const iroh_unstable_net_report_RelayLatencies) -> awiroh_Box<iroh_unstable_net_report_RelayLatencies> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_StaggeredError_to_string(this: *const iroh_dns_StaggeredError) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
