@@ -5607,3 +5607,188 @@ pub unsafe extern "C" fn iroh_endpoint_Cubic_Controller_clone_box(this: *const i
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Cubic_Controller_initial_window(this: *const iroh_endpoint_Cubic) -> u64 {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = <noq_proto::congestion::Cubic as noq_proto::congestion::Controller>::initial_window(this);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_NewRenoConfig_initial_window(this: *mut iroh_endpoint_NewRenoConfig, a_value: u64) -> awiroh_Box<iroh_endpoint_NewRenoConfig> {
+    crate::rt::sync(|| {
+        let a_value = *&a_value;
+        let this = unsafe { &mut *this };
+        let r = this.initial_window(a_value);
+        awiroh_Box::new(r.clone())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_NewRenoConfig_loss_reduction_factor(this: *mut iroh_endpoint_NewRenoConfig, a_value: f32) -> awiroh_Box<iroh_endpoint_NewRenoConfig> {
+    crate::rt::sync(|| {
+        let a_value = *&a_value;
+        let this = unsafe { &mut *this };
+        let r = this.loss_reduction_factor(a_value);
+        awiroh_Box::new(r.clone())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_NewRenoConfig_clone(this: *const iroh_endpoint_NewRenoConfig) -> awiroh_Box<iroh_endpoint_NewRenoConfig> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_NewRenoConfig_default() -> awiroh_Box<iroh_endpoint_NewRenoConfig> {
+    crate::rt::sync(|| {
+        let r = <noq_proto::congestion::NewRenoConfig as Default>::default();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_NewRenoConfig_ControllerFactory_build(this: *mut iroh_endpoint_NewRenoConfig, a_now: std_time_Duration, a_current_mtu: u16) -> awiroh_Box<iroh_endpoint_DynController> {
+    crate::rt::sync(|| {
+        let this = std::sync::Arc::new(unsafe { (*this).clone() });
+        let a_now = instant_from_ffi(&a_now);
+        let a_current_mtu = *&a_current_mtu;
+        let r = <noq_proto::congestion::NewRenoConfig as noq_proto::congestion::ControllerFactory>::build(this, a_now, a_current_mtu);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_NewReno_new(a_config: *const iroh_endpoint_NewRenoConfig, a_now: std_time_Duration, a_current_mtu: u16) -> awiroh_Box<iroh_endpoint_NewReno> {
+    crate::rt::sync(|| {
+        let a_config = std::sync::Arc::new(unsafe { (*a_config).clone() });
+        let a_now = instant_from_ffi(&a_now);
+        let a_current_mtu = *&a_current_mtu;
+        let r = noq_proto::congestion::NewReno::new(a_config, a_now, a_current_mtu);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_NewReno_clone(this: *const iroh_endpoint_NewReno) -> awiroh_Box<iroh_endpoint_NewReno> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_NewReno_Controller_on_sent(this: *mut iroh_endpoint_NewReno, a_now: std_time_Duration, a_bytes: u64, a_largest_pn: u64) {
+    crate::rt::sync(|| {
+        let a_now = instant_from_ffi(&a_now);
+        let a_bytes = *&a_bytes;
+        let a_largest_pn = *&a_largest_pn;
+        let this = unsafe { &mut *this };
+        <noq_proto::congestion::NewReno as noq_proto::congestion::Controller>::on_sent(this, a_now, a_bytes, a_largest_pn);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_NewReno_Controller_on_packet_sent(this: *mut iroh_endpoint_NewReno, a_now: std_time_Duration, a_bytes: u16, a_pn: u64) {
+    crate::rt::sync(|| {
+        let a_now = instant_from_ffi(&a_now);
+        let a_bytes = *&a_bytes;
+        let a_pn = *&a_pn;
+        let this = unsafe { &mut *this };
+        <noq_proto::congestion::NewReno as noq_proto::congestion::Controller>::on_packet_sent(this, a_now, a_bytes, a_pn);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_NewReno_Controller_on_cwnd_limited(this: *mut iroh_endpoint_NewReno) {
+    crate::rt::sync(|| {
+        let this = unsafe { &mut *this };
+        <noq_proto::congestion::NewReno as noq_proto::congestion::Controller>::on_cwnd_limited(this);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_NewReno_Controller_on_ack(this: *mut iroh_endpoint_NewReno, a_now: std_time_Duration, a_sent: std_time_Duration, a_bytes: u64, a_pn: u64, a_app_limited: bool, a_rtt: *const iroh_endpoint_RttEstimator) {
+    crate::rt::sync(|| {
+        let a_now = instant_from_ffi(&a_now);
+        let a_sent = instant_from_ffi(&a_sent);
+        let a_bytes = *&a_bytes;
+        let a_pn = *&a_pn;
+        let a_app_limited = *&a_app_limited;
+        let this = unsafe { &mut *this };
+        let a_rtt = unsafe { &*a_rtt };
+        <noq_proto::congestion::NewReno as noq_proto::congestion::Controller>::on_ack(this, a_now, a_sent, a_bytes, a_pn, a_app_limited, a_rtt);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_NewReno_Controller_on_end_acks(this: *mut iroh_endpoint_NewReno, a_now: std_time_Duration, a_in_flight: u64, a_app_limited: bool, a_largest_packet_num_acked: awiroh_Option<u64>) {
+    crate::rt::sync(|| {
+        let a_now = instant_from_ffi(&a_now);
+        let a_in_flight = *&a_in_flight;
+        let a_app_limited = *&a_app_limited;
+        let a_largest_packet_num_acked = unsafe { (&a_largest_packet_num_acked).as_option() }.map(|x| *x);
+        let this = unsafe { &mut *this };
+        <noq_proto::congestion::NewReno as noq_proto::congestion::Controller>::on_end_acks(this, a_now, a_in_flight, a_app_limited, a_largest_packet_num_acked);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_NewReno_Controller_on_congestion_event(this: *mut iroh_endpoint_NewReno, a_now: std_time_Duration, a_sent: std_time_Duration, a_is_persistent_congestion: bool, a_is_ecn: bool, a_lost_bytes: u64, a_largest_lost_pn: u64) {
+    crate::rt::sync(|| {
+        let a_now = instant_from_ffi(&a_now);
+        let a_sent = instant_from_ffi(&a_sent);
+        let a_is_persistent_congestion = *&a_is_persistent_congestion;
+        let a_is_ecn = *&a_is_ecn;
+        let a_lost_bytes = *&a_lost_bytes;
+        let a_largest_lost_pn = *&a_largest_lost_pn;
+        let this = unsafe { &mut *this };
+        <noq_proto::congestion::NewReno as noq_proto::congestion::Controller>::on_congestion_event(this, a_now, a_sent, a_is_persistent_congestion, a_is_ecn, a_lost_bytes, a_largest_lost_pn);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_NewReno_Controller_on_packet_lost(this: *mut iroh_endpoint_NewReno, a_lost_bytes: u16, a_pn: u64, a_now: std_time_Duration) {
+    crate::rt::sync(|| {
+        let a_lost_bytes = *&a_lost_bytes;
+        let a_pn = *&a_pn;
+        let a_now = instant_from_ffi(&a_now);
+        let this = unsafe { &mut *this };
+        <noq_proto::congestion::NewReno as noq_proto::congestion::Controller>::on_packet_lost(this, a_lost_bytes, a_pn, a_now);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_NewReno_Controller_on_spurious_congestion_event(this: *mut iroh_endpoint_NewReno) {
+    crate::rt::sync(|| {
+        let this = unsafe { &mut *this };
+        <noq_proto::congestion::NewReno as noq_proto::congestion::Controller>::on_spurious_congestion_event(this);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_NewReno_Controller_on_mtu_update(this: *mut iroh_endpoint_NewReno, a_new_mtu: u16) {
+    crate::rt::sync(|| {
+        let a_new_mtu = *&a_new_mtu;
+        let this = unsafe { &mut *this };
+        <noq_proto::congestion::NewReno as noq_proto::congestion::Controller>::on_mtu_update(this, a_new_mtu);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_NewReno_Controller_on_ack_frequency_update(this: *mut iroh_endpoint_NewReno, a_ack_eliciting_threshold: u64, a_requested_max_ack_delay: std_time_Duration) {
+    crate::rt::sync(|| {
+        let a_ack_eliciting_threshold = *&a_ack_eliciting_threshold;
+        let a_requested_max_ack_delay = duration_from_ffi(&a_requested_max_ack_delay);
+        let this = unsafe { &mut *this };
+        <noq_proto::congestion::NewReno as noq_proto::congestion::Controller>::on_ack_frequency_update(this, a_ack_eliciting_threshold, a_requested_max_ack_delay);
+    })
+}
+
