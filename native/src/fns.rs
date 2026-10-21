@@ -4880,3 +4880,182 @@ pub unsafe extern "C" fn iroh_services_api_secret_ApiSecret_clone(this: *const i
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_api_secret_ApiSecret_to_string(this: *const iroh_services_api_secret_ApiSecret) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_api_secret_ApiSecret_from_str(a_s: *const awiroh_String) -> awiroh_Result<awiroh_Box<iroh_services_api_secret_ApiSecret>, awiroh_String> {
+    crate::rt::sync(|| {
+        let a_s = unsafe { (unsafe { &*a_s }).as_str() }.to_owned();
+        let r = <iroh_services::api_secret::ApiSecret as std::str::FromStr>::from_str(a_s.as_str());
+        awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| awiroh_String::new((e).to_string())))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_caps_Caps_client() -> awiroh_Box<iroh_services_caps_Caps> {
+    crate::rt::sync(|| {
+        let r = iroh_services::caps::Caps::client();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_caps_Caps_relay_use() -> awiroh_Box<iroh_services_caps_Caps> {
+    crate::rt::sync(|| {
+        let r = iroh_services::caps::Caps::relay_use();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_caps_Caps_net_diagnostics_get_any() -> awiroh_Box<iroh_services_caps_Caps> {
+    crate::rt::sync(|| {
+        let r = iroh_services::caps::Caps::net_diagnostics_get_any();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_caps_Caps_eq(this: *const iroh_services_caps_Caps, a_other: *mut iroh_services_caps_Caps) -> bool {
+    crate::rt::sync(|| {
+        let a_other = std::mem::ManuallyDrop::new(awiroh_Box(a_other));
+        let a_other = unsafe { (&*a_other).as_ref() }.clone();
+        let this = unsafe { &*this };
+        let r = PartialEq::eq(this, &a_other);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_caps_Caps_clone(this: *const iroh_services_caps_Caps) -> awiroh_Box<iroh_services_caps_Caps> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_caps_OpenSshKeyError_new(a_reason: *const awiroh_String) -> awiroh_Box<iroh_services_caps_OpenSshKeyError> {
+    crate::rt::sync(|| {
+        let a_reason = unsafe { (unsafe { &*a_reason }).as_str() }.to_owned();
+        let r = iroh_services::caps::OpenSshKeyError::new(Box::leak(a_reason.into_boxed_str()));
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_caps_OpenSshKeyError_from_0(a_value: *mut iroh_services_caps_OpenSshKeyError) -> awiroh_Box<iroh_services_caps_OpenSshKeyError> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { *Box::from_raw(a_value) };
+        let r = <iroh_services::caps::OpenSshKeyError as From<_>>::from(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_caps_OpenSshKeyError_from_1(a_value: *mut iroh_services_caps_OpenSshKeyError) -> awiroh_Box<iroh_services_caps_OpenSshKeyError> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { *Box::from_raw(a_value) };
+        let r = <iroh_services::caps::OpenSshKeyError as From<_>>::from(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_caps_OpenSshKeyError_to_string(this: *const iroh_services_caps_OpenSshKeyError) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_ClientHost_new(a_endpoint: *const iroh_endpoint_Endpoint) -> awiroh_Box<iroh_services_ClientHost> {
+    crate::rt::sync(|| {
+        let a_endpoint = unsafe { &*a_endpoint };
+        let r = iroh_services::ClientHost::new(a_endpoint);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_ApiToken_encode(this: *const iroh_services_ApiToken) -> awiroh_Vec<u8> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.encode();
+        awiroh_Vec::new((r).into_iter().map(|x| x).collect())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_ApiToken_clone(this: *const iroh_services_ApiToken) -> awiroh_Box<iroh_services_ApiToken> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_ApiToken_eq(this: *const iroh_services_ApiToken, a_other: *mut iroh_services_ApiToken) -> bool {
+    crate::rt::sync(|| {
+        let a_other = std::mem::ManuallyDrop::new(awiroh_Box(a_other));
+        let a_other = unsafe { (&*a_other).as_ref() }.clone();
+        let this = unsafe { &*this };
+        let r = PartialEq::eq(this, &a_other);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_Client_builder(a_endpoint: *const iroh_endpoint_Endpoint) -> awiroh_Box<iroh_services_ClientBuilder> {
+    crate::rt::sync(|| {
+        let a_endpoint = unsafe { &*a_endpoint };
+        let r = iroh_services::Client::builder(a_endpoint);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_Client_name(this: *const iroh_services_Client, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { (*this).clone() };
+        crate::rt::spawn(cb, user, async move {
+            let r = (&this).name().await;
+            awiroh_Result::new(r.map(|v| awiroh_Option::new((v).map(|x| awiroh_String::new(String::from(x))))).map_err(|e| iroh_services_Error_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_Client_group(this: *const iroh_services_Client, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { (*this).clone() };
+        crate::rt::spawn(cb, user, async move {
+            let r = (&this).group().await;
+            awiroh_Result::new(r.map(|v| awiroh_Option::new((v).map(|x| awiroh_String::new(String::from(x))))).map_err(|e| iroh_services_Error_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_Client_set_name(this: *const iroh_services_Client, a_name: *const awiroh_String, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { (*this).clone() };
+        let a_name = unsafe { (unsafe { &*a_name }).as_str() }.to_owned();
+        crate::rt::spawn(cb, user, async move {
+            let r = (&this).set_name(a_name).await;
+            awiroh_Result::new(r.map(|v| awiroh_Unit::default()).map_err(|e| iroh_services_Error_to(e)))
+        })
+    })
+}
+
