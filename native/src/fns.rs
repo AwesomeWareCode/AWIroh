@@ -5240,3 +5240,187 @@ pub unsafe extern "C" fn iroh_services_ClientBuilder_api_secret_from_str(this: *
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_ClientBuilder_api_secret(this: *mut iroh_services_ClientBuilder, a_ticket: *mut iroh_services_api_secret_ApiSecret) -> awiroh_Box<iroh_services_ClientBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_ticket = unsafe { *Box::from_raw(a_ticket) };
+        let r = this.api_secret(a_ticket);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_ClientBuilder_ssh_key(this: *mut iroh_services_ClientBuilder, a_pem: *const awiroh_String) -> awiroh_Result<awiroh_Box<iroh_services_ClientBuilder>, iroh_services_BuildError> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_pem = unsafe { (unsafe { &*a_pem }).as_str() }.to_owned();
+        let r = this.ssh_key(a_pem.as_str());
+        awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| iroh_services_BuildError_to(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_ClientBuilder_remote(this: *mut iroh_services_ClientBuilder, a_remote: *const iroh_EndpointAddr) -> awiroh_Box<iroh_services_ClientBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_remote = iroh_EndpointAddr_from(unsafe { &*a_remote });
+        let r = this.remote(a_remote);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_ClientBuilder_build(this: *mut iroh_services_ClientBuilder, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        crate::rt::spawn(cb, user, async move {
+            let r = this.build().await;
+            awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| iroh_services_BuildError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_IrohServicesPreset_builder() -> awiroh_Box<iroh_services_PresetBuilder> {
+    crate::rt::sync(|| {
+        let r = iroh_services::IrohServicesPreset::builder();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_IrohServicesPreset_api_secret(this: *const iroh_services_IrohServicesPreset) -> awiroh_Box<iroh_services_api_secret_ApiSecret> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.api_secret();
+        awiroh_Box::new(r.clone())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_IrohServicesPreset_client_builder(this: *const iroh_services_IrohServicesPreset, a_endpoint: *const iroh_endpoint_Endpoint) -> awiroh_Box<iroh_services_ClientBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let a_endpoint = unsafe { &*a_endpoint };
+        let r = this.client_builder(a_endpoint);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_IrohServicesPreset_clone(this: *const iroh_services_IrohServicesPreset) -> awiroh_Box<iroh_services_IrohServicesPreset> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_IrohServicesPreset_Preset_apply(this: *mut iroh_services_IrohServicesPreset, a_builder: *mut iroh_endpoint_Builder) -> awiroh_Box<iroh_endpoint_Builder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_builder = unsafe { *Box::from_raw(a_builder) };
+        let r = <iroh_services::IrohServicesPreset as iroh::endpoint::presets::Preset>::apply(this, a_builder);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_PresetBuilder_secret_key(this: *mut iroh_services_PresetBuilder, a_secret_key: *mut iroh_SecretKey) -> awiroh_Box<iroh_services_PresetBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_secret_key = unsafe { *Box::from_raw(a_secret_key) };
+        let r = this.secret_key(a_secret_key);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_PresetBuilder_relays(this: *mut iroh_services_PresetBuilder, a_relays: *const awiroh_Vec<awiroh_String>) -> awiroh_Result<awiroh_Box<iroh_services_PresetBuilder>, iroh_services_PresetError> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_relays = unsafe { (unsafe { &*a_relays }).as_slice() }.iter().map(|x| unsafe { (x).as_str() }.to_owned()).collect::<Vec<_>>();
+        let r = this.relays(a_relays);
+        awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| iroh_services_PresetError_to(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_PresetBuilder_relay_mode(this: *mut iroh_services_PresetBuilder, a_mode: *const iroh_endpoint_RelayMode) -> awiroh_Box<iroh_services_PresetBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_mode = iroh_endpoint_RelayMode_from(unsafe { &*a_mode });
+        let r = this.relay_mode(a_mode);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_PresetBuilder_relay_map(this: *mut iroh_services_PresetBuilder, a_map: *mut iroh_RelayMap) -> awiroh_Box<iroh_services_PresetBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_map = unsafe { *Box::from_raw(a_map) };
+        let r = this.relay_map(a_map);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_PresetBuilder_api_secret_from_env(this: *mut iroh_services_PresetBuilder) -> awiroh_Result<awiroh_Box<iroh_services_PresetBuilder>, iroh_services_PresetError> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let r = this.api_secret_from_env();
+        awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| iroh_services_PresetError_to(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_PresetBuilder_api_secret_from_str(this: *mut iroh_services_PresetBuilder, a_secret_key: *const awiroh_String) -> awiroh_Result<awiroh_Box<iroh_services_PresetBuilder>, iroh_services_PresetError> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_secret_key = unsafe { (unsafe { &*a_secret_key }).as_str() }.to_owned();
+        let r = this.api_secret_from_str(a_secret_key.as_str());
+        awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| iroh_services_PresetError_to(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_PresetBuilder_api_secret(this: *mut iroh_services_PresetBuilder, a_api_secret: *mut iroh_services_api_secret_ApiSecret) -> awiroh_Box<iroh_services_PresetBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_api_secret = unsafe { *Box::from_raw(a_api_secret) };
+        let r = this.api_secret(a_api_secret);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_PresetBuilder_build(this: *mut iroh_services_PresetBuilder) -> awiroh_Result<awiroh_Box<iroh_services_IrohServicesPreset>, iroh_services_PresetError> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let r = this.build();
+        awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| iroh_services_PresetError_to(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_PresetBuilder_clone(this: *const iroh_services_PresetBuilder) -> awiroh_Box<iroh_services_PresetBuilder> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_CubicConfig_initial_window(this: *mut iroh_endpoint_CubicConfig, a_value: u64) -> awiroh_Box<iroh_endpoint_CubicConfig> {
+    crate::rt::sync(|| {
+        let a_value = *&a_value;
+        let this = unsafe { &mut *this };
+        let r = this.initial_window(a_value);
+        awiroh_Box::new(r.clone())
+    })
+}
+
