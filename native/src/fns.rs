@@ -4700,3 +4700,183 @@ pub unsafe extern "C" fn iroh_RelayMap_extend(this: *const iroh_RelayMap, a_othe
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayMap_with_auth_token(this: *mut iroh_RelayMap, a_auth_token: *const awiroh_String) -> awiroh_Box<iroh_RelayMap> {
+    crate::rt::sync(|| {
+        let this = unsafe { *Box::from_raw(this) };
+        let a_auth_token = unsafe { (unsafe { &*a_auth_token }).as_str() }.to_owned();
+        let r = this.with_auth_token(a_auth_token);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayMap_clone(this: *const iroh_RelayMap) -> awiroh_Box<iroh_RelayMap> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayMap_eq(this: *const iroh_RelayMap, a_other: *mut iroh_RelayMap) -> bool {
+    crate::rt::sync(|| {
+        let a_other = std::mem::ManuallyDrop::new(awiroh_Box(a_other));
+        let a_other = unsafe { (&*a_other).as_ref() }.clone();
+        let this = unsafe { &*this };
+        let r = PartialEq::eq(this, &a_other);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayMap_from_0(a_value: *mut iroh_RelayUrl) -> awiroh_Box<iroh_RelayMap> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { *Box::from_raw(a_value) };
+        let r = <iroh::RelayMap as From<_>>::from(a_value);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayMap_to_string(this: *const iroh_RelayMap) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_CustomAddr_from_parts(a_id: u64, a_data_ptr: *const u8, a_data_len: usize) -> awiroh_Box<iroh_CustomAddr> {
+    crate::rt::sync(|| {
+        let a_id = *&a_id;
+        let a_data = unsafe { slice_from_raw(a_data_ptr, a_data_len) };
+        let r = iroh_base::CustomAddr::from_parts(a_id, a_data);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_CustomAddr_id(this: *const iroh_CustomAddr) -> u64 {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.id();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_CustomAddr_data(this: *const iroh_CustomAddr) -> awiroh_Vec<u8> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.data();
+        awiroh_Vec::new((r.to_vec()).into_iter().map(|x| x).collect())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_CustomAddr_to_vec(this: *const iroh_CustomAddr) -> awiroh_Vec<u8> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.to_vec();
+        awiroh_Vec::new((r).into_iter().map(|x| x).collect())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_CustomAddr_from_bytes(a_data_ptr: *const u8, a_data_len: usize) -> awiroh_Result<awiroh_Box<iroh_CustomAddr>, awiroh_String> {
+    crate::rt::sync(|| {
+        let a_data = unsafe { slice_from_raw(a_data_ptr, a_data_len) };
+        let r = iroh_base::CustomAddr::from_bytes(a_data);
+        awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| awiroh_String::new(String::from(e))))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_CustomAddr_clone(this: *const iroh_CustomAddr) -> awiroh_Box<iroh_CustomAddr> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_CustomAddr_eq(this: *const iroh_CustomAddr, a_other: *mut iroh_CustomAddr) -> bool {
+    crate::rt::sync(|| {
+        let a_other = std::mem::ManuallyDrop::new(awiroh_Box(a_other));
+        let a_other = unsafe { (&*a_other).as_ref() }.clone();
+        let this = unsafe { &*this };
+        let r = PartialEq::eq(this, &a_other);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_CustomAddr_cmp(this: *const iroh_CustomAddr, a_other: *mut iroh_CustomAddr) -> i8 {
+    crate::rt::sync(|| {
+        let a_other = std::mem::ManuallyDrop::new(awiroh_Box(a_other));
+        let a_other = unsafe { (&*a_other).as_ref() }.clone();
+        let this = unsafe { &*this };
+        let r = (Ord::cmp(this, &a_other) as i8);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_CustomAddr_hash(this: *const iroh_CustomAddr) -> u64 {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = { use std::hash::{Hash, Hasher}; let mut h = std::collections::hash_map::DefaultHasher::new(); this.hash(&mut h); h.finish() };
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_CustomAddr_to_string(this: *const iroh_CustomAddr) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_api_secret_ApiSecret_new(a_secret: *mut iroh_SecretKey, a_remote: *const iroh_EndpointAddr) -> awiroh_Box<iroh_services_api_secret_ApiSecret> {
+    crate::rt::sync(|| {
+        let a_secret = unsafe { *Box::from_raw(a_secret) };
+        let a_remote = iroh_EndpointAddr_from(unsafe { &*a_remote });
+        let r = iroh_services::api_secret::ApiSecret::new(a_secret, a_remote);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_api_secret_ApiSecret_from_env_var(a_env_var: *const awiroh_String) -> awiroh_Result<awiroh_Box<iroh_services_api_secret_ApiSecret>, iroh_services_api_secret_FromEnvError> {
+    crate::rt::sync(|| {
+        let a_env_var = unsafe { (unsafe { &*a_env_var }).as_str() }.to_owned();
+        let r = iroh_services::api_secret::ApiSecret::from_env_var(a_env_var.as_str());
+        awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| iroh_services_api_secret_FromEnvError_to(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_api_secret_ApiSecret_addr(this: *const iroh_services_api_secret_ApiSecret) -> iroh_EndpointAddr {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.addr();
+        iroh_EndpointAddr_to(r.clone())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_api_secret_ApiSecret_clone(this: *const iroh_services_api_secret_ApiSecret) -> awiroh_Box<iroh_services_api_secret_ApiSecret> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = this.clone();
+        awiroh_Box::new(r)
+    })
+}
+
