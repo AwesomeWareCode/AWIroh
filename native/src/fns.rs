@@ -6328,3 +6328,182 @@ pub unsafe extern "C" fn iroh_endpoint_PathStats_default() -> iroh_endpoint_Path
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_UdpStats_default() -> iroh_endpoint_UdpStats {
+    crate::rt::sync(|| {
+        let r = <iroh::endpoint::UdpStats as Default>::default();
+        iroh_endpoint_UdpStats_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_TransportError_new(a_code: iroh_endpoint_TransportErrorCode, a_reason: *const awiroh_String) -> iroh_endpoint_TransportError {
+    crate::rt::sync(|| {
+        let a_code = iroh_endpoint_TransportErrorCode_from(&a_code);
+        let a_reason = unsafe { (unsafe { &*a_reason }).as_str() }.to_owned();
+        let r = iroh::endpoint::TransportError::new(a_code, a_reason);
+        iroh_endpoint_TransportError_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_unstable_net_report_NetReport_has_udp(this: *const iroh_unstable_net_report_NetReport) -> bool {
+    crate::rt::sync(|| {
+        let this = iroh_unstable_net_report_NetReport_from(unsafe { &*this });
+        let r = (&this).has_udp();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_unstable_net_report_NetReport_mapping_varies_by_dest(this: *const iroh_unstable_net_report_NetReport) -> awiroh_Option<bool> {
+    crate::rt::sync(|| {
+        let this = iroh_unstable_net_report_NetReport_from(unsafe { &*this });
+        let r = (&this).mapping_varies_by_dest();
+        awiroh_Option::new((r).map(|x| x))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_unstable_net_report_NetReport_default() -> iroh_unstable_net_report_NetReport {
+    crate::rt::sync(|| {
+        let r = <iroh::unstable_net_report::NetReport as Default>::default();
+        iroh_unstable_net_report_NetReport_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_unstable_net_report_NetReport_to_string(this: *const iroh_unstable_net_report_NetReport) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = iroh_unstable_net_report_NetReport_from(unsafe { &*this });
+        let r = (&this).to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_ServiceLabels_new(a_service: *const awiroh_String) -> iroh_address_lookup_ServiceLabels {
+    crate::rt::sync(|| {
+        let a_service = unsafe { (unsafe { &*a_service }).as_str() }.to_owned();
+        let r = iroh::address_lookup::ServiceLabels::new(a_service);
+        iroh_address_lookup_ServiceLabels_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_metrics_AddressLookupMetrics_default() -> iroh_metrics_AddressLookupMetrics {
+    crate::rt::sync(|| {
+        let r = <iroh::metrics::AddressLookupMetrics as Default>::default();
+        iroh_metrics_AddressLookupMetrics_to(&r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_metrics_NetReportMetrics_default() -> iroh_metrics_NetReportMetrics {
+    crate::rt::sync(|| {
+        let r = <iroh::metrics::NetReportMetrics as Default>::default();
+        iroh_metrics_NetReportMetrics_to(&r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_metrics_SocketMetrics_default() -> iroh_metrics_SocketMetrics {
+    crate::rt::sync(|| {
+        let r = <iroh::metrics::SocketMetrics as Default>::default();
+        iroh_metrics_SocketMetrics_to(&r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_metrics_EndpointMetrics_default() -> iroh_metrics_EndpointMetrics {
+    crate::rt::sync(|| {
+        let r = <iroh::metrics::EndpointMetrics as Default>::default();
+        iroh_metrics_EndpointMetrics_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_PublicKey_as_bytes(this: iroh_PublicKey) -> awiroh_Vec<u8> {
+    crate::rt::sync(|| {
+        let this = iroh_PublicKey_from(&this);
+        let r = (&this).as_bytes();
+        awiroh_Vec::new(r.to_vec())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_PublicKey_from_bytes(a_bytes_ptr: *const u8) -> awiroh_Result<iroh_PublicKey, iroh_KeyParsingError> {
+    crate::rt::sync(|| {
+        let a_bytes = unsafe { *(a_bytes_ptr as *const [u8; 32]) };
+        let r = iroh::PublicKey::from_bytes(&a_bytes);
+        awiroh_Result::new(r.map(|v| iroh_PublicKey_to(v)).map_err(|e| iroh_KeyParsingError_to(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_PublicKey_verify(this: iroh_PublicKey, a_message_ptr: *const u8, a_message_len: usize, a_signature: iroh_Signature) -> awiroh_Result<awiroh_Unit, awiroh_Box<iroh_SignatureError>> {
+    crate::rt::sync(|| {
+        let this = iroh_PublicKey_from(&this);
+        let a_signature = iroh_Signature_from(&a_signature);
+        let a_message = unsafe { slice_from_raw(a_message_ptr, a_message_len) };
+        let r = (&this).verify(a_message, &a_signature);
+        awiroh_Result::new(r.map(|v| awiroh_Unit::default()).map_err(|e| awiroh_Box::new(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_PublicKey_fmt_short(this: iroh_PublicKey) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = iroh_PublicKey_from(&this);
+        let r = (&this).fmt_short();
+        awiroh_String::new((r).to_string())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_PublicKey_to_z32(this: iroh_PublicKey) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = iroh_PublicKey_from(&this);
+        let r = (&this).to_z32();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_PublicKey_from_z32(a_s: *const awiroh_String) -> awiroh_Result<iroh_PublicKey, iroh_KeyParsingError> {
+    crate::rt::sync(|| {
+        let a_s = unsafe { (unsafe { &*a_s }).as_str() }.to_owned();
+        let r = iroh::PublicKey::from_z32(a_s.as_str());
+        awiroh_Result::new(r.map(|v| iroh_PublicKey_to(v)).map_err(|e| iroh_KeyParsingError_to(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_PublicKey_from_0(a_value: iroh_PublicKey) -> iroh_PublicKey {
+    crate::rt::sync(|| {
+        let a_value = iroh_PublicKey_from(&a_value);
+        let r = <iroh::PublicKey as From<_>>::from(a_value);
+        iroh_PublicKey_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_PublicKey_eq(this: iroh_PublicKey, a_other: iroh_PublicKey) -> bool {
+    crate::rt::sync(|| {
+        let this = iroh_PublicKey_from(&this);
+        let a_other = iroh_PublicKey_from(&a_other);
+        let r = PartialEq::eq((&this), &a_other);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_PublicKey_cmp(this: iroh_PublicKey, a_other: iroh_PublicKey) -> i8 {
+    crate::rt::sync(|| {
+        let this = iroh_PublicKey_from(&this);
+        let a_other = iroh_PublicKey_from(&a_other);
+        let r = (Ord::cmp((&this), &a_other) as i8);
+        r
+    })
+}
+
