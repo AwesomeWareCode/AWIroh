@@ -6507,3 +6507,186 @@ pub unsafe extern "C" fn iroh_PublicKey_cmp(this: iroh_PublicKey, a_other: iroh_
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_PublicKey_hash(this: iroh_PublicKey) -> u64 {
+    crate::rt::sync(|| {
+        let this = iroh_PublicKey_from(&this);
+        let r = { use std::hash::{Hash, Hasher}; let mut h = std::collections::hash_map::DefaultHasher::new(); (&this).hash(&mut h); h.finish() };
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_PublicKey_try_from_0(a_value_ptr: *const u8, a_value_len: usize) -> awiroh_Result<iroh_PublicKey, iroh_KeyParsingError> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { slice_from_raw(a_value_ptr, a_value_len) };
+        let r = <iroh::PublicKey as TryFrom<_>>::try_from(a_value);
+        awiroh_Result::new(r.map(|v| iroh_PublicKey_to(v)).map_err(|e| iroh_KeyParsingError_to(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_PublicKey_try_from_1(a_value_ptr: *const u8) -> awiroh_Result<iroh_PublicKey, iroh_KeyParsingError> {
+    crate::rt::sync(|| {
+        let a_value = unsafe { *(a_value_ptr as *const [u8; 32]) };
+        let r = <iroh::PublicKey as TryFrom<_>>::try_from(&a_value);
+        awiroh_Result::new(r.map(|v| iroh_PublicKey_to(v)).map_err(|e| iroh_KeyParsingError_to(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_PublicKey_to_string(this: iroh_PublicKey) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = iroh_PublicKey_from(&this);
+        let r = (&this).to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_PublicKey_from_str(a_s: *const awiroh_String) -> awiroh_Result<iroh_PublicKey, iroh_KeyParsingError> {
+    crate::rt::sync(|| {
+        let a_s = unsafe { (unsafe { &*a_s }).as_str() }.to_owned();
+        let r = <iroh::PublicKey as std::str::FromStr>::from_str(a_s.as_str());
+        awiroh_Result::new(r.map(|v| iroh_PublicKey_to(v)).map_err(|e| iroh_KeyParsingError_to(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_Signature_to_bytes(this: iroh_Signature) -> awiroh_Vec<u8> {
+    crate::rt::sync(|| {
+        let this = iroh_Signature_from(&this);
+        let r = (&this).to_bytes();
+        awiroh_Vec::new(r.to_vec())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_Signature_from_bytes(a_bytes_ptr: *const u8) -> iroh_Signature {
+    crate::rt::sync(|| {
+        let a_bytes = unsafe { *(a_bytes_ptr as *const [u8; 64]) };
+        let r = iroh::Signature::from_bytes(&a_bytes);
+        iroh_Signature_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_Signature_eq(this: iroh_Signature, a_other: iroh_Signature) -> bool {
+    crate::rt::sync(|| {
+        let this = iroh_Signature_from(&this);
+        let a_other = iroh_Signature_from(&a_other);
+        let r = PartialEq::eq((&this), &a_other);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_Signature_to_string(this: iroh_Signature) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = iroh_Signature_from(&this);
+        let r = (&this).to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarInt_from_u32(a_x: u32) -> iroh_endpoint_VarInt {
+    crate::rt::sync(|| {
+        let a_x = *&a_x;
+        let r = iroh::endpoint::VarInt::from_u32(a_x);
+        iroh_endpoint_VarInt_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarInt_from_u64(a_x: u64) -> awiroh_Result<iroh_endpoint_VarInt, awiroh_Box<iroh_endpoint_VarIntBoundsExceeded>> {
+    crate::rt::sync(|| {
+        let a_x = *&a_x;
+        let r = iroh::endpoint::VarInt::from_u64(a_x);
+        awiroh_Result::new(r.map(|v| iroh_endpoint_VarInt_to(v)).map_err(|e| awiroh_Box::new(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarInt_from_u64_unchecked(a_x: u64) -> iroh_endpoint_VarInt {
+    crate::rt::sync(|| {
+        let a_x = *&a_x;
+        let r = unsafe { iroh::endpoint::VarInt::from_u64_unchecked(a_x) };
+        iroh_endpoint_VarInt_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarInt_into_inner(this: iroh_endpoint_VarInt) -> u64 {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_VarInt_from(&this);
+        let r = this.into_inner();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarInt_saturating_add(this: iroh_endpoint_VarInt, a_rhs: iroh_endpoint_VarInt) -> iroh_endpoint_VarInt {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_VarInt_from(&this);
+        let a_rhs = iroh_endpoint_VarInt_from(&a_rhs);
+        let r = this.saturating_add(a_rhs);
+        iroh_endpoint_VarInt_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarInt_default() -> iroh_endpoint_VarInt {
+    crate::rt::sync(|| {
+        let r = <iroh::endpoint::VarInt as Default>::default();
+        iroh_endpoint_VarInt_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarInt_eq(this: iroh_endpoint_VarInt, a_other: iroh_endpoint_VarInt) -> bool {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_VarInt_from(&this);
+        let a_other = iroh_endpoint_VarInt_from(&a_other);
+        let r = PartialEq::eq((&this), &a_other);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarInt_cmp(this: iroh_endpoint_VarInt, a_other: iroh_endpoint_VarInt) -> i8 {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_VarInt_from(&this);
+        let a_other = iroh_endpoint_VarInt_from(&a_other);
+        let r = (Ord::cmp((&this), &a_other) as i8);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarInt_hash(this: iroh_endpoint_VarInt) -> u64 {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_VarInt_from(&this);
+        let r = { use std::hash::{Hash, Hasher}; let mut h = std::collections::hash_map::DefaultHasher::new(); (&this).hash(&mut h); h.finish() };
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarInt_from_0(a_value: iroh_endpoint_VarInt) -> iroh_endpoint_VarInt {
+    crate::rt::sync(|| {
+        let a_value = iroh_endpoint_VarInt_from(&a_value);
+        let r = <iroh::endpoint::VarInt as From<_>>::from(a_value);
+        iroh_endpoint_VarInt_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarInt_from_1(a_value: u8) -> iroh_endpoint_VarInt {
+    crate::rt::sync(|| {
+        let a_value = *&a_value;
+        let r = <iroh::endpoint::VarInt as From<_>>::from(a_value);
+        iroh_endpoint_VarInt_to(r)
+    })
+}
+
