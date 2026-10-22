@@ -5973,3 +5973,179 @@ pub unsafe extern "C" fn iroh_endpoint_Bbr3_Controller_on_mtu_update(this: *mut 
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Bbr3_Controller_on_ack_frequency_update(this: *mut iroh_endpoint_Bbr3, a_ack_eliciting_threshold: u64, a_requested_max_ack_delay: std_time_Duration) {
+    crate::rt::sync(|| {
+        let a_ack_eliciting_threshold = *&a_ack_eliciting_threshold;
+        let a_requested_max_ack_delay = duration_from_ffi(&a_requested_max_ack_delay);
+        let this = unsafe { &mut *this };
+        <noq_proto::congestion::Bbr3 as noq_proto::congestion::Controller>::on_ack_frequency_update(this, a_ack_eliciting_threshold, a_requested_max_ack_delay);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Bbr3_Controller_window(this: *const iroh_endpoint_Bbr3) -> u64 {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = <noq_proto::congestion::Bbr3 as noq_proto::congestion::Controller>::window(this);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Bbr3_Controller_metrics(this: *const iroh_endpoint_Bbr3) -> iroh_endpoint_ControllerMetrics {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = <noq_proto::congestion::Bbr3 as noq_proto::congestion::Controller>::metrics(this);
+        iroh_endpoint_ControllerMetrics_to(&r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Bbr3_Controller_clone_box(this: *const iroh_endpoint_Bbr3) -> awiroh_Box<iroh_endpoint_DynController> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = <noq_proto::congestion::Bbr3 as noq_proto::congestion::Controller>::clone_box(this);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Bbr3_Controller_initial_window(this: *const iroh_endpoint_Bbr3) -> u64 {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = <noq_proto::congestion::Bbr3 as noq_proto::congestion::Controller>::initial_window(this);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_EndpointAddr_new(a_id: iroh_PublicKey) -> iroh_EndpointAddr {
+    crate::rt::sync(|| {
+        let a_id = iroh_PublicKey_from(&a_id);
+        let r = iroh::EndpointAddr::new(a_id);
+        iroh_EndpointAddr_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_EndpointAddr_from_parts(a_id: iroh_PublicKey, a_addrs: *const awiroh_Vec<iroh_TransportAddr>) -> iroh_EndpointAddr {
+    crate::rt::sync(|| {
+        let a_id = iroh_PublicKey_from(&a_id);
+        let a_addrs = unsafe { (unsafe { &*a_addrs }).as_slice() }.iter().map(|x| iroh_TransportAddr_from(x)).collect::<Vec<_>>();
+        let r = iroh::EndpointAddr::from_parts(a_id, a_addrs);
+        iroh_EndpointAddr_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_EndpointAddr_with_relay_url(this: *const iroh_EndpointAddr, a_relay_url: *mut iroh_RelayUrl) -> iroh_EndpointAddr {
+    crate::rt::sync(|| {
+        let this = iroh_EndpointAddr_from(unsafe { &*this });
+        let a_relay_url = unsafe { *Box::from_raw(a_relay_url) };
+        let r = this.with_relay_url(a_relay_url);
+        iroh_EndpointAddr_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_EndpointAddr_with_ip_addr(this: *const iroh_EndpointAddr, a_addr: std_net_SocketAddr) -> iroh_EndpointAddr {
+    crate::rt::sync(|| {
+        let this = iroh_EndpointAddr_from(unsafe { &*this });
+        let a_addr = socket_addr_from_ffi(&a_addr);
+        let r = this.with_ip_addr(a_addr);
+        iroh_EndpointAddr_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_EndpointAddr_with_addrs(this: *const iroh_EndpointAddr, a_addrs: *const awiroh_Vec<iroh_TransportAddr>) -> iroh_EndpointAddr {
+    crate::rt::sync(|| {
+        let this = iroh_EndpointAddr_from(unsafe { &*this });
+        let a_addrs = unsafe { (unsafe { &*a_addrs }).as_slice() }.iter().map(|x| iroh_TransportAddr_from(x)).collect::<Vec<_>>();
+        let r = this.with_addrs(a_addrs);
+        iroh_EndpointAddr_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_EndpointAddr_is_empty(this: *const iroh_EndpointAddr) -> bool {
+    crate::rt::sync(|| {
+        let this = iroh_EndpointAddr_from(unsafe { &*this });
+        let r = (&this).is_empty();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_EndpointAddr_ip_addrs(this: *const iroh_EndpointAddr) -> awiroh_Vec<std_net_SocketAddr> {
+    crate::rt::sync(|| {
+        let this = iroh_EndpointAddr_from(unsafe { &*this });
+        let r = (&this).ip_addrs();
+        awiroh_Vec::new(r.map(|x| socket_addr_to_ffi(x.clone())).collect())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_EndpointAddr_relay_urls(this: *const iroh_EndpointAddr) -> awiroh_Vec<awiroh_Box<iroh_RelayUrl>> {
+    crate::rt::sync(|| {
+        let this = iroh_EndpointAddr_from(unsafe { &*this });
+        let r = (&this).relay_urls();
+        awiroh_Vec::new(r.map(|x| awiroh_Box::new(x.clone())).collect())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_EndpointAddr_from_0(a_value: iroh_PublicKey) -> iroh_EndpointAddr {
+    crate::rt::sync(|| {
+        let a_value = iroh_PublicKey_from(&a_value);
+        let r = <iroh::EndpointAddr as From<_>>::from(a_value);
+        iroh_EndpointAddr_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayConfig_new(a_url: *mut iroh_RelayUrl, a_quic: awiroh_Option<iroh_RelayQuicConfig>) -> iroh_RelayConfig {
+    crate::rt::sync(|| {
+        let a_url = unsafe { *Box::from_raw(a_url) };
+        let a_quic = unsafe { (&a_quic).as_option() }.map(|x| iroh_RelayQuicConfig_from(x));
+        let r = iroh::RelayConfig::new(a_url, a_quic);
+        iroh_RelayConfig_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayConfig_from_1(a_value: *mut iroh_RelayUrl) -> iroh_RelayConfig {
+    crate::rt::sync(|| {
+        let a_value = unsafe { *Box::from_raw(a_value) };
+        let r = <iroh::RelayConfig as From<_>>::from(a_value);
+        iroh_RelayConfig_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayQuicConfig_new(a_port: u16) -> iroh_RelayQuicConfig {
+    crate::rt::sync(|| {
+        let a_port = *&a_port;
+        let r = iroh_relay::RelayQuicConfig::new(a_port);
+        iroh_RelayQuicConfig_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayQuicConfig_default() -> iroh_RelayQuicConfig {
+    crate::rt::sync(|| {
+        let r = <iroh_relay::RelayQuicConfig as Default>::default();
+        iroh_RelayQuicConfig_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_info_EndpointInfo_new(a_endpoint_id: iroh_PublicKey) -> iroh_endpoint_info_EndpointInfo {
+    crate::rt::sync(|| {
+        let a_endpoint_id = iroh_PublicKey_from(&a_endpoint_id);
+        let r = iroh::endpoint_info::EndpointInfo::new(a_endpoint_id);
+        iroh_endpoint_info_EndpointInfo_to(r)
+    })
+}
+
