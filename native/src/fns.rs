@@ -6690,3 +6690,188 @@ pub unsafe extern "C" fn iroh_endpoint_VarInt_from_1(a_value: u8) -> iroh_endpoi
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarInt_from_2(a_value: u16) -> iroh_endpoint_VarInt {
+    crate::rt::sync(|| {
+        let a_value = *&a_value;
+        let r = <iroh::endpoint::VarInt as From<_>>::from(a_value);
+        iroh_endpoint_VarInt_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarInt_from_3(a_value: u32) -> iroh_endpoint_VarInt {
+    crate::rt::sync(|| {
+        let a_value = *&a_value;
+        let r = <iroh::endpoint::VarInt as From<_>>::from(a_value);
+        iroh_endpoint_VarInt_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarInt_try_from_0(a_value: u64) -> awiroh_Result<iroh_endpoint_VarInt, awiroh_Box<iroh_endpoint_VarIntBoundsExceeded>> {
+    crate::rt::sync(|| {
+        let a_value = *&a_value;
+        let r = <iroh::endpoint::VarInt as TryFrom<_>>::try_from(a_value);
+        awiroh_Result::new(r.map(|v| iroh_endpoint_VarInt_to(v)).map_err(|e| awiroh_Box::new(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarInt_try_from_2(a_value: usize) -> awiroh_Result<iroh_endpoint_VarInt, awiroh_Box<iroh_endpoint_VarIntBoundsExceeded>> {
+    crate::rt::sync(|| {
+        let a_value = *&a_value;
+        let r = <iroh::endpoint::VarInt as TryFrom<_>>::try_from(a_value);
+        awiroh_Result::new(r.map(|v| iroh_endpoint_VarInt_to(v)).map_err(|e| awiroh_Box::new(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarInt_to_string(this: iroh_endpoint_VarInt) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_VarInt_from(&this);
+        let r = (&this).to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarInt_from_4(a_value: iroh_endpoint_VarInt) -> iroh_endpoint_VarInt {
+    crate::rt::sync(|| {
+        let a_value = iroh_endpoint_VarInt_from(&a_value);
+        let r = <iroh::endpoint::VarInt as From<_>>::from(a_value);
+        iroh_endpoint_VarInt_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarInt_from_5(a_value: iroh_endpoint_VarInt) -> iroh_endpoint_VarInt {
+    crate::rt::sync(|| {
+        let a_value = iroh_endpoint_VarInt_from(&a_value);
+        let r = <iroh::endpoint::VarInt as From<_>>::from(a_value);
+        iroh_endpoint_VarInt_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarInt_from_6(a_value: iroh_endpoint_TransportErrorCode) -> iroh_endpoint_VarInt {
+    crate::rt::sync(|| {
+        let a_value = iroh_endpoint_TransportErrorCode_from(&a_value);
+        let r = <iroh::endpoint::VarInt as From<_>>::from(a_value);
+        iroh_endpoint_VarInt_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarInt_from_7(a_value: iroh_endpoint_StreamId) -> iroh_endpoint_VarInt {
+    crate::rt::sync(|| {
+        let a_value = iroh_endpoint_StreamId_from(&a_value);
+        let r = <iroh::endpoint::VarInt as From<_>>::from(a_value);
+        iroh_endpoint_VarInt_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarInt_from_8(a_value: iroh_endpoint_VarInt) -> iroh_endpoint_VarInt {
+    crate::rt::sync(|| {
+        let a_value = iroh_endpoint_VarInt_from(&a_value);
+        let r = <iroh::endpoint::VarInt as From<_>>::from(a_value);
+        iroh_endpoint_VarInt_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_PathId_saturating_add(this: iroh_endpoint_PathId, a_rhs: iroh_endpoint_PathId) -> iroh_endpoint_PathId {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_PathId_from(&this);
+        let a_rhs = iroh_endpoint_PathId_from(&a_rhs);
+        let r = this.saturating_add(a_rhs);
+        iroh_endpoint_PathId_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_PathId_saturating_sub(this: iroh_endpoint_PathId, a_rhs: iroh_endpoint_PathId) -> iroh_endpoint_PathId {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_PathId_from(&this);
+        let a_rhs = iroh_endpoint_PathId_from(&a_rhs);
+        let r = this.saturating_sub(a_rhs);
+        iroh_endpoint_PathId_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_PathId_eq(this: iroh_endpoint_PathId, a_other: iroh_endpoint_PathId) -> bool {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_PathId_from(&this);
+        let a_other = iroh_endpoint_PathId_from(&a_other);
+        let r = PartialEq::eq((&this), &a_other);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_PathId_cmp(this: iroh_endpoint_PathId, a_other: iroh_endpoint_PathId) -> i8 {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_PathId_from(&this);
+        let a_other = iroh_endpoint_PathId_from(&a_other);
+        let r = (Ord::cmp((&this), &a_other) as i8);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_PathId_default() -> iroh_endpoint_PathId {
+    crate::rt::sync(|| {
+        let r = <iroh::endpoint::PathId as Default>::default();
+        iroh_endpoint_PathId_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_PathId_hash(this: iroh_endpoint_PathId) -> u64 {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_PathId_from(&this);
+        let r = { use std::hash::{Hash, Hasher}; let mut h = std::collections::hash_map::DefaultHasher::new(); (&this).hash(&mut h); h.finish() };
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_PathId_to_string(this: iroh_endpoint_PathId) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_PathId_from(&this);
+        let r = (&this).to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_StreamId_new(a_initiator: iroh_endpoint_Side, a_dir: iroh_endpoint_Dir, a_index: u64) -> iroh_endpoint_StreamId {
+    crate::rt::sync(|| {
+        let a_initiator = iroh_endpoint_Side_from(&a_initiator);
+        let a_dir = iroh_endpoint_Dir_from(&a_dir);
+        let a_index = *&a_index;
+        let r = iroh::endpoint::StreamId::new(a_initiator, a_dir, a_index);
+        iroh_endpoint_StreamId_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_StreamId_initiator(this: iroh_endpoint_StreamId) -> iroh_endpoint_Side {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_StreamId_from(&this);
+        let r = this.initiator();
+        iroh_endpoint_Side_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_StreamId_dir(this: iroh_endpoint_StreamId) -> iroh_endpoint_Dir {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_StreamId_from(&this);
+        let r = this.dir();
+        iroh_endpoint_Dir_to(r)
+    })
+}
+
