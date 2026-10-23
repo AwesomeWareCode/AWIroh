@@ -7785,3 +7785,188 @@ pub unsafe extern "C" fn iroh_endpoint_PathListStream_free(p: *mut iroh_endpoint
     crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RemoteInfo_free(p: *mut iroh_endpoint_RemoteInfo) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_TransportAddrInfo_free(p: *mut iroh_endpoint_TransportAddrInfo) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_BindOpts_free(p: *mut iroh_endpoint_BindOpts) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Accept_free(p: *mut iroh_endpoint_Accept) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Accepting_free(p: *mut iroh_endpoint_Accepting) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connecting_free(p: *mut iroh_endpoint_Connecting) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Connection_free(p: *mut iroh_endpoint_Connection) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Incoming_free(p: *mut iroh_endpoint_Incoming) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RemoteEndpointIdError_free(p: *mut iroh_endpoint_RemoteEndpointIdError) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RetryError_free(p: *mut iroh_endpoint_RetryError) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_WeakConnectionHandle_free(p: *mut iroh_endpoint_WeakConnectionHandle) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_AcceptBi_free(p: *mut iroh_endpoint_AcceptBi) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_AcceptUni_free(p: *mut iroh_endpoint_AcceptUni) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_AckFrequencyConfig_free(p: *mut iroh_endpoint_AckFrequencyConfig) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ClosedStream_free(p: *mut iroh_endpoint_ClosedStream) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_CryptoError_free(p: *mut iroh_endpoint_CryptoError) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ExportKeyingMaterialError_free(p: *mut iroh_endpoint_ExportKeyingMaterialError) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_IncomingAlpns_free(p: *mut iroh_endpoint_IncomingAlpns) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_MtuDiscoveryConfig_free(p: *mut iroh_endpoint_MtuDiscoveryConfig) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_OpenBi_free(p: *mut iroh_endpoint_OpenBi) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_OpenUni_free(p: *mut iroh_endpoint_OpenUni) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfig_free(p: *mut iroh_endpoint_QuicTransportConfig) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_QuicTransportConfigBuilder_free(p: *mut iroh_endpoint_QuicTransportConfigBuilder) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ReadDatagram_free(p: *mut iroh_endpoint_ReadDatagram) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Stopped_free(p: *mut iroh_endpoint_Stopped) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ReadManyDatagrams_free(p: *mut iroh_endpoint_ReadManyDatagrams) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RecvStream_free(p: *mut iroh_endpoint_RecvStream) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RttEstimator_free(p: *mut iroh_endpoint_RttEstimator) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_SendDatagram_free(p: *mut iroh_endpoint_SendDatagram) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_SendStream_free(p: *mut iroh_endpoint_SendStream) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ServerConfig_free(p: *mut iroh_endpoint_ServerConfig) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ServerConfigBuilder_free(p: *mut iroh_endpoint_ServerConfigBuilder) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_TokenReuseError_free(p: *mut iroh_endpoint_TokenReuseError) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_TransportParameters_free(p: *mut iroh_endpoint_TransportParameters) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_UnorderedRecvStream_free(p: *mut iroh_endpoint_UnorderedRecvStream) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_UnsupportedVersion_free(p: *mut iroh_endpoint_UnsupportedVersion) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ValidationTokenConfig_free(p: *mut iroh_endpoint_ValidationTokenConfig) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
