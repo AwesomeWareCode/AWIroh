@@ -7604,3 +7604,184 @@ pub unsafe extern "C" fn iroh_defaults_staging_default_eu_relay() -> iroh_RelayC
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_force_staging_infra() -> bool {
+    crate::rt::sync(|| {
+        let r = iroh::endpoint::force_staging_infra();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_default_relay_mode() -> iroh_endpoint_RelayMode {
+    crate::rt::sync(|| {
+        let r = iroh::endpoint::default_relay_mode();
+        iroh_endpoint_RelayMode_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_caps_create_api_token_from_openssh_pem(a_pem: *const awiroh_String, a_local_id: iroh_PublicKey, a_max_age: std_time_Duration, a_capability: *mut iroh_services_caps_Caps) -> awiroh_Result<awiroh_Box<iroh_services_ApiToken>, awiroh_Box<iroh_services_caps_OpenSshKeyError>> {
+    crate::rt::sync(|| {
+        let a_pem = unsafe { (unsafe { &*a_pem }).as_str() }.to_owned();
+        let a_local_id = iroh_PublicKey_from(&a_local_id);
+        let a_max_age = duration_from_ffi(&a_max_age);
+        let a_capability = unsafe { *Box::from_raw(a_capability) };
+        let r = iroh_services::caps::create_api_token_from_openssh_pem(a_pem.as_str(), a_local_id, a_max_age, a_capability);
+        awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| awiroh_Box::new(e)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_caps_create_grant_token(a_local_secret: *mut iroh_SecretKey, a_remote_id: iroh_PublicKey, a_max_age: std_time_Duration, a_capability: *mut iroh_services_caps_Caps) -> awiroh_Box<iroh_services_ApiToken> {
+    crate::rt::sync(|| {
+        let a_local_secret = unsafe { *Box::from_raw(a_local_secret) };
+        let a_remote_id = iroh_PublicKey_from(&a_remote_id);
+        let a_max_age = duration_from_ffi(&a_max_age);
+        let a_capability = unsafe { *Box::from_raw(a_capability) };
+        let r = iroh_services::caps::create_grant_token(a_local_secret, a_remote_id, a_max_age, a_capability);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_caps_create_api_token_from_secret_key(a_private_key: *mut iroh_SecretKey, a_local_id: iroh_PublicKey, a_max_age: std_time_Duration, a_capability: *mut iroh_services_caps_Caps) -> awiroh_Box<iroh_services_ApiToken> {
+    crate::rt::sync(|| {
+        let a_private_key = unsafe { *Box::from_raw(a_private_key) };
+        let a_local_id = iroh_PublicKey_from(&a_local_id);
+        let a_max_age = duration_from_ffi(&a_max_age);
+        let a_capability = unsafe { *Box::from_raw(a_capability) };
+        let r = iroh_services::caps::create_api_token_from_secret_key(a_private_key, a_local_id, a_max_age, a_capability);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_net_diagnostics_checks_run_diagnostics(a_endpoint: *const iroh_endpoint_Endpoint, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let a_endpoint = unsafe { (*a_endpoint).clone() };
+        crate::rt::spawn(cb, user, async move {
+            let r = iroh_services::net_diagnostics::checks::run_diagnostics(&a_endpoint).await;
+            iroh_services_net_diagnostics_DiagnosticsReport_to(r)
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_preset() -> awiroh_Box<iroh_services_PresetBuilder> {
+    crate::rt::sync(|| {
+        let r = iroh_services::preset();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_tls_CaTlsConfig_free(p: *mut iroh_tls_CaTlsConfig) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_dns_DnsAddressLookup_free(p: *mut iroh_address_lookup_dns_DnsAddressLookup) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_dns_DnsAddressLookupBuilder_free(p: *mut iroh_address_lookup_dns_DnsAddressLookupBuilder) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_memory_MemoryLookup_free(p: *mut iroh_address_lookup_memory_MemoryLookup) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrPublisherBuilder_free(p: *mut iroh_address_lookup_pkarr_PkarrPublisherBuilder) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrPublisher_free(p: *mut iroh_address_lookup_pkarr_PkarrPublisher) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrResolverBuilder_free(p: *mut iroh_address_lookup_pkarr_PkarrResolverBuilder) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrResolver_free(p: *mut iroh_address_lookup_pkarr_PkarrResolver) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrRelayClient_free(p: *mut iroh_address_lookup_pkarr_PkarrRelayClient) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_pkarr_PkarrRelayClientBuilder_free(p: *mut iroh_address_lookup_pkarr_PkarrRelayClientBuilder) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_Error_free(p: *mut iroh_address_lookup_Error) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_Item_free(p: *mut iroh_address_lookup_Item) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_AddressLookupServices_free(p: *mut iroh_address_lookup_AddressLookupServices) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_info_EndpointData_free(p: *mut iroh_endpoint_info_EndpointData) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_info_AddrFilter_free(p: *mut iroh_endpoint_info_AddrFilter) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_info_UserData_free(p: *mut iroh_endpoint_info_UserData) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_info_MaxLengthExceededError_free(p: *mut iroh_endpoint_info_MaxLengthExceededError) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Path_free(p: *mut iroh_endpoint_Path) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_PathEventStream_free(p: *mut iroh_endpoint_PathEventStream) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_PathList_free(p: *mut iroh_endpoint_PathList) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_PathListIter_free(p: *mut iroh_endpoint_PathListIter) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_PathListStream_free(p: *mut iroh_endpoint_PathListStream) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
