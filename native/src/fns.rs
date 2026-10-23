@@ -7059,3 +7059,186 @@ pub unsafe extern "C" fn iroh_endpoint_IdleTimeout_try_from_0(a_value: std_time_
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_DirectAddrType_to_string(this: iroh_endpoint_DirectAddrType) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_DirectAddrType_from(&this);
+        let r = (&this).to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_PortmapperConfig_default() -> iroh_endpoint_PortmapperConfig {
+    crate::rt::sync(|| {
+        let r = <iroh::endpoint::PortmapperConfig as Default>::default();
+        iroh_endpoint_PortmapperConfig_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_unstable_net_report_Probe_to_string(this: iroh_unstable_net_report_Probe) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = iroh_unstable_net_report_Probe_from(&this);
+        let r = (&this).to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_FallbackMode_default() -> iroh_dns_FallbackMode {
+    crate::rt::sync(|| {
+        let r = <iroh::dns::FallbackMode as Default>::default();
+        iroh_dns_FallbackMode_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_DnsProtocol_default() -> iroh_dns_DnsProtocol {
+    crate::rt::sync(|| {
+        let r = <iroh::dns::DnsProtocol as Default>::default();
+        iroh_dns_DnsProtocol_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayProtocolVersion_all() -> awiroh_Vec<awiroh_String> {
+    crate::rt::sync(|| {
+        let r = iroh::RelayProtocolVersion::all();
+        awiroh_Vec::new(r.map(|x| awiroh_String::new(String::from(x))).collect())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayProtocolVersion_at_least(a_min: iroh_RelayProtocolVersion) -> awiroh_Vec<iroh_RelayProtocolVersion> {
+    crate::rt::sync(|| {
+        let a_min = iroh_RelayProtocolVersion_from(&a_min);
+        let r = iroh::RelayProtocolVersion::at_least(a_min);
+        awiroh_Vec::new(r.map(|x| iroh_RelayProtocolVersion_to(x)).collect())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayProtocolVersion_all_joined() -> awiroh_String {
+    crate::rt::sync(|| {
+        let r = iroh::RelayProtocolVersion::all_joined();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayProtocolVersion_to_str(this: iroh_RelayProtocolVersion) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = iroh_RelayProtocolVersion_from(&this);
+        let r = (&this).to_str();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayProtocolVersion_match_from_str(a_s: *const awiroh_String) -> awiroh_Option<iroh_RelayProtocolVersion> {
+    crate::rt::sync(|| {
+        let a_s = unsafe { (unsafe { &*a_s }).as_str() }.to_owned();
+        let r = iroh::RelayProtocolVersion::match_from_str(a_s.as_str());
+        awiroh_Option::new((r).map(|x| iroh_RelayProtocolVersion_to(x)))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayProtocolVersion_default() -> iroh_RelayProtocolVersion {
+    crate::rt::sync(|| {
+        let r = <iroh::RelayProtocolVersion as Default>::default();
+        iroh_RelayProtocolVersion_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayProtocolVersion_to_string(this: iroh_RelayProtocolVersion) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = iroh_RelayProtocolVersion_from(&this);
+        let r = (&this).to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayProtocolVersion_from_0(a_value: iroh_RelayProtocolVersion) -> iroh_RelayProtocolVersion {
+    crate::rt::sync(|| {
+        let a_value = iroh_RelayProtocolVersion_from(&a_value);
+        let r = <iroh::RelayProtocolVersion as From<_>>::from(a_value);
+        iroh_RelayProtocolVersion_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Dir_to_string(this: iroh_endpoint_Dir) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_Dir_from(&this);
+        let r = (&this).to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Side_is_client(this: iroh_endpoint_Side) -> bool {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_Side_from(&this);
+        let r = this.is_client();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Side_is_server(this: iroh_endpoint_Side) -> bool {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_Side_from(&this);
+        let r = this.is_server();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Side_from_0(a_value: iroh_endpoint_Side) -> iroh_endpoint_Side {
+    crate::rt::sync(|| {
+        let a_value = iroh_endpoint_Side_from(&a_value);
+        let r = <iroh::endpoint::Side as From<_>>::from(a_value);
+        iroh_endpoint_Side_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_TransportAddr_is_relay(this: *const iroh_TransportAddr) -> bool {
+    crate::rt::sync(|| {
+        let this = iroh_TransportAddr_from(unsafe { &*this });
+        let r = (&this).is_relay();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_TransportAddr_is_ip(this: *const iroh_TransportAddr) -> bool {
+    crate::rt::sync(|| {
+        let this = iroh_TransportAddr_from(unsafe { &*this });
+        let r = (&this).is_ip();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_TransportAddr_is_custom(this: *const iroh_TransportAddr) -> bool {
+    crate::rt::sync(|| {
+        let this = iroh_TransportAddr_from(unsafe { &*this });
+        let r = (&this).is_custom();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_TransportAddr_to_string(this: *const iroh_TransportAddr) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = iroh_TransportAddr_from(unsafe { &*this });
+        let r = (&this).to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
