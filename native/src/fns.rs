@@ -7426,3 +7426,181 @@ pub unsafe extern "C" fn iroh_endpoint_DynController_Controller_on_cwnd_limited(
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_DynController_Controller_on_ack(this: *mut iroh_endpoint_DynController, a_now: std_time_Duration, a_sent: std_time_Duration, a_bytes: u64, a_pn: u64, a_app_limited: bool, a_rtt: *const iroh_endpoint_RttEstimator) {
+    crate::rt::sync(|| {
+        let a_now = instant_from_ffi(&a_now);
+        let a_sent = instant_from_ffi(&a_sent);
+        let a_bytes = *&a_bytes;
+        let a_pn = *&a_pn;
+        let a_app_limited = *&a_app_limited;
+        let this = unsafe { &mut *this };
+        let a_rtt = unsafe { &*a_rtt };
+        noq_proto::congestion::Controller::on_ack(&mut **this, a_now, a_sent, a_bytes, a_pn, a_app_limited, a_rtt);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_DynController_Controller_on_end_acks(this: *mut iroh_endpoint_DynController, a_now: std_time_Duration, a_in_flight: u64, a_app_limited: bool, a_largest_packet_num_acked: awiroh_Option<u64>) {
+    crate::rt::sync(|| {
+        let a_now = instant_from_ffi(&a_now);
+        let a_in_flight = *&a_in_flight;
+        let a_app_limited = *&a_app_limited;
+        let a_largest_packet_num_acked = unsafe { (&a_largest_packet_num_acked).as_option() }.map(|x| *x);
+        let this = unsafe { &mut *this };
+        noq_proto::congestion::Controller::on_end_acks(&mut **this, a_now, a_in_flight, a_app_limited, a_largest_packet_num_acked);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_DynController_Controller_on_congestion_event(this: *mut iroh_endpoint_DynController, a_now: std_time_Duration, a_sent: std_time_Duration, a_is_persistent_congestion: bool, a_is_ecn: bool, a_lost_bytes: u64, a_largest_lost_pn: u64) {
+    crate::rt::sync(|| {
+        let a_now = instant_from_ffi(&a_now);
+        let a_sent = instant_from_ffi(&a_sent);
+        let a_is_persistent_congestion = *&a_is_persistent_congestion;
+        let a_is_ecn = *&a_is_ecn;
+        let a_lost_bytes = *&a_lost_bytes;
+        let a_largest_lost_pn = *&a_largest_lost_pn;
+        let this = unsafe { &mut *this };
+        noq_proto::congestion::Controller::on_congestion_event(&mut **this, a_now, a_sent, a_is_persistent_congestion, a_is_ecn, a_lost_bytes, a_largest_lost_pn);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_DynController_Controller_on_packet_lost(this: *mut iroh_endpoint_DynController, a_lost_bytes: u16, a_pn: u64, a_now: std_time_Duration) {
+    crate::rt::sync(|| {
+        let a_lost_bytes = *&a_lost_bytes;
+        let a_pn = *&a_pn;
+        let a_now = instant_from_ffi(&a_now);
+        let this = unsafe { &mut *this };
+        noq_proto::congestion::Controller::on_packet_lost(&mut **this, a_lost_bytes, a_pn, a_now);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_DynController_Controller_on_spurious_congestion_event(this: *mut iroh_endpoint_DynController) {
+    crate::rt::sync(|| {
+        let this = unsafe { &mut *this };
+        noq_proto::congestion::Controller::on_spurious_congestion_event(&mut **this);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_DynController_Controller_on_mtu_update(this: *mut iroh_endpoint_DynController, a_new_mtu: u16) {
+    crate::rt::sync(|| {
+        let a_new_mtu = *&a_new_mtu;
+        let this = unsafe { &mut *this };
+        noq_proto::congestion::Controller::on_mtu_update(&mut **this, a_new_mtu);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_DynController_Controller_on_ack_frequency_update(this: *mut iroh_endpoint_DynController, a_ack_eliciting_threshold: u64, a_requested_max_ack_delay: std_time_Duration) {
+    crate::rt::sync(|| {
+        let a_ack_eliciting_threshold = *&a_ack_eliciting_threshold;
+        let a_requested_max_ack_delay = duration_from_ffi(&a_requested_max_ack_delay);
+        let this = unsafe { &mut *this };
+        noq_proto::congestion::Controller::on_ack_frequency_update(&mut **this, a_ack_eliciting_threshold, a_requested_max_ack_delay);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_DynController_Controller_window(this: *const iroh_endpoint_DynController) -> u64 {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = noq_proto::congestion::Controller::window(&**this);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_DynController_Controller_metrics(this: *const iroh_endpoint_DynController) -> iroh_endpoint_ControllerMetrics {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = noq_proto::congestion::Controller::metrics(&**this);
+        iroh_endpoint_ControllerMetrics_to(&r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_DynController_Controller_clone_box(this: *const iroh_endpoint_DynController) -> awiroh_Box<iroh_endpoint_DynController> {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = noq_proto::congestion::Controller::clone_box(&**this);
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_DynController_Controller_initial_window(this: *const iroh_endpoint_DynController) -> u64 {
+    crate::rt::sync(|| {
+        let this = unsafe { &*this };
+        let r = noq_proto::congestion::Controller::initial_window(&**this);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_defaults_prod_default_relay_map() -> awiroh_Box<iroh_RelayMap> {
+    crate::rt::sync(|| {
+        let r = iroh::defaults::prod::default_relay_map();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_defaults_prod_default_na_east_relay() -> iroh_RelayConfig {
+    crate::rt::sync(|| {
+        let r = iroh::defaults::prod::default_na_east_relay();
+        iroh_RelayConfig_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_defaults_prod_default_na_west_relay() -> iroh_RelayConfig {
+    crate::rt::sync(|| {
+        let r = iroh::defaults::prod::default_na_west_relay();
+        iroh_RelayConfig_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_defaults_prod_default_eu_relay() -> iroh_RelayConfig {
+    crate::rt::sync(|| {
+        let r = iroh::defaults::prod::default_eu_relay();
+        iroh_RelayConfig_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_defaults_prod_default_ap_relay() -> iroh_RelayConfig {
+    crate::rt::sync(|| {
+        let r = iroh::defaults::prod::default_ap_relay();
+        iroh_RelayConfig_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_defaults_staging_default_relay_map() -> awiroh_Box<iroh_RelayMap> {
+    crate::rt::sync(|| {
+        let r = iroh::defaults::staging::default_relay_map();
+        awiroh_Box::new(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_defaults_staging_default_na_east_relay() -> iroh_RelayConfig {
+    crate::rt::sync(|| {
+        let r = iroh::defaults::staging::default_na_east_relay();
+        iroh_RelayConfig_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_defaults_staging_default_eu_relay() -> iroh_RelayConfig {
+    crate::rt::sync(|| {
+        let r = iroh::defaults::staging::default_eu_relay();
+        iroh_RelayConfig_to(r)
+    })
+}
+
