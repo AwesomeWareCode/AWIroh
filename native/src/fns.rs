@@ -6875,3 +6875,187 @@ pub unsafe extern "C" fn iroh_endpoint_StreamId_dir(this: iroh_endpoint_StreamId
     })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_StreamId_index(this: iroh_endpoint_StreamId) -> u64 {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_StreamId_from(&this);
+        let r = this.index();
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_StreamId_eq(this: iroh_endpoint_StreamId, a_other: iroh_endpoint_StreamId) -> bool {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_StreamId_from(&this);
+        let a_other = iroh_endpoint_StreamId_from(&a_other);
+        let r = PartialEq::eq((&this), &a_other);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_StreamId_cmp(this: iroh_endpoint_StreamId, a_other: iroh_endpoint_StreamId) -> i8 {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_StreamId_from(&this);
+        let a_other = iroh_endpoint_StreamId_from(&a_other);
+        let r = (Ord::cmp((&this), &a_other) as i8);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_StreamId_hash(this: iroh_endpoint_StreamId) -> u64 {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_StreamId_from(&this);
+        let r = { use std::hash::{Hash, Hasher}; let mut h = std::collections::hash_map::DefaultHasher::new(); (&this).hash(&mut h); h.finish() };
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_StreamId_to_string(this: iroh_endpoint_StreamId) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_StreamId_from(&this);
+        let r = (&this).to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_StreamId_from_0(a_value: iroh_endpoint_StreamId) -> iroh_endpoint_StreamId {
+    crate::rt::sync(|| {
+        let a_value = iroh_endpoint_StreamId_from(&a_value);
+        let r = <iroh::endpoint::StreamId as From<_>>::from(a_value);
+        iroh_endpoint_StreamId_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_StreamId_from_1(a_value: iroh_endpoint_VarInt) -> iroh_endpoint_StreamId {
+    crate::rt::sync(|| {
+        let a_value = iroh_endpoint_VarInt_from(&a_value);
+        let r = <iroh::endpoint::StreamId as From<_>>::from(a_value);
+        iroh_endpoint_StreamId_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_StreamId_from_2(a_value: iroh_endpoint_StreamId) -> iroh_endpoint_StreamId {
+    crate::rt::sync(|| {
+        let a_value = iroh_endpoint_StreamId_from(&a_value);
+        let r = <iroh::endpoint::StreamId as From<_>>::from(a_value);
+        iroh_endpoint_StreamId_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_TransportErrorCode_crypto(a_code: u8) -> iroh_endpoint_TransportErrorCode {
+    crate::rt::sync(|| {
+        let a_code = *&a_code;
+        let r = iroh::endpoint::TransportErrorCode::crypto(a_code);
+        iroh_endpoint_TransportErrorCode_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_TransportErrorCode_eq(this: iroh_endpoint_TransportErrorCode, a_other: iroh_endpoint_TransportErrorCode) -> bool {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_TransportErrorCode_from(&this);
+        let a_other = iroh_endpoint_TransportErrorCode_from(&a_other);
+        let r = PartialEq::eq((&this), &a_other);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_TransportErrorCode_from_0(a_value: iroh_endpoint_TransportErrorCode) -> iroh_endpoint_TransportErrorCode {
+    crate::rt::sync(|| {
+        let a_value = iroh_endpoint_TransportErrorCode_from(&a_value);
+        let r = <iroh::endpoint::TransportErrorCode as From<_>>::from(a_value);
+        iroh_endpoint_TransportErrorCode_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_TransportErrorCode_from_1(a_value: iroh_endpoint_VarInt) -> iroh_endpoint_TransportErrorCode {
+    crate::rt::sync(|| {
+        let a_value = iroh_endpoint_VarInt_from(&a_value);
+        let r = <iroh::endpoint::TransportErrorCode as From<_>>::from(a_value);
+        iroh_endpoint_TransportErrorCode_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_TransportErrorCode_from_2(a_value: iroh_endpoint_TransportErrorCode) -> iroh_endpoint_TransportErrorCode {
+    crate::rt::sync(|| {
+        let a_value = iroh_endpoint_TransportErrorCode_from(&a_value);
+        let r = <iroh::endpoint::TransportErrorCode as From<_>>::from(a_value);
+        iroh_endpoint_TransportErrorCode_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_TransportErrorCode_to_string(this: iroh_endpoint_TransportErrorCode) -> awiroh_String {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_TransportErrorCode_from(&this);
+        let r = (&this).to_string();
+        awiroh_String::new(String::from(r))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_IdleTimeout_default() -> iroh_endpoint_IdleTimeout {
+    crate::rt::sync(|| {
+        let r = <iroh::endpoint::IdleTimeout as Default>::default();
+        iroh_endpoint_IdleTimeout_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_IdleTimeout_hash(this: iroh_endpoint_IdleTimeout) -> u64 {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_IdleTimeout_from(&this);
+        let r = { use std::hash::{Hash, Hasher}; let mut h = std::collections::hash_map::DefaultHasher::new(); (&this).hash(&mut h); h.finish() };
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_IdleTimeout_cmp(this: iroh_endpoint_IdleTimeout, a_other: iroh_endpoint_IdleTimeout) -> i8 {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_IdleTimeout_from(&this);
+        let a_other = iroh_endpoint_IdleTimeout_from(&a_other);
+        let r = (Ord::cmp((&this), &a_other) as i8);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_IdleTimeout_eq(this: iroh_endpoint_IdleTimeout, a_other: iroh_endpoint_IdleTimeout) -> bool {
+    crate::rt::sync(|| {
+        let this = iroh_endpoint_IdleTimeout_from(&this);
+        let a_other = iroh_endpoint_IdleTimeout_from(&a_other);
+        let r = PartialEq::eq((&this), &a_other);
+        r
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_IdleTimeout_from_0(a_value: iroh_endpoint_VarInt) -> iroh_endpoint_IdleTimeout {
+    crate::rt::sync(|| {
+        let a_value = iroh_endpoint_VarInt_from(&a_value);
+        let r = <iroh::endpoint::IdleTimeout as From<_>>::from(a_value);
+        iroh_endpoint_IdleTimeout_to(r)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_IdleTimeout_try_from_0(a_value: std_time_Duration) -> awiroh_Result<iroh_endpoint_IdleTimeout, awiroh_Box<iroh_endpoint_VarIntBoundsExceeded>> {
+    crate::rt::sync(|| {
+        let a_value = duration_from_ffi(&a_value);
+        let r = <iroh::endpoint::IdleTimeout as TryFrom<_>>::try_from(a_value);
+        awiroh_Result::new(r.map(|v| iroh_endpoint_IdleTimeout_to(v)).map_err(|e| awiroh_Box::new(e)))
+    })
+}
+
