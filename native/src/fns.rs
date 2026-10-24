@@ -8150,3 +8150,187 @@ pub unsafe extern "C" fn iroh_endpoint_DynController_free(p: *mut iroh_endpoint_
     crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_protocol_ProtocolHandler_default_on_accepting(a_accepting: *mut iroh_endpoint_Accepting, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let a_accepting = unsafe { *Box::from_raw(a_accepting) };
+        crate::rt::spawn(cb, user, async move {
+            let r = <crate::traits::iroh_protocol_ProtocolHandler_Default as iroh::protocol::ProtocolHandler>::on_accepting(&crate::traits::iroh_protocol_ProtocolHandler_Default, a_accepting).await;
+            awiroh_Result::new(r.map(|v| awiroh_Box::new(v)).map_err(|e| iroh_protocol_AcceptError_to(e)))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_protocol_ProtocolHandler_default_shutdown(cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        crate::rt::spawn(cb, user, async move {
+            let r = <crate::traits::iroh_protocol_ProtocolHandler_Default as iroh::protocol::ProtocolHandler>::shutdown(&crate::traits::iroh_protocol_ProtocolHandler_Default, ).await;
+            let _ = r; awiroh_Unit::default()
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_EndpointHooks_default_before_connect(a__remote_addr: *const iroh_EndpointAddr, a__alpn_ptr: *const u8, a__alpn_len: usize, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let a__remote_addr = iroh_EndpointAddr_from(unsafe { &*a__remote_addr });
+        let a__alpn_ptr = crate::rt::SendPtr(a__alpn_ptr as *mut u8);
+        crate::rt::spawn(cb, user, async move {
+            let a__alpn = unsafe { slice_from_raw(a__alpn_ptr.get(), a__alpn_len) };
+            let r = <crate::traits::iroh_endpoint_EndpointHooks_Default as iroh::endpoint::EndpointHooks>::before_connect(&crate::traits::iroh_endpoint_EndpointHooks_Default, &a__remote_addr, a__alpn).await;
+            iroh_endpoint_BeforeConnectOutcome_to(r)
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_EndpointHooks_default_after_handshake(a__conn: *const iroh_endpoint_Connection, cb: crate::rt::Callback, user: *mut std::ffi::c_void) -> *mut crate::rt::awiroh_Task {
+    crate::rt::sync(|| {
+        let a__conn = unsafe { (*a__conn).clone() };
+        crate::rt::spawn(cb, user, async move {
+            let r = <crate::traits::iroh_endpoint_EndpointHooks_Default as iroh::endpoint::EndpointHooks>::after_handshake(&crate::traits::iroh_endpoint_EndpointHooks_Default, &a__conn).await;
+            iroh_endpoint_AfterHandshakeOutcome_to(r)
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_AddressLookup_default_publish(a__data: *const iroh_endpoint_info_EndpointData) {
+    crate::rt::sync(|| {
+        let a__data = unsafe { &*a__data };
+        <crate::traits::iroh_address_lookup_AddressLookup_Default as iroh::address_lookup::AddressLookup>::publish(&crate::traits::iroh_address_lookup_AddressLookup_Default, a__data);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_address_lookup_AddressLookup_default_resolve(a__endpoint_id: iroh_PublicKey) -> awiroh_Box<crate::traits::awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr> {
+    crate::rt::sync(|| {
+        let a__endpoint_id = iroh_PublicKey_from(&a__endpoint_id);
+        let r = <crate::traits::iroh_address_lookup_AddressLookup_Default as iroh::address_lookup::AddressLookup>::resolve(&crate::traits::iroh_address_lookup_AddressLookup_Default, a__endpoint_id);
+        match r { Some(x) => awiroh_Box::new(crate::traits::awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr(Box::pin(x))), None => awiroh_Box::null() }
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Controller_default_on_sent(a_now: std_time_Duration, a_bytes: u64, a_largest_pn: u64) {
+    crate::rt::sync(|| {
+        let a_now = instant_from_ffi(&a_now);
+        let a_bytes = *&a_bytes;
+        let a_largest_pn = *&a_largest_pn;
+        <crate::traits::iroh_endpoint_Controller_Default as iroh::endpoint::Controller>::on_sent(&mut crate::traits::iroh_endpoint_Controller_Default, a_now, a_bytes, a_largest_pn);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Controller_default_on_packet_sent(a_now: std_time_Duration, a_bytes: u16, a_pn: u64) {
+    crate::rt::sync(|| {
+        let a_now = instant_from_ffi(&a_now);
+        let a_bytes = *&a_bytes;
+        let a_pn = *&a_pn;
+        <crate::traits::iroh_endpoint_Controller_Default as iroh::endpoint::Controller>::on_packet_sent(&mut crate::traits::iroh_endpoint_Controller_Default, a_now, a_bytes, a_pn);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Controller_default_on_cwnd_limited() {
+    crate::rt::sync(|| {
+        <crate::traits::iroh_endpoint_Controller_Default as iroh::endpoint::Controller>::on_cwnd_limited(&mut crate::traits::iroh_endpoint_Controller_Default, );
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Controller_default_on_ack(a_now: std_time_Duration, a_sent: std_time_Duration, a_bytes: u64, a_pn: u64, a_app_limited: bool, a_rtt: *const iroh_endpoint_RttEstimator) {
+    crate::rt::sync(|| {
+        let a_now = instant_from_ffi(&a_now);
+        let a_sent = instant_from_ffi(&a_sent);
+        let a_bytes = *&a_bytes;
+        let a_pn = *&a_pn;
+        let a_app_limited = *&a_app_limited;
+        let a_rtt = unsafe { &*a_rtt };
+        <crate::traits::iroh_endpoint_Controller_Default as iroh::endpoint::Controller>::on_ack(&mut crate::traits::iroh_endpoint_Controller_Default, a_now, a_sent, a_bytes, a_pn, a_app_limited, a_rtt);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Controller_default_on_end_acks(a_now: std_time_Duration, a_in_flight: u64, a_app_limited: bool, a_largest_packet_num_acked: awiroh_Option<u64>) {
+    crate::rt::sync(|| {
+        let a_now = instant_from_ffi(&a_now);
+        let a_in_flight = *&a_in_flight;
+        let a_app_limited = *&a_app_limited;
+        let a_largest_packet_num_acked = unsafe { (&a_largest_packet_num_acked).as_option() }.map(|x| *x);
+        <crate::traits::iroh_endpoint_Controller_Default as iroh::endpoint::Controller>::on_end_acks(&mut crate::traits::iroh_endpoint_Controller_Default, a_now, a_in_flight, a_app_limited, a_largest_packet_num_acked);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Controller_default_on_packet_lost(a_lost_bytes: u16, a_pn: u64, a_now: std_time_Duration) {
+    crate::rt::sync(|| {
+        let a_lost_bytes = *&a_lost_bytes;
+        let a_pn = *&a_pn;
+        let a_now = instant_from_ffi(&a_now);
+        <crate::traits::iroh_endpoint_Controller_Default as iroh::endpoint::Controller>::on_packet_lost(&mut crate::traits::iroh_endpoint_Controller_Default, a_lost_bytes, a_pn, a_now);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Controller_default_on_spurious_congestion_event() {
+    crate::rt::sync(|| {
+        <crate::traits::iroh_endpoint_Controller_Default as iroh::endpoint::Controller>::on_spurious_congestion_event(&mut crate::traits::iroh_endpoint_Controller_Default, );
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Controller_default_on_ack_frequency_update(a_ack_eliciting_threshold: u64, a_requested_max_ack_delay: std_time_Duration) {
+    crate::rt::sync(|| {
+        let a_ack_eliciting_threshold = *&a_ack_eliciting_threshold;
+        let a_requested_max_ack_delay = duration_from_ffi(&a_requested_max_ack_delay);
+        <crate::traits::iroh_endpoint_Controller_Default as iroh::endpoint::Controller>::on_ack_frequency_update(&mut crate::traits::iroh_endpoint_Controller_Default, a_ack_eliciting_threshold, a_requested_max_ack_delay);
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Option_iroh_endpoint_info_EndpointInfo(p: *mut awiroh_Option<iroh_endpoint_info_EndpointInfo>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_String(p: *mut awiroh_String) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_iroh_endpoint_info_EndpointInfo(p: *mut iroh_endpoint_info_EndpointInfo) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_iroh_EndpointAddr(p: *mut iroh_EndpointAddr) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Vec_iroh_RelayUrl_ptr(p: *mut awiroh_Vec<awiroh_Box<iroh_RelayUrl>>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Vec_std_net_SocketAddr(p: *mut awiroh_Vec<std_net_SocketAddr>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Vec_iroh_TransportAddr(p: *mut awiroh_Vec<iroh_TransportAddr>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_iroh_endpoint_info_UserData_ptr_iroh_endpoint_info_MaxLengthExceededError_ptr(p: *mut awiroh_Result<awiroh_Box<iroh_endpoint_info_UserData>, awiroh_Box<iroh_endpoint_info_MaxLengthExceededError>>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_iroh_TransportAddr(p: *mut iroh_TransportAddr) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
