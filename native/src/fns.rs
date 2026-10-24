@@ -8519,3 +8519,82 @@ pub unsafe extern "C" fn awiroh_drop_awiroh_Result_awiroh_Unit_iroh_SignatureErr
     crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_iroh_endpoint_VarInt_iroh_endpoint_VarIntBoundsExceeded_ptr(p: *mut awiroh_Result<iroh_endpoint_VarInt, awiroh_Box<iroh_endpoint_VarIntBoundsExceeded>>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_iroh_endpoint_IdleTimeout_iroh_endpoint_VarIntBoundsExceeded_ptr(p: *mut awiroh_Result<iroh_endpoint_IdleTimeout, awiroh_Box<iroh_endpoint_VarIntBoundsExceeded>>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Vec_iroh_RelayProtocolVersion(p: *mut awiroh_Vec<iroh_RelayProtocolVersion>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_iroh_endpoint_RelayMode(p: *mut iroh_endpoint_RelayMode) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_iroh_endpoint_AfterHandshakeOutcome(p: *mut iroh_endpoint_AfterHandshakeOutcome) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_iroh_endpoint_WriteError(p: *mut iroh_endpoint_WriteError) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_iroh_endpoint_QuicConnectError(p: *mut iroh_endpoint_QuicConnectError) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_iroh_endpoint_AuthenticationError(p: *mut iroh_endpoint_AuthenticationError) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_iroh_endpoint_ConnectWithOptsError(p: *mut iroh_endpoint_ConnectWithOptsError) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_iroh_protocol_AcceptError(p: *mut iroh_protocol_AcceptError) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_iroh_services_BuildError(p: *mut iroh_services_BuildError) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_iroh_services_Error(p: *mut iroh_services_Error) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_iroh_services_RemoteError(p: *mut iroh_services_RemoteError) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_iroh_services_ApiToken_ptr_iroh_services_caps_OpenSshKeyError_ptr(p: *mut awiroh_Result<awiroh_Box<iroh_services_ApiToken>, awiroh_Box<iroh_services_caps_OpenSshKeyError>>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Vec_iroh_endpoint_RelayStatus_ptr(p: *mut awiroh_Vec<awiroh_Box<iroh_endpoint_RelayStatus>>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Option_iroh_unstable_net_report_NetReport(p: *mut awiroh_Option<iroh_unstable_net_report_NetReport>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
