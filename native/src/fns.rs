@@ -7970,3 +7970,183 @@ pub unsafe extern "C" fn iroh_endpoint_ValidationTokenConfig_free(p: *mut iroh_e
     crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_VarIntBoundsExceeded_free(p: *mut iroh_endpoint_VarIntBoundsExceeded) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Builder_free(p: *mut iroh_endpoint_Builder) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Endpoint_free(p: *mut iroh_endpoint_Endpoint) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_ConnectOptions_free(p: *mut iroh_endpoint_ConnectOptions) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_EndpointClosed_free(p: *mut iroh_endpoint_EndpointClosed) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_RelayStatus_free(p: *mut iroh_endpoint_RelayStatus) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_protocol_Router_free(p: *mut iroh_protocol_Router) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_protocol_RouterBuilder_free(p: *mut iroh_protocol_RouterBuilder) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_unstable_net_report_RelayLatencies_free(p: *mut iroh_unstable_net_report_RelayLatencies) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_StaggeredError_free(p: *mut iroh_dns_StaggeredError) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_Builder_free(p: *mut iroh_dns_Builder) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_NameserverConfig_free(p: *mut iroh_dns_NameserverConfig) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_DnsResolver_free(p: *mut iroh_dns_DnsResolver) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_dns_TxtRecordData_free(p: *mut iroh_dns_TxtRecordData) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_SecretKey_free(p: *mut iroh_SecretKey) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayUrl_free(p: *mut iroh_RelayUrl) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayUrlParseError_free(p: *mut iroh_RelayUrlParseError) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_SignatureError_free(p: *mut iroh_SignatureError) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_RelayMap_free(p: *mut iroh_RelayMap) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_CustomAddr_free(p: *mut iroh_CustomAddr) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_api_secret_ApiSecret_free(p: *mut iroh_services_api_secret_ApiSecret) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_caps_Caps_free(p: *mut iroh_services_caps_Caps) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_caps_OpenSshKeyError_free(p: *mut iroh_services_caps_OpenSshKeyError) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_ClientHost_free(p: *mut iroh_services_ClientHost) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_ApiToken_free(p: *mut iroh_services_ApiToken) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_Client_free(p: *mut iroh_services_Client) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_ClientBuilder_free(p: *mut iroh_services_ClientBuilder) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_IrohServicesPreset_free(p: *mut iroh_services_IrohServicesPreset) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_services_PresetBuilder_free(p: *mut iroh_services_PresetBuilder) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_CubicConfig_free(p: *mut iroh_endpoint_CubicConfig) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Cubic_free(p: *mut iroh_endpoint_Cubic) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_NewRenoConfig_free(p: *mut iroh_endpoint_NewRenoConfig) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_NewReno_free(p: *mut iroh_endpoint_NewReno) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Bbr3Config_free(p: *mut iroh_endpoint_Bbr3Config) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_Bbr3_free(p: *mut iroh_endpoint_Bbr3) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn iroh_endpoint_DynController_free(p: *mut iroh_endpoint_DynController) {
+    crate::rt::sync(|| unsafe { drop(Box::from_raw(p)) })
+}
+
