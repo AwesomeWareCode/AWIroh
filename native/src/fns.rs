@@ -8334,3 +8334,188 @@ pub unsafe extern "C" fn awiroh_drop_iroh_TransportAddr(p: *mut iroh_TransportAd
     crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
 }
 
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_iroh_endpoint_LocalTransportAddr(p: *mut iroh_endpoint_LocalTransportAddr) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Vec_iroh_endpoint_TransportAddrInfo_ptr(p: *mut awiroh_Vec<awiroh_Box<iroh_endpoint_TransportAddrInfo>>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_iroh_endpoint_IncomingAddr(p: *mut iroh_endpoint_IncomingAddr) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Option_iroh_endpoint_ConnectionError(p: *mut awiroh_Option<iroh_endpoint_ConnectionError>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_awiroh_Unit_iroh_endpoint_SendDatagramError(p: *mut awiroh_Result<awiroh_Unit, iroh_endpoint_SendDatagramError>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_nuint_iroh_endpoint_SendDatagramError(p: *mut awiroh_Result<usize, iroh_endpoint_SendDatagramError>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_awiroh_Unit_iroh_endpoint_ExportKeyingMaterialError_ptr(p: *mut awiroh_Result<awiroh_Unit, awiroh_Box<iroh_endpoint_ExportKeyingMaterialError>>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Vec_byte(p: *mut awiroh_Vec<u8>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_iroh_endpoint_Accepting_ptr_iroh_endpoint_ConnectionError(p: *mut awiroh_Result<awiroh_Box<iroh_endpoint_Accepting>, iroh_endpoint_ConnectionError>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_awiroh_Unit_iroh_endpoint_RetryError_ptr(p: *mut awiroh_Result<awiroh_Unit, awiroh_Box<iroh_endpoint_RetryError>>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_awiroh_Unit_iroh_endpoint_ClosedStream_ptr(p: *mut awiroh_Result<awiroh_Unit, awiroh_Box<iroh_endpoint_ClosedStream>>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_ulong_iroh_endpoint_ClosedStream_ptr(p: *mut awiroh_Result<u64, awiroh_Box<iroh_endpoint_ClosedStream>>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_int_iroh_endpoint_ClosedStream_ptr(p: *mut awiroh_Result<i32, awiroh_Box<iroh_endpoint_ClosedStream>>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_bool_iroh_endpoint_ClosedStream_ptr(p: *mut awiroh_Result<bool, awiroh_Box<iroh_endpoint_ClosedStream>>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_iroh_endpoint_Builder_ptr_iroh_endpoint_InvalidSocketAddr(p: *mut awiroh_Result<awiroh_Box<iroh_endpoint_Builder>, iroh_endpoint_InvalidSocketAddr>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_iroh_dns_DnsResolver_ptr_iroh_endpoint_EndpointError(p: *mut awiroh_Result<awiroh_Box<iroh_dns_DnsResolver>, iroh_endpoint_EndpointError>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_iroh_address_lookup_AddressLookupServices_ptr_iroh_endpoint_EndpointError(p: *mut awiroh_Result<awiroh_Box<iroh_address_lookup_AddressLookupServices>, iroh_endpoint_EndpointError>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Option_awiroh_String(p: *mut awiroh_Option<awiroh_String>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Vec_awiroh_Tuple3_iroh_unstable_net_report_Probe_iroh_RelayUrl_ptr_std_time_Duration(p: *mut awiroh_Vec<awiroh_Tuple3<iroh_unstable_net_report_Probe, awiroh_Box<iroh_RelayUrl>, std_time_Duration>>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Vec_awiroh_Vec_byte(p: *mut awiroh_Vec<awiroh_Vec<u8>>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_iroh_SecretKey_ptr_iroh_KeyParsingError(p: *mut awiroh_Result<awiroh_Box<iroh_SecretKey>, iroh_KeyParsingError>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_iroh_RelayUrl_ptr_iroh_RelayUrlParseError_ptr(p: *mut awiroh_Result<awiroh_Box<iroh_RelayUrl>, awiroh_Box<iroh_RelayUrlParseError>>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_iroh_RelayMap_ptr_iroh_RelayUrlParseError_ptr(p: *mut awiroh_Result<awiroh_Box<iroh_RelayMap>, awiroh_Box<iroh_RelayUrlParseError>>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Option_iroh_RelayConfig(p: *mut awiroh_Option<iroh_RelayConfig>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_iroh_CustomAddr_ptr_awiroh_String(p: *mut awiroh_Result<awiroh_Box<iroh_CustomAddr>, awiroh_String>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_iroh_services_api_secret_ApiSecret_ptr_iroh_services_api_secret_FromEnvError(p: *mut awiroh_Result<awiroh_Box<iroh_services_api_secret_ApiSecret>, iroh_services_api_secret_FromEnvError>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_iroh_services_api_secret_ApiSecret_ptr_awiroh_String(p: *mut awiroh_Result<awiroh_Box<iroh_services_api_secret_ApiSecret>, awiroh_String>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_iroh_services_ClientBuilder_ptr_iroh_services_BuildError(p: *mut awiroh_Result<awiroh_Box<iroh_services_ClientBuilder>, iroh_services_BuildError>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_iroh_services_PresetBuilder_ptr_iroh_services_PresetError(p: *mut awiroh_Result<awiroh_Box<iroh_services_PresetBuilder>, iroh_services_PresetError>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_iroh_services_IrohServicesPreset_ptr_iroh_services_PresetError(p: *mut awiroh_Result<awiroh_Box<iroh_services_IrohServicesPreset>, iroh_services_PresetError>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_iroh_RelayConfig(p: *mut iroh_RelayConfig) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Vec_awiroh_String(p: *mut awiroh_Vec<awiroh_String>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_iroh_endpoint_TransportError(p: *mut iroh_endpoint_TransportError) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_iroh_unstable_net_report_NetReport(p: *mut iroh_unstable_net_report_NetReport) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_iroh_address_lookup_ServiceLabels(p: *mut iroh_address_lookup_ServiceLabels) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_iroh_PublicKey_iroh_KeyParsingError(p: *mut awiroh_Result<iroh_PublicKey, iroh_KeyParsingError>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn awiroh_drop_awiroh_Result_awiroh_Unit_iroh_SignatureError_ptr(p: *mut awiroh_Result<awiroh_Unit, awiroh_Box<iroh_SignatureError>>) {
+    crate::rt::sync(|| unsafe { std::ptr::drop_in_place(p) })
+}
+
