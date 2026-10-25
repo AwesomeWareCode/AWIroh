@@ -2473,4 +2473,183 @@ public abstract unsafe partial class IrohSys
         public iroh_endpoint_LocalTransportAddr local_addr;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_PathEvent_Lagged_Body
+    {
+        /// <summary>
+        /// Number of events dropped since the last delivered event.
+        /// </summary>
+        public ulong missed;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_PathEvent_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_PathEvent_Opened_Body Opened;
+        [FieldOffset(0)] public iroh_endpoint_PathEvent_Closed_Body Closed;
+        [FieldOffset(0)] public iroh_endpoint_PathEvent_Selected_Body Selected;
+        [FieldOffset(0)] public iroh_endpoint_PathEvent_Lagged_Body Lagged;
+    }
+
+    /// <summary>
+    /// Lifecycle notifications for a transmission paths in a connection.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_PathEvent
+    {
+        public iroh_endpoint_PathEvent_Tag tag;
+        public iroh_endpoint_PathEvent_Union u;
+    }
+
+    public enum iroh_endpoint_LocalTransportAddr_Tag : uint
+    {
+        /// <summary>
+        /// The local IP.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This is almost always present, only some very old operating systems do not support it.
+        /// </para>
+        /// </remarks>
+        Ip,
+        /// <summary>
+        /// The relay over which this network path is connected.
+        /// </summary>
+        Relay,
+        /// <summary>
+        /// The local custom address, if the transport reports one.
+        /// </summary>
+        Custom,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_LocalTransportAddr_Ip_Body
+    {
+        public awiroh_Option_std_net_IpAddr _0;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_LocalTransportAddr_Relay_Body
+    {
+        public iroh_RelayUrl* _0;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_LocalTransportAddr_Custom_Body
+    {
+        public iroh_CustomAddr* _0;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_LocalTransportAddr_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_LocalTransportAddr_Ip_Body Ip;
+        [FieldOffset(0)] public iroh_endpoint_LocalTransportAddr_Relay_Body Relay;
+        [FieldOffset(0)] public iroh_endpoint_LocalTransportAddr_Custom_Body Custom;
+    }
+
+    /// <summary>
+    /// The local address of a network path.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_LocalTransportAddr
+    {
+        public iroh_endpoint_LocalTransportAddr_Tag tag;
+        public iroh_endpoint_LocalTransportAddr_Union u;
+    }
+
+    public enum iroh_endpoint_IncomingAddr_Tag : uint
+    {
+        /// <summary>
+        /// A direct connection from an IP address.
+        /// </summary>
+        Ip,
+        /// <summary>
+        /// A connection via a relay.
+        /// </summary>
+        Relay,
+        /// <summary>
+        /// A connection via a custom transport.
+        /// </summary>
+        Custom,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_IncomingAddr_Ip_Body
+    {
+        public std_net_SocketAddr _0;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_IncomingAddr_Relay_Body
+    {
+        /// <summary>
+        /// The URL of the relay.
+        /// </summary>
+        public iroh_RelayUrl* url;
+        /// <summary>
+        /// The endpoint ID of the remote peer.
+        /// </summary>
+        public iroh_PublicKey endpoint_id;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_IncomingAddr_Custom_Body
+    {
+        public iroh_CustomAddr* _0;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_IncomingAddr_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_IncomingAddr_Ip_Body Ip;
+        [FieldOffset(0)] public iroh_endpoint_IncomingAddr_Relay_Body Relay;
+        [FieldOffset(0)] public iroh_endpoint_IncomingAddr_Custom_Body Custom;
+    }
+
+    /// <summary>
+    /// The remote address for an incoming connection.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// When the incoming connection is a direct connection, this is a SocketAddr. When it is a relay connection, we know both the relay URL and the endpoint ID.
+    /// </para>
+    /// </remarks>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_IncomingAddr
+    {
+        public iroh_endpoint_IncomingAddr_Tag tag;
+        public iroh_endpoint_IncomingAddr_Union u;
+    }
+
+    public enum iroh_endpoint_AfterHandshakeOutcome_Tag : uint
+    {
+        /// <summary>
+        /// Accept the connection.
+        /// </summary>
+        Accept,
+        /// <summary>
+        /// Reject and close the connection.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// See <c>Connection::close</c> for details on <c>error_code</c> and <c>reason</c>.
+        /// </para>
+        /// </remarks>
+        Reject,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_AfterHandshakeOutcome_Reject_Body
+    {
+        /// <summary>
+        /// Error code to send with the connection close frame.
+        /// </summary>
+        public iroh_endpoint_VarInt error_code;
+        /// <summary>
+        /// Close reason to send with the connection close frame.
+        /// </summary>
+        public awiroh_Vec_byte reason;
+    }
+
 }
