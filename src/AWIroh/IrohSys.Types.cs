@@ -352,4 +352,1604 @@ public abstract unsafe partial class IrohSys
     /// </summary>
     public struct iroh_endpoint_Incoming { }
 
+    public struct iroh_endpoint_RemoteEndpointIdError { }
+
+    /// <summary>
+    /// Error for attempting to retry an <see cref="AWIroh.Endpoint.Incoming"/> which already bears a token from a previous retry
+    /// </summary>
+    public struct iroh_endpoint_RetryError { }
+
+    /// <summary>
+    /// A weak handle to a <see cref="AWIroh.Endpoint.Connection"/>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A <see cref="AWIroh.Endpoint.WeakConnectionHandle"/> does not keep the connection alive: holding one will not prevent the connection from being closed when the last <see cref="AWIroh.Endpoint.Connection"/> handle is dropped.
+    /// </para>
+    /// <para>
+    /// Use <c>upgrade</c> to obtain a strong <see cref="AWIroh.Endpoint.Connection"/>, and <c>closed</c> to wait for the connection to be closed without keeping it alive.
+    /// </para>
+    /// </remarks>
+    public struct iroh_endpoint_WeakConnectionHandle { }
+
+    /// <summary>
+    /// Future produced by <c>Connection.AcceptBi</c>
+    /// </summary>
+    public struct iroh_endpoint_AcceptBi { }
+
+    /// <summary>
+    /// Future produced by <c>Connection.AcceptUni</c>
+    /// </summary>
+    public struct iroh_endpoint_AcceptUni { }
+
+    /// <summary>
+    /// Parameters for controlling the peer's acknowledgement frequency
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The parameters provided in this config will be sent to the peer at the beginning of the connection, so it can take them into account when sending acknowledgements (see each parameter's description for details on how it influences acknowledgement frequency).
+    /// </para>
+    /// <para>
+    /// noq's implementation follows the fourth draft of the <see href="https://datatracker.ietf.org/doc/html/draft-ietf-quic-ack-frequency-04">QUIC Acknowledgement Frequency extension</see>. The defaults produce behavior slightly different than the behavior without this extension, because they change the way reordered packets are handled (see <c>AckFrequencyConfig.ReorderingThreshold</c> for details).
+    /// </para>
+    /// </remarks>
+    public struct iroh_endpoint_AckFrequencyConfig { }
+
+    /// <summary>
+    /// Error indicating that a stream has not been opened or has already been finished or reset
+    /// </summary>
+    public struct iroh_endpoint_ClosedStream { }
+
+    /// <summary>
+    /// Generic crypto errors
+    /// </summary>
+    public struct iroh_endpoint_CryptoError { }
+
+    /// <summary>
+    /// Error returned by <c>Session.ExportKeyingMaterial</c>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This error occurs if the requested output length is too large.
+    /// </para>
+    /// </remarks>
+    public struct iroh_endpoint_ExportKeyingMaterialError { }
+
+    /// <summary>
+    /// Iterator over ALPN protocol names from a TLS ClientHello
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Yields protocol names as <c>Bytes</c> slices. On the common fast path (single CRYPTO frame), the only allocation is the payload clone for decryption.
+    /// </para>
+    /// </remarks>
+    public struct iroh_endpoint_IncomingAlpns { }
+
+    /// <summary>
+    /// Parameters governing MTU discovery.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>The why of MTU discovery</b>
+    /// </para>
+    /// <para>
+    /// By design, QUIC ensures during the handshake that the network path between the client and the server is able to transmit unfragmented UDP packets with a body of 1200 bytes. In other words, once the connection is established, we know that the network path's maximum transmission unit (MTU) is of at least 1200 bytes (plus IP and UDP headers). Because of this, a QUIC endpoint can split outgoing data in packets of 1200 bytes, with confidence that the network will be able to deliver them (if the endpoint were to send bigger packets, they could prove too big and end up being dropped).
+    /// </para>
+    /// <para>
+    /// There is, however, a significant overhead associated to sending a packet. If the same information can be sent in fewer packets, that results in higher throughput. The amount of packets that need to be sent is inversely proportional to the MTU: the higher the MTU, the bigger the packets that can be sent, and the fewer packets that are needed to transmit a given amount of bytes.
+    /// </para>
+    /// <para>
+    /// Most networks have an MTU higher than 1200. Through MTU discovery, endpoints can detect the path's MTU and, if it turns out to be higher, start sending bigger packets.
+    /// </para>
+    /// <para>
+    /// <b>MTU discovery internals</b>
+    /// </para>
+    /// <para>
+    /// noq implements MTU discovery through DPLPMTUD (Datagram Packetization Layer Path MTU Discovery), described in <see href="https://www.rfc-editor.org/rfc/rfc9000.html#section-14.3">section 14.3 of RFC 9000</see>. This method consists of sending QUIC packets padded to a particular size (called PMTU probes), and waiting to see if the remote peer responds with an ACK. If an ACK is received, that means the probe arrived at the remote peer, which in turn means that the network path's MTU is of at least the packet's size. If the probe is lost, it is sent another 2 times before concluding that the MTU is lower than the packet's size.
+    /// </para>
+    /// <para>
+    /// MTU discovery runs on a schedule (e.g. every 600 seconds) specified through <c>MtuDiscoveryConfig.Interval</c>. The first run happens right after the handshake, and subsequent discoveries are scheduled to run when the interval has elapsed, starting from the last time when MTU discovery completed.
+    /// </para>
+    /// <para>
+    /// Since the search space for MTUs is quite big (the smallest possible MTU is 1200, and the highest is 65527), noq performs a binary search to keep the number of probes as low as possible. The lower bound of the search is equal to <c>TransportConfig.InitialMtu</c> in the initial MTU discovery run, and is equal to the currently discovered MTU in subsequent runs. The upper bound is determined by the minimum of <c>MtuDiscoveryConfig.UpperBound</c> and the <c>max_udp_payload_size</c> transport parameter received from the peer during the handshake.
+    /// </para>
+    /// <para>
+    /// <b>Black hole detection</b>
+    /// </para>
+    /// <para>
+    /// If, at some point, the network path no longer accepts packets of the detected size, packet loss will eventually trigger black hole detection and reset the detected MTU to 1200. In that case, MTU discovery will be triggered after <c>MtuDiscoveryConfig.BlackHoleCooldown</c> (ignoring the timer that was set based on <c>MtuDiscoveryConfig.Interval</c>).
+    /// </para>
+    /// <para>
+    /// <b>Interaction between peers</b>
+    /// </para>
+    /// <para>
+    /// There is no guarantee that the MTU on the path between A and B is the same as the MTU of the path between B and A. Therefore, each peer in the connection needs to run MTU discovery independently in order to discover the path's MTU.
+    /// </para>
+    /// </remarks>
+    public struct iroh_endpoint_MtuDiscoveryConfig { }
+
+    /// <summary>
+    /// Future produced by <c>Connection.OpenBi</c>
+    /// </summary>
+    public struct iroh_endpoint_OpenBi { }
+
+    /// <summary>
+    /// Future produced by <c>Connection.OpenUni</c>
+    /// </summary>
+    public struct iroh_endpoint_OpenUni { }
+
+    /// <summary>
+    /// Parameters governing the core QUIC state machine
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Default values should be suitable for most internet applications. Applications protocols which forbid remotely-initiated streams should set <c>max_concurrent_bidi_streams</c> and <c>max_concurrent_uni_streams</c> to zero.
+    /// </para>
+    /// <para>
+    /// In some cases, performance or resource requirements can be improved by tuning these values to suit a particular application and/or network connection. In particular, data window sizes can be tuned for a particular expected round trip time, link capacity, and memory availability. Tuning for higher bandwidths and latencies increases worst-case memory consumption, but does not impair performance at lower bandwidths and latencies. The default configuration is tuned for a 100Mbps link with a 100ms round trip time.
+    /// </para>
+    /// <para>
+    /// Use the <see cref="AWIroh.Endpoint.QuicTransportConfigBuilder"/> to customize these tunable fields.
+    /// </para>
+    /// <para>
+    /// In iroh, the config has some specific default values that make iroh's holepunching work well with QUIC multipath. Adjusting those settings may cause suboptimal usage.
+    /// </para>
+    /// <para>
+    /// Look at the following methods for more details:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description><c>QuicTransportConfigBuilder.DefaultPathKeepAliveInterval</c></description></item>
+    /// <item><description><c>QuicTransportConfigBuilder.DefaultPathMaxIdleTimeout</c></description></item>
+    /// <item><description><c>QuicTransportConfigBuilder.MaxConcurrentMultipathPaths</c></description></item>
+    /// <item><description><c>QuicTransportConfigBuilder.MaxRemoteNatTraversalAddresses</c></description></item>
+    /// </list>
+    /// <para>
+    /// <b>Examples</b>
+    /// </para>
+    /// <code>
+    /// use std::time::Duration;
+    ///
+    /// use iroh::endpoint::QuicTransportConfig;
+    ///
+    /// let _cfg = QuicTransportConfig::builder()
+    ///     .send_observed_address_reports(true)
+    ///     .build();
+    /// </code>
+    /// </remarks>
+    public struct iroh_endpoint_QuicTransportConfig { }
+
+    /// <summary>
+    /// Builder for a <see cref="AWIroh.Endpoint.QuicTransportConfig"/>.
+    /// </summary>
+    public struct iroh_endpoint_QuicTransportConfigBuilder { }
+
+    /// <summary>
+    /// Future produced by <c>Connection.ReadDatagram</c>
+    /// </summary>
+    public struct iroh_endpoint_ReadDatagram { }
+
+    /// <summary>
+    /// Future returned from <c>SendStream.Stopped</c>.
+    /// </summary>
+    public struct iroh_endpoint_Stopped { }
+
+    /// <summary>
+    /// Future produced by <c>Connection.ReadManyDatagrams</c>
+    /// </summary>
+    public struct iroh_endpoint_ReadManyDatagrams { }
+
+    /// <summary>
+    /// A stream that can only be used to receive data
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <c>stop(0)</c> is implicitly called on drop unless:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>A variant of <see cref="AWIroh.Endpoint.ReadError"/> has been yielded by a read call</description></item>
+    /// <item><description><c>stop()</c> was called explicitly</description></item>
+    /// </list>
+    /// <para>
+    /// <b>Cancellation</b>
+    /// </para>
+    /// <para>
+    /// A <c>read</c> method is said to be *cancel-safe* when dropping its future before the future becomes ready cannot lead to loss of stream data. This is true of methods which succeed immediately when any progress is made, and is not true of methods which might need to perform multiple reads internally before succeeding. Each <c>read</c> method documents whether it is cancel-safe.
+    /// </para>
+    /// <para>
+    /// <b>Common issues</b>
+    /// </para>
+    /// <para>
+    /// <b>Data never received on a locally-opened stream</b>
+    /// </para>
+    /// <para>
+    /// Peers are not notified of streams until they or a later-numbered stream are used to send data. If a bidirectional stream is locally opened but never used to send, then the peer may never see it. Application protocols should always arrange for the endpoint which will first transmit on a stream to be the endpoint responsible for opening it.
+    /// </para>
+    /// <para>
+    /// <b>Data never received on a remotely-opened stream</b>
+    /// </para>
+    /// <para>
+    /// Verify that the stream you are receiving is the same one that the server is sending on, e.g. by logging the <c>id</c> of each. Streams are always accepted in the same order as they are created, i.e. ascending order by <see cref="AWIroh.Endpoint.StreamId"/>. For example, even if a sender first transmits on bidirectional stream 1, the first stream yielded by <c>Connection::accept_bi</c> on the receiver will be bidirectional stream 0.
+    /// </para>
+    /// </remarks>
+    public struct iroh_endpoint_RecvStream { }
+
+    /// <summary>
+    /// RTT estimation for a particular network path
+    /// </summary>
+    public struct iroh_endpoint_RttEstimator { }
+
+    /// <summary>
+    /// Future produced by <c>Connection.SendDatagramWait</c>
+    /// </summary>
+    public struct iroh_endpoint_SendDatagram { }
+
+    /// <summary>
+    /// A stream that can only be used to send data
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// If dropped, streams that haven't been explicitly <c>reset()</c> will be implicitly <c>finish()</c>ed, continuing to (re)transmit previously written data until it has been fully acknowledged or the connection is closed.
+    /// </para>
+    /// <para>
+    /// <b>Cancellation</b>
+    /// </para>
+    /// <para>
+    /// A <c>write</c> method is said to be *cancel-safe* when dropping its future before the future becomes ready will always result in no data being written to the stream. This is true of methods which succeed immediately when any progress is made, and is not true of methods which might need to perform multiple writes internally before succeeding. Each <c>write</c> method documents whether it is cancel-safe.
+    /// </para>
+    /// </remarks>
+    public struct iroh_endpoint_SendStream { }
+
+    /// <summary>
+    /// Parameters governing incoming connections
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Default values should be suitable for most internet applications.
+    /// </para>
+    /// <para>
+    /// Use a <see cref="AWIroh.Endpoint.ServerConfigBuilder"/> to adjust the default values.
+    /// </para>
+    /// <para>
+    /// To create a <see cref="AWIroh.Endpoint.ServerConfig"/> compatible with your <see cref="AWIroh.Endpoint.Endpoint"/> identity, use the <c>Endpoint::create_server_config_builder</c> method.
+    /// </para>
+    /// </remarks>
+    public struct iroh_endpoint_ServerConfig { }
+
+    /// <summary>
+    /// A builder for a <see cref="AWIroh.Endpoint.ServerConfig"/>.
+    /// </summary>
+    public struct iroh_endpoint_ServerConfigBuilder { }
+
+    /// <summary>
+    /// Error for when a validation token may have been reused
+    /// </summary>
+    public struct iroh_endpoint_TokenReuseError { }
+
+    /// <summary>
+    /// Transport parameters used to negotiate connection-level preferences between peers
+    /// </summary>
+    public struct iroh_endpoint_TransportParameters { }
+
+    /// <summary>
+    /// A stream that can be used to receive data out-of-order.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Obtained by converting a <see cref="AWIroh.Endpoint.RecvStream"/> via <c>RecvStream.IntoUnordered</c>.
+    /// </para>
+    /// <para>
+    /// This variant of <c>RecvStream</c> allows reading chunks of data *exclusively* out of order. Once you have done an unordered read, ordered reads are no longer possible since data may have been consumed out of order.
+    /// </para>
+    /// <para>
+    /// The stream state related fns like <c>id</c>, <c>Is0rtt</c>, <c>stop</c>, and <c>ReceivedReset</c> behave exactly as on <see cref="AWIroh.Endpoint.RecvStream"/>.
+    /// </para>
+    /// </remarks>
+    public struct iroh_endpoint_UnorderedRecvStream { }
+
+    /// <summary>
+    /// Error indicating that the specified QUIC version is not supported
+    /// </summary>
+    public struct iroh_endpoint_UnsupportedVersion { }
+
+    /// <summary>
+    /// Configuration for sending and handling validation tokens in incoming connections
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Default values should be suitable for most internet applications.
+    /// </para>
+    /// <para>
+    /// <b>QUIC Tokens</b>
+    /// </para>
+    /// <para>
+    /// The QUIC protocol defines a concept of "<see href="https://www.rfc-editor.org/rfc/rfc9000.html#section-8">address validation</see>". Essentially, one side of a QUIC connection may appear to be receiving QUIC packets from a particular remote UDP address, but it will only consider that remote address "validated" once it has convincing evidence that the address is not being <see href="https://en.wikipedia.org/wiki/IP_address_spoofing">spoofed</see>.
+    /// </para>
+    /// <para>
+    /// Validation is important primarily because of QUIC's "anti-amplification limit." This limit prevents a QUIC server from sending a client more than three times the number of bytes it has received from the client on a given address until that address is validated. This is designed to mitigate the ability of attackers to use QUIC-based servers as reflectors in <see href="https://en.wikipedia.org/wiki/Denial-of-service_attack#Amplification">amplification attacks</see>.
+    /// </para>
+    /// <para>
+    /// A path may become validated in several ways. The server is always considered validated by the client. The client usually begins in an unvalidated state upon first connecting or migrating, but then becomes validated through various mechanisms that usually take one network round trip. However, in some cases, a client which has previously attempted to connect to a server may have been given a one-time use cryptographically secured "token" that it can send in a subsequent connection attempt to be validated immediately.
+    /// </para>
+    /// <para>
+    /// There are two ways these tokens can originate:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>If the server responds to an incoming connection with <c>retry</c>, a "retry token" is minted and sent to the client, which the client immediately uses to attempt to connect again. Retry tokens operate on short timescales, such as 15 seconds.</description></item>
+    /// <item><description>If a client's path within an active connection is validated, the server may send the client one or more "validation tokens," which the client may store for use in later connections to the same server. Validation tokens may be valid for much longer lifetimes than retry token.</description></item>
+    /// </list>
+    /// <para>
+    /// The usage of validation tokens is most impactful in situations where 0-RTT data is also being used--in particular, in situations where the server sends the client more than three times more 0.5-RTT data than it has received 0-RTT data. Since the successful completion of a connection handshake implicitly causes the client's address to be validated, transmission of 0.5-RTT data is the main situation where a server might be sending application data to an address that could be validated by token usage earlier than it would become validated without token usage.
+    /// </para>
+    /// <para>
+    /// These tokens should not be confused with "stateless reset tokens," which are similarly named but entirely unrelated.
+    /// </para>
+    /// </remarks>
+    public struct iroh_endpoint_ValidationTokenConfig { }
+
+    /// <summary>
+    /// Error returned when constructing a <c>VarInt</c> from a value &gt;= 2^62
+    /// </summary>
+    public struct iroh_endpoint_VarIntBoundsExceeded { }
+
+    /// <summary>
+    /// Builder for <see cref="AWIroh.Endpoint.Endpoint"/>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// By default the endpoint will generate a new random <see cref="AWIroh.SecretKey"/>, which will result in a new <c>EndpointId</c>.
+    /// </para>
+    /// <para>
+    /// To create the <see cref="AWIroh.Endpoint.Endpoint"/> call <c>Builder.Bind</c>.
+    /// </para>
+    /// </remarks>
+    public struct iroh_endpoint_Builder { }
+
+    /// <summary>
+    /// Controls an iroh endpoint, establishing connections with other endpoints.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This is the main API interface to create connections to, and accept connections from other iroh endpoints.  The connections are peer-to-peer and encrypted, a Relay server is used to make the connections reliable.  See the [crate docs] for a more detailed overview of iroh.
+    /// </para>
+    /// <para>
+    /// It is recommended to only create a single instance per application.  This ensures all the connections made share the same peer-to-peer connections to other iroh endpoints, while still remaining independent connections.  This will result in more optimal network behaviour.
+    /// </para>
+    /// <para>
+    /// The endpoint is created using the <see cref="AWIroh.Endpoint.Builder"/>, which can be created using <c>Endpoint.Builder</c>.
+    /// </para>
+    /// <para>
+    /// Once an endpoint exists, new connections are typically created using the <c>Endpoint.Connect</c> and <c>Endpoint.Accept</c> methods.  Once established, the <see cref="AWIroh.Endpoint.Connection"/> gives access to most <see href="https://quicwg.org">QUIC</see> features.  Individual streams to send data to the peer are created using the <c>Connection.OpenBi</c>, <c>Connection.AcceptBi</c>, <c>Connection.OpenUni</c> and <c>Connection.AcceptUni</c> functions.
+    /// </para>
+    /// <para>
+    /// Note that due to the light-weight properties of streams a stream will only be accepted once the initiating peer has sent some data on it.
+    /// </para>
+    /// <para>
+    /// <b>Usage on Android</b>
+    /// </para>
+    /// <para>
+    /// The endpoint's default <see cref="AWIroh.Dns.DnsResolver"/> reads the system DNS configuration through JNI, which needs a JVM context published to <see href="https://docs.rs/ndk-context">ndk_context</see>. Apps should initialize that context before constructing the endpoint. See <see href="https://docs.rs/iroh-dns/latest/iroh_dns/fn.install_android_jni_context.html">iroh_dns::install_android_jni_context</see> for details (the function is also exported as <c>iroh::dns::install_android_jni_context</c>).
+    /// </para>
+    /// <para>
+    /// If no JNI context is installed, iroh relies on panic unwinding to detect the error, and will then use the fallback nameservers instead, subject to the resolver's <see cref="AWIroh.Dns.FallbackMode"/>. Note that if your compilation profile sets <c>panic = "abort"</c>, this can't work, and thus your app will panic if using a default <c>DnsResolver</c> without first initializing the JNI context.
+    /// </para>
+    /// </remarks>
+    public struct iroh_endpoint_Endpoint { }
+
+    /// <summary>
+    /// Options for the <c>Endpoint.ConnectWithOpts</c> function.
+    /// </summary>
+    public struct iroh_endpoint_ConnectOptions { }
+
+    /// <summary>
+    /// Future returned from <c>Endpoint.Closed</c>.
+    /// </summary>
+    public struct iroh_endpoint_EndpointClosed { }
+
+    /// <summary>
+    /// Connection status of a single home relay.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Observed via <c>Endpoint.HomeRelayStatus</c>.
+    /// </para>
+    /// </remarks>
+    public struct iroh_endpoint_RelayStatus { }
+
+    /// <summary>
+    /// The built router.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Construct this using <c>Router.Builder</c>.
+    /// </para>
+    /// <para>
+    /// When dropped, this will abort listening the tasks, so make sure to store it.
+    /// </para>
+    /// <para>
+    /// Even with this abort-on-drop behaviour, it's recommended to call and await <c>Router.Shutdown</c> before ending the process.
+    /// </para>
+    /// <para>
+    /// As an example for graceful shutdown, e.g. for tests or CLI tools, wait for <c>tokio.Signal.CtrlC</c>:
+    /// </para>
+    /// <code>
+    /// let endpoint = Endpoint::bind(presets::N0).await?;
+    ///
+    /// let router = Router::builder(endpoint)
+    ///     // .accept(&amp;ALPN, &lt;something&gt;)
+    ///     .spawn();
+    ///
+    /// // wait until the user wants to
+    /// tokio::signal::ctrl_c().await.std_context("ctrl+c")?;
+    /// router.shutdown().await.std_context("shutdown")?;
+    /// </code>
+    /// </remarks>
+    public struct iroh_protocol_Router { }
+
+    /// <summary>
+    /// Builder for creating a <see cref="AWIroh.Protocol.Router"/> for accepting protocols.
+    /// </summary>
+    public struct iroh_protocol_RouterBuilder { }
+
+    /// <summary>
+    /// Latencies per relay endpoint.
+    /// </summary>
+    public struct iroh_unstable_net_report_RelayLatencies { }
+
+    /// <summary>
+    /// Error returned when a staggered call fails.
+    /// </summary>
+    public struct iroh_dns_StaggeredError { }
+
+    /// <summary>
+    /// Builder for <see cref="AWIroh.Dns.DnsResolver"/>.
+    /// </summary>
+    public struct iroh_dns_Builder { }
+
+    /// <summary>
+    /// A DNS nameserver configuration for a single server.
+    /// </summary>
+    public struct iroh_dns_NameserverConfig { }
+
+    /// <summary>
+    /// The DNS resolver used throughout <c>iroh</c>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// By default, we use a built-in resolver that reads the system's DNS configuration. The nameservers can be customized by constructing the resolver with <c>builder</c>. Alternatively, you can create a fully custom DNS resolver by implementing the <c>Resolver</c> trait and creating the resolver with <c>custom</c>.
+    /// </para>
+    /// <para>
+    /// <b>Usage on Android</b>
+    /// </para>
+    /// <para>
+    /// The system-defaults reader uses JNI through <see href="https://docs.rs/ndk-context">ndk_context</see>, which must be initialized with a <c>JavaVM</c> and <c>Application</c> context before the resolver is constructed. Glue crates like ndk-glue and android-activity do this before <c>main</c>. Apps that don't use either should call <c>install_android_jni_context</c> once at startup, see docs there for details.
+    /// </para>
+    /// <para>
+    /// If <c>ndk_context</c> is not initialized, fetching the system config on Android will fail and the resolver will use the fallback nameservers instead, subject to the configured <see cref="AWIroh.Dns.FallbackMode"/>. Due to how things are implemented in <c>ndk_context</c>, detecting the failure relies on unwinding a panic. If your app uses <c>panic = "abort"</c> in its compilation profile, this doesn't work, so in that case your app will panic if no JNI context is initialized. Therefore, either make sure that the JNI context is installed, or don't use <c>panic = "abort"</c>.
+    /// </para>
+    /// </remarks>
+    public struct iroh_dns_DnsResolver { }
+
+    /// <summary>
+    /// Record data for a TXT record.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This contains a list of character strings, as defined in <see href="https://datatracker.ietf.org/doc/html/rfc1035#section-3.3.14">RFC 1035 Section 3.3.14</see>.
+    /// </para>
+    /// <para>
+    /// <see cref="AWIroh.Dns.TxtRecordData"/> implements <c>fmt.Display</c>, so you can call <c>ToString.ToString</c> to convert the record data into a string. This will parse each character string with <c>String.FromUtf8Lossy</c> and then concatenate all strings without a separator.
+    /// </para>
+    /// <para>
+    /// If you want to process each character string individually, use <c>iter</c>.
+    /// </para>
+    /// </remarks>
+    public struct iroh_dns_TxtRecordData { }
+
+    /// <summary>
+    /// A secret key.
+    /// </summary>
+    public struct iroh_SecretKey { }
+
+    /// <summary>
+    /// A URL identifying a relay server.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// It is cheaply clonable, as the underlying type is wrapped into an <c>Arc</c>.  The main type under the hood though is <c>Url</c>.
+    /// </para>
+    /// <para>
+    /// To create a <see cref="AWIroh.RelayUrl"/> use the <c>From&lt;Url&gt;</c> implementation.  It adds a trailing <c>/</c> to a path that lacks one, so the relay's own paths are joined under it: <c>https://example.com/prefix</c> becomes <c>https://example.com/prefix/</c>.  Deserialising goes through it too.
+    /// </para>
+    /// <para>
+    /// It is encouraged to use a fully-qualified DNS domain name in the URL.  Meaning a DNS name which ends in a <c>.</c>, e.g, in <c>relay.example.com.</c>.  Otherwise the DNS resolution of your local host or network could interpret the DNS name as relative and in some configurations might cause additional delays or even connection problems.
+    /// </para>
+    /// </remarks>
+    public struct iroh_RelayUrl { }
+
+    /// <summary>
+    /// Can occur when parsing a string into a <see cref="AWIroh.RelayUrl"/>.
+    /// </summary>
+    public struct iroh_RelayUrlParseError { }
+
+    /// <summary>
+    /// Verification of a signature failed.
+    /// </summary>
+    public struct iroh_SignatureError { }
+
+    /// <summary>
+    /// List of relay server configurations to be used in an iroh endpoint.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A <see cref="AWIroh.RelayMap"/> can be constructed from an iterator of <see cref="AWIroh.RelayConfig"/> or <see cref="AWIroh.RelayUrl"/><c>, or by creating an empty relay map with [</c>RelayMap::empty<c>] and then adding entries with [</c>RelayMap::insert`].
+    /// </para>
+    /// <para>
+    /// Example:
+    /// </para>
+    /// <code>
+    /// let relay1 = RelayUrl::from_str("https://relay1.example.org").unwrap();
+    /// let relay2 = RelayUrl::from_str("https://relay2.example.org").unwrap();
+    /// let map = RelayMap::from_iter(vec![relay1, relay2]);
+    /// </code>
+    /// </remarks>
+    public struct iroh_RelayMap { }
+
+    /// <summary>
+    /// A custom transport address consisting of a transport id and opaque address data.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This is a generic address type that allows external crates to implement custom transports for iroh.
+    /// </para>
+    /// <para>
+    /// Transport ids are freely chosen u64 numbers. A registry for well-known transport ids is maintained at <see href="https://github.com/n0-computer/iroh/blob/main/TRANSPORTS.md"/>. The opaque address data is not validated or size-limited in any way.
+    /// </para>
+    /// <para>
+    /// <b>String encoding</b>
+    /// </para>
+    /// <para>
+    /// Used by <c>Display</c> and <c>FromStr</c> implementations. Format: <c>&lt;id&gt;_&lt;data&gt;</c> where <c>&lt;id&gt;</c> is the transport id as lowercase hex (no <c>0x</c> prefix, no leading zeros) and <c>&lt;data&gt;</c> is the address bytes as lowercase hex, separated by <c>_</c>.
+    /// </para>
+    /// <para>
+    /// <b>Binary encoding</b>
+    /// </para>
+    /// <para>
+    /// Used by <c>ToVec</c> and <c>FromBytes</c>. Format: 8-byte little-endian <c>u64</c> transport id, followed by raw address data bytes. The minimum valid length is 8 bytes (id only with empty data).
+    /// </para>
+    /// </remarks>
+    public struct iroh_CustomAddr { }
+
+    /// <summary>
+    /// Configuration for the <c>Cubic</c> congestion controller
+    /// </summary>
+    public struct iroh_endpoint_CubicConfig { }
+
+    /// <summary>
+    /// The RFC8312 congestion controller, as widely used for TCP
+    /// </summary>
+    public struct iroh_endpoint_Cubic { }
+
+    /// <summary>
+    /// Configuration for the <c>NewReno</c> congestion controller
+    /// </summary>
+    public struct iroh_endpoint_NewRenoConfig { }
+
+    /// <summary>
+    /// A simple, standard congestion controller
+    /// </summary>
+    public struct iroh_endpoint_NewReno { }
+
+    /// <summary>
+    /// Configuration for the <c>Bbr3</c> congestion controller Different pacing_gains can be set to modify the multiplier used to increase the sending rates. Different cwnd_gains can be set to modify the multiplier used to increase the congestion windows. All of these parameters are specific to different states of the algorithm: see <c>BbrState</c> <c>pacing_margin_percent</c> is used to set a margin when calculating the <c>pacing_rate</c> in order to not send at 100% capacity when calculating pacing.
+    /// </summary>
+    public struct iroh_endpoint_Bbr3Config { }
+
+    /// <summary>
+    /// Experimental! Use at your own risk.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Aims for reduced buffer bloat and improved performance over high bandwidth-delay product networks. Based on <see href="https://www.ietf.org/archive/id/draft-ietf-ccwg-bbr-05.html"/> equivalent to a combination of BBR and C states <see href="https://www.ietf.org/archive/id/draft-ietf-ccwg-bbr-05.html#section-2.4"/> <see href="https://www.ietf.org/archive/id/draft-ietf-ccwg-bbr-05.html#section-2.1"/>
+    /// </para>
+    /// </remarks>
+    public struct iroh_endpoint_Bbr3 { }
+
+    /// <summary>
+    /// Network-level addressing information for an iroh endpoint.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This combines an endpoint's identifier with network-level addressing information of how to contact the endpoint.
+    /// </para>
+    /// <para>
+    /// To establish a network connection to an endpoint both the <c>EndpointId</c> and one or more network paths are needed.  The network paths can come from various sources:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>An <see href="https://docs.rs/iroh/*/iroh/index.html#address-lookup">Address Lookup</see> service which can provide routing information for a given <c>EndpointId</c>.</description></item>
+    /// </list>
+    /// <list type="bullet">
+    /// <item><description>A <see cref="AWIroh.RelayUrl"/> of the endpoint's <see href="https://docs.rs/iroh/*/iroh/relay/index.html">home relay</see>, this allows establishing the connection via the Relay server and is very reliable.</description></item>
+    /// </list>
+    /// <list type="bullet">
+    /// <item><description>One or more *IP based addresses* on which the endpoint might be reachable.  Depending on the network location of both endpoints it might not be possible to establish a direct connection without the help of a <see href="https://docs.rs/iroh/*/iroh/index.html#relay-servers">Relay server</see>.</description></item>
+    /// </list>
+    /// <para>
+    /// This structure will always contain the required <c>EndpointId</c> and will contain an optional number of other addressing information.  It is a generic addressing type used whenever a connection to other endpoints needs to be established.
+    /// </para>
+    /// </remarks>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_EndpointAddr
+    {
+        /// <summary>
+        /// The endpoint's identifier.
+        /// </summary>
+        public iroh_PublicKey id;
+        /// <summary>
+        /// The endpoint's addresses.
+        /// </summary>
+        public awiroh_Vec_iroh_TransportAddr addrs;
+    }
+
+    /// <summary>
+    /// Information on a specific relay server.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Includes the Url where it can be dialed.
+    /// </para>
+    /// </remarks>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_RelayConfig
+    {
+        /// <summary>
+        /// The <see cref="AWIroh.RelayUrl"/> where this relay server can be dialed.
+        /// </summary>
+        public iroh_RelayUrl* url;
+        /// <summary>
+        /// Configuration to speak to the QUIC endpoint on the relay server.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// When <c>None</c>, we will not attempt to do QUIC address discovery with this relay server.
+        /// </para>
+        /// </remarks>
+        public awiroh_Option_iroh_RelayQuicConfig quic;
+        /// <summary>
+        /// Optional authorization token sent to the relay.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Set via <c>RelayConfig.WithAuthToken</c>.
+        /// </para>
+        /// </remarks>
+        public awiroh_Option_awiroh_String auth_token;
+    }
+
+    /// <summary>
+    /// Configuration for speaking to the QUIC endpoint on the relay server to do QUIC address discovery.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Defaults to using <c>DEFAULT_RELAY_QUIC_PORT</c>.
+    /// </para>
+    /// </remarks>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_RelayQuicConfig
+    {
+        /// <summary>
+        /// The port on which the connection should be bound to.
+        /// </summary>
+        public ushort port;
+    }
+
+    /// <summary>
+    /// Information about an endpoint that may be published to and resolved from discovery services.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This struct couples a <c>EndpointId</c> with its associated <see cref="AWIroh.EndpointInfo.EndpointData"/>.
+    /// </para>
+    /// </remarks>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_info_EndpointInfo
+    {
+        /// <summary>
+        /// The <c>EndpointId</c> of the endpoint this is about.
+        /// </summary>
+        public iroh_PublicKey endpoint_id;
+        /// <summary>
+        /// The information published about the endpoint.
+        /// </summary>
+        public iroh_endpoint_info_EndpointData* data;
+    }
+
+    /// <summary>
+    /// A *direct address* on which an iroh-endpoint might be contactable.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Direct addresses are UDP socket addresses on which an iroh endpoint could potentially be contacted.  These can come from various sources depending on the network topology of the iroh endpoint, see <see cref="AWIroh.Endpoint.DirectAddrType"/> for the several kinds of sources.
+    /// </para>
+    /// <para>
+    /// This is essentially a combination of our local addresses combined with any reflexive transport addresses we discovered using QAD.
+    /// </para>
+    /// </remarks>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_DirectAddr
+    {
+        /// <summary>
+        /// The address.
+        /// </summary>
+        public std_net_SocketAddr addr;
+        /// <summary>
+        /// The origin of this direct address.
+        /// </summary>
+        public iroh_endpoint_DirectAddrType typ;
+    }
+
+    /// <summary>
+    /// Configuration for the net report component.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Controls which probes and checks are performed when generating network reports. All options default to <c>true</c>.
+    /// </para>
+    /// </remarks>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_NetReportConfig
+    {
+        /// <summary>
+        /// Run HTTPS latency probes against relay servers.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// HTTPS latency probes perform an empty HTTPS GET request to each configured relay server and measure latency.
+        /// </para>
+        /// <para>
+        /// They are performed in addition to the QUIC address discovery (QAD) probes. In networks that do not allow QUIC traffic, they are the only way to detect relay latencies and thus the preferred relay.
+        /// </para>
+        /// <para>
+        /// Disabling them is harmless on networks that do allow QUIC traffic, but will completely prevent finding the home relay on networks that do block QUIC.
+        /// </para>
+        /// </remarks>
+        public bool https_probes;
+        /// <summary>
+        /// Check for captive portals when generating the first report.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This is done by accessing a well-known URL that is available on each relay server, <c>/generate_204</c>. If a GET request to this URL returns anything else but a 204 No Content response, we assume we are behind a captive portal.
+        /// </para>
+        /// <para>
+        /// When we have detected that we are behind a captive portal, we try to contact the relay servers more frequently in case the captive portal status changes.
+        /// </para>
+        /// </remarks>
+        public bool captive_portal_check;
+    }
+
+    /// <summary>
+    /// Reason given by an application for closing the connection
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ApplicationClose
+    {
+        /// <summary>
+        /// Application-specific reason code
+        /// </summary>
+        public iroh_endpoint_VarInt error_code;
+        /// <summary>
+        /// Human-readable reason for the close
+        /// </summary>
+        public awiroh_Vec_byte reason;
+    }
+
+    /// <summary>
+    /// A chunk of data from the receive stream
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_Chunk
+    {
+        /// <summary>
+        /// The offset in the stream
+        /// </summary>
+        public ulong offset;
+        /// <summary>
+        /// The contents of the chunk
+        /// </summary>
+        public awiroh_Vec_byte bytes;
+    }
+
+    /// <summary>
+    /// State of a <see cref="AWIroh.Endpoint.Connection"/> at the moment it was closed.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Returned by the <c>OnClosed</c> future from <c>Connection.OnClosed</c>.
+    /// </para>
+    /// </remarks>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_Closed
+    {
+        /// <summary>
+        /// The reason the connection was closed.
+        /// </summary>
+        public iroh_endpoint_ConnectionError reason;
+        /// <summary>
+        /// Aggregate connection statistics at the moment of close.
+        /// </summary>
+        public iroh_endpoint_ConnectionStats stats;
+        /// <summary>
+        /// Per-path statistics for every path the connection knew about at close time.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This includes paths that haven't been discarded at close time, plus any already-discarded paths whose final stats had been retained because a <see cref="AWIroh.Endpoint.Path"/> or <c>WeakPathHandle</c> handle was kept alive.
+        /// </para>
+        /// </remarks>
+        public awiroh_Vec_awiroh_Tuple2_iroh_endpoint_PathId_iroh_endpoint_PathStats path_stats;
+    }
+
+    /// <summary>
+    /// Reason given by the transport for closing the connection
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ConnectionClose
+    {
+        /// <summary>
+        /// Class of error as encoded in the specification
+        /// </summary>
+        public iroh_endpoint_TransportErrorCode error_code;
+        /// <summary>
+        /// Type of frame that caused the close
+        /// </summary>
+        public iroh_endpoint_MaybeFrame frame_type;
+        /// <summary>
+        /// Human-readable reason for the close
+        /// </summary>
+        public awiroh_Vec_byte reason;
+    }
+
+    /// <summary>
+    /// Connection statistics.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The fields here are a sum of the respective fields in the <see cref="AWIroh.Endpoint.PathStats"/> for all the paths that exist as well as all paths that previously existed.
+    /// </para>
+    /// </remarks>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ConnectionStats
+    {
+        /// <summary>
+        /// Statistics about UDP datagrams transmitted on the connection.
+        /// </summary>
+        public iroh_endpoint_UdpStats udp_tx;
+        /// <summary>
+        /// Statistics about UDP datagrams received on the connection.
+        /// </summary>
+        public iroh_endpoint_UdpStats udp_rx;
+        /// <summary>
+        /// Statistics about frames transmitted on the connection.
+        /// </summary>
+        public iroh_endpoint_FrameStats frame_tx;
+        /// <summary>
+        /// Statistics about frames received on the connection.
+        /// </summary>
+        public iroh_endpoint_FrameStats frame_rx;
+        /// <summary>
+        /// The number of QUIC packets sent on the connection (sum across all paths).
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// See also <c>PathStats.SentPackets</c>.
+        /// </para>
+        /// </remarks>
+        public ulong sent_packets;
+        /// <summary>
+        /// The total number of QUIC bytes sent on the connection (sum across all paths).
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// See also <c>PathStats.SentBytes</c>.
+        /// </para>
+        /// </remarks>
+        public ulong sent_bytes;
+        /// <summary>
+        /// The number of packets lost on the connection.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// See also <c>PathStats.LostPackets</c>.
+        /// </para>
+        /// </remarks>
+        public ulong lost_packets;
+        /// <summary>
+        /// The number of bytes lost on the connection.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// See also <c>PathStats.LostBytes</c>.
+        /// </para>
+        /// </remarks>
+        public ulong lost_bytes;
+    }
+
+    /// <summary>
+    /// Common congestion controller metrics used both for logging purposes but also to alter the pacing of the connection with <c>pacing_rate</c> and <c>send_quantum</c>
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ControllerMetrics
+    {
+        /// <summary>
+        /// Congestion window (bytes)
+        /// </summary>
+        public ulong congestion_window;
+        /// <summary>
+        /// Slow start threshold (bytes)
+        /// </summary>
+        public awiroh_Option_ulong ssthresh;
+        /// <summary>
+        /// Pacing rate (bytes/s)
+        /// </summary>
+        public awiroh_Option_ulong pacing_rate;
+        /// <summary>
+        /// Send Quantum (bytes) used to control the size of packet bursts
+        /// </summary>
+        public awiroh_Option_ulong send_quantum;
+        /// <summary>
+        /// Estimated sustainable path bandwidth (bits/s).
+        /// </summary>
+        public awiroh_Option_ulong bandwidth_estimate;
+    }
+
+    /// <summary>
+    /// Number of frames transmitted or received of each frame type.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_FrameStats
+    {
+        public ulong acks;
+        public ulong path_acks;
+        public ulong ack_frequency;
+        public ulong crypto;
+        public ulong connection_close;
+        public ulong data_blocked;
+        public ulong datagram;
+        public byte handshake_done;
+        public ulong immediate_ack;
+        public ulong max_data;
+        public ulong max_stream_data;
+        public ulong max_streams_bidi;
+        public ulong max_streams_uni;
+        public ulong new_connection_id;
+        public ulong path_new_connection_id;
+        public ulong new_token;
+        public ulong path_challenge;
+        public ulong path_response;
+        public ulong ping;
+        public ulong reset_stream;
+        public ulong retire_connection_id;
+        public ulong path_retire_connection_id;
+        public ulong stream_data_blocked;
+        public ulong streams_blocked_bidi;
+        public ulong streams_blocked_uni;
+        public ulong stop_sending;
+        public ulong stream;
+        public ulong observed_addr;
+        public ulong path_abandon;
+        public ulong path_status_available;
+        public ulong path_status_backup;
+        public ulong max_path_id;
+        public ulong paths_blocked;
+        public ulong path_cids_blocked;
+        public ulong add_address;
+        public ulong reach_out;
+        public ulong remove_address;
+    }
+
+    /// <summary>
+    /// Statistics related to a transmission path.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_PathStats
+    {
+        /// <summary>
+        /// Current best estimate of this connection's latency (round-trip-time).
+        /// </summary>
+        public std_time_Duration rtt;
+        /// <summary>
+        /// Statistics about datagrams and bytes sent on this path.
+        /// </summary>
+        public iroh_endpoint_UdpStats udp_tx;
+        /// <summary>
+        /// Statistics about datagrams and bytes received on this path.
+        /// </summary>
+        public iroh_endpoint_UdpStats udp_rx;
+        /// <summary>
+        /// Statistics about frames transmitted on this path.
+        /// </summary>
+        public iroh_endpoint_FrameStats frame_tx;
+        /// <summary>
+        /// Statistics about frames received on this path.
+        /// </summary>
+        public iroh_endpoint_FrameStats frame_rx;
+        /// <summary>
+        /// Current congestion window of the connection.
+        /// </summary>
+        public ulong cwnd;
+        /// <summary>
+        /// Congestion controller's estimate of sustainable path bandwidth, in bits per second.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// <c>None</c> when the congestion controller does not provide an estimate.
+        /// </para>
+        /// </remarks>
+        public awiroh_Option_ulong bandwidth_estimate;
+        /// <summary>
+        /// Congestion events on the connection.
+        /// </summary>
+        public ulong congestion_events;
+        /// <summary>
+        /// Spurious congestion events on the connection.
+        /// </summary>
+        public ulong spurious_congestion_events;
+        /// <summary>
+        /// The number of QUIC packets sent on this path.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This counts all packets that are tracked for acknowledgement, including MTUD probes and other probes. It does *not* count off-path packets (e.g. off-path path challenges, off-path path responses, or NAT traversal probes) which are sent via a different code path and are not tracked for acknowledgement.
+        /// </para>
+        /// <para>
+        /// More specific counters such as <c>SentPlpmtudProbes</c> allow breaking this number down further. To get the number of non-probe packets sent, subtract <c>SentPlpmtudProbes</c> from this value.
+        /// </para>
+        /// <para>
+        /// This counts individual QUIC packets, which may differ from <c>UdpStats.Datagrams</c> when packets are coalesced into a single UDP datagram.
+        /// </para>
+        /// </remarks>
+        public ulong sent_packets;
+        /// <summary>
+        /// The total number of QUIC bytes sent on this path (sum of all sent packet sizes).
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This counts only the QUIC packet payload bytes, not UDP/IP header bytes. It does not count bytes for ACK-only (non-ack-eliciting, non-padded) packets, in an effort to stay consistent with <c>LostBytes</c>.
+        /// </para>
+        /// <para>
+        /// If you're interested in the full amount of bytes transmitted, consider looking at <c>ConnectionStats.UdpTx</c>.
+        /// </para>
+        /// </remarks>
+        public ulong sent_bytes;
+        /// <summary>
+        /// The number of packets lost on this path.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This counts all packets declared lost, including MTUD probes. More specific counters such as <c>LostPlpmtudProbes</c> allow breaking this number down further.
+        /// </para>
+        /// </remarks>
+        public ulong lost_packets;
+        /// <summary>
+        /// The number of bytes lost on this path.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This does not count bytes for ACK-only (non-ack-eliciting, non-padded) packets.
+        /// </para>
+        /// </remarks>
+        public ulong lost_bytes;
+        /// <summary>
+        /// The number of PLPMTUD probe packets sent on this path.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// These are also counted by <c>SentPackets</c> and <c>SentBytes</c>. They are also counted by <c>UdpStats.Datagrams</c>.
+        /// </para>
+        /// </remarks>
+        public ulong sent_plpmtud_probes;
+        /// <summary>
+        /// The number of PLPMTUD probe packets lost on this path.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// These are also counted by <c>LostPackets</c> and <c>LostBytes</c>.
+        /// </para>
+        /// </remarks>
+        public ulong lost_plpmtud_probes;
+        /// <summary>
+        /// The number of times a black hole was detected in the path.
+        /// </summary>
+        public ulong black_holes_detected;
+        /// <summary>
+        /// Largest UDP payload size the path currently supports.
+        /// </summary>
+        public ushort current_mtu;
+    }
+
+    /// <summary>
+    /// Statistics about UDP datagrams transmitted or received on a connection.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// All QUIC packets are carried by UDP datagrams. Hence, these statistics cover all traffic on a connection.
+    /// </para>
+    /// </remarks>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_UdpStats
+    {
+        /// <summary>
+        /// The number of UDP datagrams observed.
+        /// </summary>
+        public ulong datagrams;
+        /// <summary>
+        /// The total amount of bytes which have been transferred inside UDP datagrams.
+        /// </summary>
+        public ulong bytes;
+        /// <summary>
+        /// The number of I/O operations executed.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This can't be measured from this crate and will always be 0
+        /// </para>
+        /// </remarks>
+        public ulong ios;
+    }
+
+    /// <summary>
+    /// Transport-level errors occur when a peer violates the protocol specification
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>Note</b>
+    /// </para>
+    /// <para>
+    /// The <c>PartialEq</c> implementation for this type performs comparison on the <c>code</c> field only
+    /// </para>
+    /// </remarks>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_TransportError
+    {
+        /// <summary>
+        /// Type of error
+        /// </summary>
+        public iroh_endpoint_TransportErrorCode code;
+        /// <summary>
+        /// Frame type that triggered the error
+        /// </summary>
+        public iroh_endpoint_MaybeFrame frame;
+        /// <summary>
+        /// Human-readable explanation of the reason
+        /// </summary>
+        public awiroh_String reason;
+        /// <summary>
+        /// An underlying crypto (e.g. TLS) layer error
+        /// </summary>
+        public awiroh_Option_awiroh_String crypto;
+    }
+
+    /// <summary>
+    /// A net_report report.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_unstable_net_report_NetReport
+    {
+        /// <summary>
+        /// A QAD IPv4 round trip completed.
+        /// </summary>
+        public bool udp_v4;
+        /// <summary>
+        /// A QAD IPv6 round trip completed.
+        /// </summary>
+        public bool udp_v6;
+        /// <summary>
+        /// Whether the reported public address differs when probing different servers (on IPv4).
+        /// </summary>
+        public awiroh_Option_bool mapping_varies_by_dest_ipv4;
+        /// <summary>
+        /// Whether the reported public address differs when probing different servers (on IPv6).
+        /// </summary>
+        public awiroh_Option_bool mapping_varies_by_dest_ipv6;
+        /// <summary>
+        /// The relay server with the lowest latency, if any.
+        /// </summary>
+        public iroh_RelayUrl* preferred_relay;
+        /// <summary>
+        /// The measured latency to each relay, keyed by relay URL.
+        /// </summary>
+        public iroh_unstable_net_report_RelayLatencies* relay_latency;
+        /// <summary>
+        /// The discovered global IPv4 address and port, if any.
+        /// </summary>
+        public awiroh_Option_std_net_SocketAddrV4 global_v4;
+        /// <summary>
+        /// The discovered global IPv6 address and port, if any.
+        /// </summary>
+        public awiroh_Option_std_net_SocketAddrV6 global_v6;
+        /// <summary>
+        /// CaptivePortal is set when we think there's a captive portal that is intercepting HTTP traffic.
+        /// </summary>
+        public awiroh_Option_bool captive_portal;
+    }
+
+    /// <summary>
+    /// Labels identifying an address lookup service by its provenance string, see <c>Item.Provenance</c>.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_address_lookup_ServiceLabels
+    {
+        /// <summary>
+        /// Provenance string of the service.
+        /// </summary>
+        public awiroh_String service;
+    }
+
+    /// <summary>
+    /// Metrics collected by address lookup.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A lookup is one call to <c>AddressLookupServices::resolve</c> and queries all configured services at once. Each service can yield several results and errors per lookup; those are counted in the <c>service_*</c> counters, labeled by the service's provenance (e.g. <c>dns</c>, <c>pkarr</c>).
+    /// </para>
+    /// </remarks>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_metrics_AddressLookupMetrics
+    {
+        /// <summary>
+        /// Lookups started.
+        /// </summary>
+        public ulong lookups;
+        /// <summary>
+        /// Lookups that ended without a single result.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Includes lookups with no services configured. Lookups abandoned early (e.g. once a connection is established) are not counted.
+        /// </para>
+        /// </remarks>
+        public ulong lookups_failed;
+    }
+
+    /// <summary>
+    /// Enum of metrics for the module
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_metrics_NetReportMetrics
+    {
+        /// <summary>
+        /// Number of reports executed by net_report, including full reports.
+        /// </summary>
+        public ulong reports;
+        /// <summary>
+        /// Number of full reports executed by net_report
+        /// </summary>
+        public ulong reports_full;
+        /// <summary>
+        /// Number of port mapping attempts.
+        /// </summary>
+        public ulong portmap_attempts;
+        /// <summary>
+        /// Number of times an external address was obtained via port mapping.
+        /// </summary>
+        public ulong portmap_external_address_updated;
+    }
+
+    /// <summary>
+    /// Metrics collected by the iroh socket.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_metrics_SocketMetrics
+    {
+        /// <summary>
+        /// Intended to count updates to the local direct address set, but currently unused (never incremented).
+        /// </summary>
+        public ulong update_direct_addrs;
+        /// <summary>
+        /// Number of bytes sent over IPv4.
+        /// </summary>
+        public ulong send_ipv4;
+        /// <summary>
+        /// Number of bytes sent over IPv6.
+        /// </summary>
+        public ulong send_ipv6;
+        /// <summary>
+        /// Number of bytes sent over the relay transport.
+        /// </summary>
+        public ulong send_relay;
+        /// <summary>
+        /// Number of datagrams dropped because the send queue of a relay connection was full.
+        /// </summary>
+        public ulong send_relay_queue_full;
+        /// <summary>
+        /// Number of data bytes received over the relay transport.
+        /// </summary>
+        public ulong recv_data_relay;
+        /// <summary>
+        /// Number of data bytes received over any custom transport.
+        /// </summary>
+        public ulong recv_data_custom;
+        /// <summary>
+        /// Number of data bytes received over IPv4.
+        /// </summary>
+        public ulong recv_data_ipv4;
+        /// <summary>
+        /// Number of data bytes received over IPv6.
+        /// </summary>
+        public ulong recv_data_ipv6;
+        /// <summary>
+        /// Number of QUIC datagrams received.
+        /// </summary>
+        public ulong recv_datagrams;
+        /// <summary>
+        /// Number of receive events that used GRO (coalesced datagram batches).
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This counts batches, not the individual datagrams within them. See <c>RecvDatagrams</c> for the datagram count.
+        /// </para>
+        /// </remarks>
+        public ulong recv_gro_datagrams;
+        /// <summary>
+        /// Number of times the home relay changed to a different relay.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This includes the initial assignment from no home relay to a home relay.
+        /// </para>
+        /// </remarks>
+        public ulong relay_home_change;
+        /// <summary>
+        /// Number of connections to a relay server that were established.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Failed dial attempts are not counted. A relay that is reconnected to is counted once per connection, so this grows on every reconnect.
+        /// </para>
+        /// </remarks>
+        public ulong relay_conns_success;
+        /// <summary>
+        /// Number of failed attempts to connect to a relay server.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Each attempt is counted, so an unreachable relay increments this on every retry.
+        /// </para>
+        /// </remarks>
+        public ulong relay_conns_failed;
+        /// <summary>
+        /// Number of connections to a relay server that ended.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Paired with <c>RelayConnsSuccess</c>, so the number of current connections is <c>relay_conns_success</c> - <c>relay_conns_closed</c>.
+        /// </para>
+        /// </remarks>
+        public ulong relay_conns_closed;
+        /// <summary>
+        /// Number of relay connections on which the relay reported rate limiting.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This is incremented at most once per connection, so it counts the affected connections and not how often the relay reported the problem. Relate it to <c>RelayConnsSuccess</c> to see how many connections were affected.
+        /// </para>
+        /// </remarks>
+        public ulong relay_conns_ratelimited;
+        /// <summary>
+        /// The number of times holepunching is initiated on a connection.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This can be incremented multiple times for a single connection. Note that only the client-side of a connection will increment this counter.
+        /// </para>
+        /// </remarks>
+        public ulong holepunch_attempts;
+        /// <summary>
+        /// The number of network paths to peers that are direct.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This can be incremented multiple times for a single connection.
+        /// </para>
+        /// </remarks>
+        public ulong paths_direct;
+        /// <summary>
+        /// The number of network paths to peers that are relayed.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This would typically only be incremented once for a single connection.
+        /// </para>
+        /// </remarks>
+        public ulong paths_relay;
+        /// <summary>
+        /// The number of network paths to peers that are user defined.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This would typically only be incremented once for a single connection.
+        /// </para>
+        /// </remarks>
+        public ulong paths_custom;
+        /// <summary>
+        /// The number of connections that have been direct connections.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This is only incremented once for each opened connection. See <c>num_conns_opened</c> for the number of opened connections.
+        /// </para>
+        /// </remarks>
+        public ulong num_conns_direct;
+        /// <summary>
+        /// Number of connections opened (only handshaked connections are counted).
+        /// </summary>
+        public ulong num_conns_opened;
+        /// <summary>
+        /// Number of connections closed (only handshaked connections are counted).
+        /// </summary>
+        public ulong num_conns_closed;
+        /// <summary>
+        /// Number of IP transport paths opened.
+        /// </summary>
+        public ulong transport_ip_paths_added;
+        /// <summary>
+        /// Number of IP transport paths closed.
+        /// </summary>
+        public ulong transport_ip_paths_removed;
+        /// <summary>
+        /// Number of relay transport paths opened.
+        /// </summary>
+        public ulong transport_relay_paths_added;
+        /// <summary>
+        /// Number of relay transport paths closed.
+        /// </summary>
+        public ulong transport_relay_paths_removed;
+        /// <summary>
+        /// Number of custom transport paths opened.
+        /// </summary>
+        public ulong transport_custom_paths_added;
+        /// <summary>
+        /// Number of custom transport paths closed.
+        /// </summary>
+        public ulong transport_custom_paths_removed;
+        /// <summary>
+        /// Number of iterations of the main socket actor loop.
+        /// </summary>
+        public ulong actor_tick_main;
+        /// <summary>
+        /// Number of actor messages processed by the socket actor loop.
+        /// </summary>
+        public ulong actor_tick_msg;
+        /// <summary>
+        /// Number of periodic re-STUN timer ticks handled by the socket actor loop.
+        /// </summary>
+        public ulong actor_tick_re_stun;
+        /// <summary>
+        /// Number of port-mapping change events handled by the socket actor loop.
+        /// </summary>
+        public ulong actor_tick_portmap_changed;
+        /// <summary>
+        /// Intended to count direct address heartbeat ticks, but currently unused (never incremented).
+        /// </summary>
+        public ulong actor_tick_direct_addr_heartbeat;
+        /// <summary>
+        /// Number of local network interface (link) change events handled by the socket actor loop.
+        /// </summary>
+        public ulong actor_link_change;
+        /// <summary>
+        /// Number of times an input watcher or receiver closed in the socket actor loop.
+        /// </summary>
+        public ulong actor_tick_other;
+    }
+
+    /// <summary>
+    /// Metrics collected by an <see cref="AWIroh.Endpoint.Endpoint"/>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// See <see cref="AWIroh.Endpoint.Endpoint"/> for details.
+    /// </para>
+    /// </remarks>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_metrics_EndpointMetrics
+    {
+        /// <summary>
+        /// Metrics collected by the endpoint's socket.
+        /// </summary>
+        public iroh_metrics_SocketMetrics socket;
+        /// <summary>
+        /// Metrics collected by net reports.
+        /// </summary>
+        public iroh_metrics_NetReportMetrics net_report;
+        /// <summary>
+        /// Metrics collected by address lookup.
+        /// </summary>
+        public iroh_metrics_AddressLookupMetrics address_lookup;
+    }
+
+    /// <summary>
+    /// A public key.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The key itself is stored as the <c>CompressedEdwards</c> y-coordinate of the public key. It is verified to decompress into a valid key when created.
+    /// </para>
+    /// </remarks>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_PublicKey
+    {
+        public fixed byte bytes[32];
+    }
+
+    /// <summary>
+    /// Ed25519 signature.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_Signature
+    {
+        public fixed byte bytes[64];
+    }
+
+    /// <summary>
+    /// An integer less than 2^62
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Values of this type are suitable for encoding as QUIC variable-length integer.
+    /// </para>
+    /// </remarks>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_VarInt
+    {
+        public ulong value;
+    }
+
+    /// <summary>
+    /// Id representing different paths when using multipath extension
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_PathId
+    {
+        public uint value;
+    }
+
+    /// <summary>
+    /// Identifier for a stream within a particular connection
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_StreamId
+    {
+        public ulong value;
+    }
+
+    /// <summary>
+    /// Transport-level error code
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_TransportErrorCode
+    {
+        public ulong value;
+    }
+
+    /// <summary>
+    /// Maximum duration of inactivity to accept before timing out the connection
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This wraps an underlying <see cref="AWIroh.Endpoint.VarInt"/>, representing the duration in milliseconds. Values can be constructed by converting directly from <c>VarInt</c>, or using <c>TryFrom&lt;Duration&gt;</c>.
+    /// </para>
+    /// <code>
+    /// // A `VarInt`-encoded value in milliseconds
+    /// let timeout = IdleTimeout::from(VarInt::from_u32(10_000));
+    ///
+    /// // Try to convert a `Duration` into a `VarInt`-encoded timeout
+    /// let timeout = IdleTimeout::try_from(Duration::from_secs(10))?;
+    /// </code>
+    /// </remarks>
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_IdleTimeout
+    {
+        public iroh_endpoint_VarInt value;
+    }
+
 }
