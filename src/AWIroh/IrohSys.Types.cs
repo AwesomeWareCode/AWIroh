@@ -1958,4 +1958,340 @@ public abstract unsafe partial class IrohSys
         public byte value;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_DatagramInfo
+    {
+        public byte value;
+    }
+
+    /// <summary>
+    /// The type of direct address.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// These are the various sources or origins from which an iroh endpoint might have found a possible <see cref="AWIroh.Endpoint.DirectAddr"/>.
+    /// </para>
+    /// </remarks>
+    public enum iroh_endpoint_DirectAddrType : uint
+    {
+        /// <summary>
+        /// Not yet determined..
+        /// </summary>
+        Unknown,
+        /// <summary>
+        /// A locally bound socket address.
+        /// </summary>
+        Local,
+        /// <summary>
+        /// Public internet address discovered via QAD.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// When possible an iroh endpoint will perform QAD to discover which is the address from which it sends data on the public internet.  This can be different from locally bound addresses when the endpoint is on a local network which performs NAT or similar.
+        /// </para>
+        /// </remarks>
+        Qad,
+        /// <summary>
+        /// An address assigned by the router using port mapping.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// When possible an iroh endpoint will request a port mapping from the local router to get a publicly routable direct address.
+        /// </para>
+        /// </remarks>
+        Portmapped,
+        /// <summary>
+        /// Hard NAT: QAD'ed IPv4 address + local fixed port.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// It is possible to configure iroh to bound to a specific port and independently configure the router to forward this port to the iroh endpoint.  This indicates a situation like this, which still uses QAD to discover the public address.
+        /// </para>
+        /// </remarks>
+        Qad4LocalPort,
+        /// <summary>
+        /// An address explicitly provided by the user via configuration.
+        /// </summary>
+        Config,
+    }
+
+    /// <summary>
+    /// Information how a transport address is used.
+    /// </summary>
+    public enum iroh_endpoint_TransportAddrUsage : uint
+    {
+        /// <summary>
+        /// The address is in active use.
+        /// </summary>
+        Active,
+        /// <summary>
+        /// The address is not currently used.
+        /// </summary>
+        Inactive,
+    }
+
+    /// <summary>
+    /// Configuration for the portmapper service (UPnP, PCP, NAT-PMP).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Port mapping asks the local router to open an external port so peers can reach this endpoint directly, improving connectivity behind NATs. The discovery step (UPnP uses SSDP multicast) can, however, trigger firewall prompts on some networks — see <c>PortmapperConfig.Disabled</c>.
+    /// </para>
+    /// <para>
+    /// Used with <c>Builder.PortmapperConfig</c>.
+    /// </para>
+    /// </remarks>
+    public enum iroh_endpoint_PortmapperConfig : uint
+    {
+        /// <summary>
+        /// Enable portmapping with default settings.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This is the default.
+        /// </para>
+        /// </remarks>
+        Enabled,
+        /// <summary>
+        /// Disable portmapping.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Skips the UPnP/PCP/NAT-PMP gateway probing. Use this to avoid the SSDP multicast discovery that can raise firewall dialogs (notably on macOS), at the cost of potentially worse direct connectivity behind some NATs.
+        /// </para>
+        /// </remarks>
+        Disabled,
+    }
+
+    /// <summary>
+    /// Outcome of <c>EndpointHooks.BeforeConnect</c>
+    /// </summary>
+    public enum iroh_endpoint_BeforeConnectOutcome : uint
+    {
+        /// <summary>
+        /// Accept the connect attempt.
+        /// </summary>
+        Accept,
+        /// <summary>
+        /// Reject the connect attempt.
+        /// </summary>
+        Reject,
+    }
+
+    /// <summary>
+    /// Verdict from a <c>IncomingFilter</c> for an incoming connection.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The filter can accept the connection, send a retry token to validate the source address, actively refuse the connection, or silently drop it.
+    /// </para>
+    /// </remarks>
+    public enum iroh_protocol_IncomingFilterOutcome : uint
+    {
+        /// <summary>
+        /// Accept the connection.
+        /// </summary>
+        Accept,
+        /// <summary>
+        /// Tell the remote to retry with a token (a QUIC <c>RETRY</c> packet).
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// What this does depends on the connection type:
+        /// </para>
+        /// <list type="bullet">
+        /// <item><description>**Direct (UDP) connections**: this is QUIC source address validation. If the socket address was spoofed, the retry token is sent to the spoofed address, so we never hear from the attacker again. If the address was real, the client repeats the connection attempt with the token, and the next <see cref="AWIroh.Endpoint.Incoming"/> for that flow has <c>Incoming::remote_addr_validated</c> set to <c>true</c>. The token is bound to the source address.</description></item>
+        /// </list>
+        /// <list type="bullet">
+        /// <item><description>**Relay connections**: there is no source address to validate (the relay already vouches for the packet origin), so the "validation" itself has no security meaning. However, the retry still imposes a real cost on the client: an extra round trip through the relay plus the work of sending a fresh ClientHello with the token. This filters out adversarial clients that don't bother to handle retry tokens, and adds latency before we get to the more expensive part of the handshake. The next <see cref="AWIroh.Endpoint.Incoming"/> for that flow will also have <c>Incoming::remote_addr_validated</c> set to <c>true</c>, but again, that just means the client cooperated with the retry.</description></item>
+        /// </list>
+        /// <para>
+        /// In short: for direct connections, <c>Retry</c> is address validation; for relay connections, it is a cost-imposition mechanism.
+        /// </para>
+        /// </remarks>
+        Retry,
+        /// <summary>
+        /// Actively refuse the connection. The remote will receive a CONNECTION_REFUSED error immediately.
+        /// </summary>
+        Reject,
+        /// <summary>
+        /// Ignore the connection entirely. The remote gets no response and will eventually time out.
+        /// </summary>
+        Ignore,
+    }
+
+    /// <summary>
+    /// The protocol used to time an endpoint's latency.
+    /// </summary>
+    public enum iroh_unstable_net_report_Probe : uint
+    {
+        /// <summary>
+        /// HTTPS
+        /// </summary>
+        Https,
+        /// <summary>
+        /// QUIC Address Discovery Ipv4
+        /// </summary>
+        QadIpv4,
+        /// <summary>
+        /// QUIC Address Discovery Ipv6
+        /// </summary>
+        QadIpv6,
+    }
+
+    /// <summary>
+    /// How the resolver uses its fallback nameservers relative to the primary ones.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The *primary* nameservers come from the system DNS configuration and the nameservers added on the <see cref="AWIroh.Endpoint.Builder"/>. The *fallback* nameservers default to a set of public resolvers, which <c>Builder.FallbackNameserverConfigs</c> can override. Select the mode with <c>Builder.WithFallbackMode</c>.
+    /// </para>
+    /// </remarks>
+    public enum iroh_dns_FallbackMode : uint
+    {
+        /// <summary>
+        /// Never queries the fallback nameservers.
+        /// </summary>
+        Never,
+        /// <summary>
+        /// Races the fallback nameservers alongside the primary ones from the start.
+        /// </summary>
+        Eager,
+        /// <summary>
+        /// Uses the fallback nameservers only when the system configuration is empty.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// A system configuration counts as empty when it yields no nameservers, whether because it could not be read or because it listed none. One that did yield nameservers is never supplemented: if those fail at query time the lookup fails rather than escalating. Without <c>Builder.WithSystemDefaults</c> there is no configuration at all, which also counts as empty, so this behaves like <c>Eager</c> then.
+        /// </para>
+        /// </remarks>
+        IfSystemEmpty,
+        /// <summary>
+        /// Keeps the fallback nameservers as a lower-priority tier.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// They are queried only once every primary nameserver has failed or timed out. This is the default.
+        /// </para>
+        /// </remarks>
+        Deferred,
+    }
+
+    /// <summary>
+    /// Protocols over which DNS records can be resolved.
+    /// </summary>
+    public enum iroh_dns_DnsProtocol : uint
+    {
+        /// <summary>
+        /// DNS over UDP
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This is the classic DNS protocol and supported by most DNS servers.
+        /// </para>
+        /// </remarks>
+        Udp,
+        /// <summary>
+        /// DNS over TCP
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This is specified in the original DNS RFCs, but is not supported by all DNS servers.
+        /// </para>
+        /// </remarks>
+        Tcp,
+        /// <summary>
+        /// DNS over TLS
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Performs DNS lookups over TLS-encrypted TCP connections, as defined in <see href="https://www.rfc-editor.org/rfc/rfc7858.html">RFC 7858</see>.
+        /// </para>
+        /// </remarks>
+        Tls,
+        /// <summary>
+        /// DNS over HTTPS
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Performs DNS lookups over HTTPS, as defined in <see href="https://www.rfc-editor.org/rfc/rfc8484.html">RFC 8484</see>.
+        /// </para>
+        /// </remarks>
+        Https,
+    }
+
+    /// <summary>
+    /// The relay protocol version negotiated between client and server.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Sent as the websocket sub-protocol header <c>Sec-Websocket-Protocol</c> from the client. The server picks the best supported version and replies with it.
+    /// </para>
+    /// <para>
+    /// Variants are ordered by preference (highest first), so the <c>Ord</c> impl can be used during negotiation to pick the best version.
+    /// </para>
+    /// <para>
+    /// <c>ProtocolVersion.Default</c> returns <c>V2</c>, not the newest version, for backwards compatibility. It is considered deprecated, but cannot be marked as such: prefer naming the version you need instead, for example <c>V3</c> or <c>OLDEST</c>.
+    /// </para>
+    /// </remarks>
+    public enum iroh_RelayProtocolVersion : uint
+    {
+        /// <summary>
+        /// Version 1 (the only version supported until iroh 0.98.0)
+        /// </summary>
+        V1,
+        /// <summary>
+        /// Version 2 (added in iroh 0.98.0)
+        /// </summary>
+        /// <remarks>
+        /// <list type="bullet">
+        /// <item><description>Removed <c>Health</c> frame (id 11)</description></item>
+        /// <item><description>Added <c>Status</c> frame (id 13)</description></item>
+        /// </list>
+        /// </remarks>
+        V2,
+        /// <summary>
+        /// Version 3 (added in iroh-relay 1.6.0)
+        /// </summary>
+        /// <remarks>
+        /// <list type="bullet">
+        /// <item><description>The handshake challenge signature also covers the canonical relay URL the client dialed, preventing a malicious relay from replaying a client's signature to another relay.</description></item>
+        /// </list>
+        /// <para>
+        /// Relay servers only offer this version when configured with their relay URLs.
+        /// </para>
+        /// </remarks>
+        V3,
+    }
+
+    /// <summary>
+    /// Whether a stream communicates data in both directions or only from the initiator
+    /// </summary>
+    public enum iroh_endpoint_Dir : uint
+    {
+        /// <summary>
+        /// Data flows in both directions
+        /// </summary>
+        Bi = 0,
+        /// <summary>
+        /// Data flows only from the stream's initiator
+        /// </summary>
+        Uni = 1,
+    }
+
+    /// <summary>
+    /// Whether an endpoint was the initiator of a connection
+    /// </summary>
+    public enum iroh_endpoint_Side : uint
+    {
+        /// <summary>
+        /// The initiator of a connection
+        /// </summary>
+        Client = 0,
+        /// <summary>
+        /// The acceptor of a connection
+        /// </summary>
+        Server = 1,
+    }
+
 }
