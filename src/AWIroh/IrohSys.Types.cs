@@ -1952,4 +1952,10 @@ public abstract unsafe partial class IrohSys
         public iroh_endpoint_VarInt value;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_StreamInfo
+    {
+        public byte value;
+    }
+
 }
