@@ -2652,4 +2652,143 @@ public abstract unsafe partial class IrohSys
         public awiroh_Vec_byte reason;
     }
 
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_AfterHandshakeOutcome_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_AfterHandshakeOutcome_Reject_Body Reject;
+    }
+
+    /// <summary>
+    /// Outcome of <c>EndpointHooks.AfterHandshake</c>
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_AfterHandshakeOutcome
+    {
+        public iroh_endpoint_AfterHandshakeOutcome_Tag tag;
+        public iroh_endpoint_AfterHandshakeOutcome_Union u;
+    }
+
+    public enum iroh_endpoint_ZeroRttStatus_Tag : uint
+    {
+        /// <summary>
+        /// If the 0-RTT data was accepted, you can continue to use any streams that were created before the handshake was completed.
+        /// </summary>
+        Accepted,
+        /// <summary>
+        /// If the 0-RTT data was rejected, any streams that were created before the handshake was completed will error and any data that was previously sent on those streams will need to be resent.
+        /// </summary>
+        Rejected,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ZeroRttStatus_Accepted_Body
+    {
+        public iroh_endpoint_Connection* _0;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ZeroRttStatus_Rejected_Body
+    {
+        public iroh_endpoint_Connection* _0;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_ZeroRttStatus_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_ZeroRttStatus_Accepted_Body Accepted;
+        [FieldOffset(0)] public iroh_endpoint_ZeroRttStatus_Rejected_Body Rejected;
+    }
+
+    /// <summary>
+    /// Returned from <c>OutgoingZeroRttConnection.HandshakeCompleted</c>.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_ZeroRttStatus
+    {
+        public iroh_endpoint_ZeroRttStatus_Tag tag;
+        public iroh_endpoint_ZeroRttStatus_Union u;
+    }
+
+    public enum iroh_endpoint_ConnectionError_Tag : uint
+    {
+        /// <summary>
+        /// The peer doesn't implement any supported version
+        /// </summary>
+        VersionMismatch,
+        /// <summary>
+        /// The peer violated the QUIC specification as understood by this implementation
+        /// </summary>
+        TransportError,
+        /// <summary>
+        /// The peer's QUIC stack aborted the connection automatically
+        /// </summary>
+        ConnectionClosed,
+        /// <summary>
+        /// The peer closed the connection
+        /// </summary>
+        ApplicationClosed,
+        /// <summary>
+        /// The peer is unable to continue processing this connection, usually due to having restarted
+        /// </summary>
+        Reset,
+        /// <summary>
+        /// Communication with the peer has lapsed for longer than the negotiated idle timeout
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// If neither side is sending keep-alives, a connection will time out after a long enough idle period even if the peer is still reachable. See also <c>TransportConfig.MaxIdleTimeout</c> and <c>TransportConfig.KeepAliveInterval</c>.
+        /// </para>
+        /// </remarks>
+        TimedOut,
+        /// <summary>
+        /// The local application closed the connection
+        /// </summary>
+        LocallyClosed,
+        /// <summary>
+        /// The connection could not be created because not enough of the CID space is available
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Try using longer connection IDs.
+        /// </para>
+        /// </remarks>
+        CidsExhausted,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ConnectionError_TransportError_Body
+    {
+        public iroh_endpoint_TransportError _0;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ConnectionError_ConnectionClosed_Body
+    {
+        public iroh_endpoint_ConnectionClose _0;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ConnectionError_ApplicationClosed_Body
+    {
+        public iroh_endpoint_ApplicationClose _0;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_ConnectionError_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_ConnectionError_TransportError_Body TransportError;
+        [FieldOffset(0)] public iroh_endpoint_ConnectionError_ConnectionClosed_Body ConnectionClosed;
+        [FieldOffset(0)] public iroh_endpoint_ConnectionError_ApplicationClosed_Body ApplicationClosed;
+    }
+
+    /// <summary>
+    /// Reasons why a connection might be lost
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_ConnectionError
+    {
+        public iroh_endpoint_ConnectionError_Tag tag;
+        public iroh_endpoint_ConnectionError_Union u;
+    }
+
 }
