@@ -2294,4 +2294,183 @@ public abstract unsafe partial class IrohSys
         Server = 1,
     }
 
+    public enum iroh_TransportAddr_Tag : uint
+    {
+        /// <summary>
+        /// A relay server address.
+        /// </summary>
+        Relay,
+        /// <summary>
+        /// An IP based address.
+        /// </summary>
+        Ip,
+        /// <summary>
+        /// Custom transport address
+        /// </summary>
+        Custom,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_TransportAddr_Relay_Body
+    {
+        public iroh_RelayUrl* _0;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_TransportAddr_Ip_Body
+    {
+        public std_net_SocketAddr _0;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_TransportAddr_Custom_Body
+    {
+        public iroh_CustomAddr* _0;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_TransportAddr_Union
+    {
+        [FieldOffset(0)] public iroh_TransportAddr_Relay_Body Relay;
+        [FieldOffset(0)] public iroh_TransportAddr_Ip_Body Ip;
+        [FieldOffset(0)] public iroh_TransportAddr_Custom_Body Custom;
+    }
+
+    /// <summary>
+    /// Available address types.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_TransportAddr
+    {
+        public iroh_TransportAddr_Tag tag;
+        public iroh_TransportAddr_Union u;
+    }
+
+    public enum iroh_endpoint_RelayMode_Tag : uint
+    {
+        /// <summary>
+        /// Disable relay servers completely. This means that neither listening nor dialing relays will be available.
+        /// </summary>
+        Disabled,
+        /// <summary>
+        /// Use the default relay map, with production relay servers from n0.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// See <c>prod</c> for the severs used.
+        /// </para>
+        /// </remarks>
+        Default,
+        /// <summary>
+        /// Use the staging relay servers from n0.
+        /// </summary>
+        Staging,
+        /// <summary>
+        /// Use a custom relay map.
+        /// </summary>
+        Custom,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_RelayMode_Custom_Body
+    {
+        public iroh_RelayMap* _0;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_RelayMode_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_RelayMode_Custom_Body Custom;
+    }
+
+    /// <summary>
+    /// Configuration of the relay servers for an <see cref="AWIroh.Endpoint.Endpoint"/>.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_RelayMode
+    {
+        public iroh_endpoint_RelayMode_Tag tag;
+        public iroh_endpoint_RelayMode_Union u;
+    }
+
+    public enum iroh_endpoint_PathEvent_Tag : uint
+    {
+        /// <summary>
+        /// A new network path was opened.
+        /// </summary>
+        Opened,
+        /// <summary>
+        /// A network path was closed.
+        /// </summary>
+        Closed,
+        /// <summary>
+        /// This path was selected for transmission of application data.
+        /// </summary>
+        Selected,
+        /// <summary>
+        /// Events were dropped before the subscriber received them.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Yielded when the subscriber does not poll the stream fast enough to keep up with the writer. The current set of open paths and the selected path remain accessible via <c>Connection::paths</c>.
+        /// </para>
+        /// </remarks>
+        Lagged,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_PathEvent_Opened_Body
+    {
+        /// <summary>
+        /// Path identifier.
+        /// </summary>
+        public iroh_endpoint_PathId id;
+        /// <summary>
+        /// Remote transport address.
+        /// </summary>
+        public iroh_TransportAddr remote_addr;
+        /// <summary>
+        /// Local address of the path, if known.
+        /// </summary>
+        public iroh_endpoint_LocalTransportAddr local_addr;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_PathEvent_Closed_Body
+    {
+        /// <summary>
+        /// Path identifier.
+        /// </summary>
+        public iroh_endpoint_PathId id;
+        /// <summary>
+        /// Remote transport address.
+        /// </summary>
+        public iroh_TransportAddr remote_addr;
+        /// <summary>
+        /// Local address of the path, if known.
+        /// </summary>
+        public iroh_endpoint_LocalTransportAddr local_addr;
+        /// <summary>
+        /// Path statistics captured at close time.
+        /// </summary>
+        public iroh_endpoint_PathStats* last_stats;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_PathEvent_Selected_Body
+    {
+        /// <summary>
+        /// Path identifier of the newly selected path.
+        /// </summary>
+        public iroh_endpoint_PathId id;
+        /// <summary>
+        /// Remote transport address of the newly selected path.
+        /// </summary>
+        public iroh_TransportAddr remote_addr;
+        /// <summary>
+        /// The local address of the newly selected path, if known.
+        /// </summary>
+        public iroh_endpoint_LocalTransportAddr local_addr;
+    }
+
 }
