@@ -2969,4 +2969,188 @@ public abstract unsafe partial class IrohSys
         public iroh_endpoint_ReadError_Union u;
     }
 
+    public enum iroh_endpoint_ReadExactError_Tag : uint
+    {
+        /// <summary>
+        /// The stream finished before all bytes were read
+        /// </summary>
+        FinishedEarly,
+        /// <summary>
+        /// A read error occurred
+        /// </summary>
+        ReadError,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ReadExactError_FinishedEarly_Body
+    {
+        public nuint _0;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ReadExactError_ReadError_Body
+    {
+        public iroh_endpoint_ReadError _0;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_ReadExactError_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_ReadExactError_FinishedEarly_Body FinishedEarly;
+        [FieldOffset(0)] public iroh_endpoint_ReadExactError_ReadError_Body ReadError;
+    }
+
+    /// <summary>
+    /// Errors that arise from reading from a stream.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_ReadExactError
+    {
+        public iroh_endpoint_ReadExactError_Tag tag;
+        public iroh_endpoint_ReadExactError_Union u;
+    }
+
+    public enum iroh_endpoint_ReadToEndError_Tag : uint
+    {
+        /// <summary>
+        /// An error occurred during reading
+        /// </summary>
+        Read,
+        /// <summary>
+        /// The stream is larger than the user-supplied limit
+        /// </summary>
+        TooLong,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ReadToEndError_Read_Body
+    {
+        public iroh_endpoint_ReadError _0;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_ReadToEndError_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_ReadToEndError_Read_Body Read;
+    }
+
+    /// <summary>
+    /// Errors from <c>RecvStream.ReadToEnd</c>
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_ReadToEndError
+    {
+        public iroh_endpoint_ReadToEndError_Tag tag;
+        public iroh_endpoint_ReadToEndError_Union u;
+    }
+
+    public enum iroh_endpoint_ResetError_Tag : uint
+    {
+        /// <summary>
+        /// The connection was lost
+        /// </summary>
+        ConnectionLost,
+        /// <summary>
+        /// This was a 0-RTT stream and the server rejected it
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Can only occur on clients for 0-RTT streams, which can be opened using <c>Connecting::into_0rtt()</c>.
+        /// </para>
+        /// </remarks>
+        ZeroRttRejected,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ResetError_ConnectionLost_Body
+    {
+        public iroh_endpoint_ConnectionError _0;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_ResetError_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_ResetError_ConnectionLost_Body ConnectionLost;
+    }
+
+    /// <summary>
+    /// Errors that arise while waiting for a stream to be reset
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_ResetError
+    {
+        public iroh_endpoint_ResetError_Tag tag;
+        public iroh_endpoint_ResetError_Union u;
+    }
+
+    public enum iroh_endpoint_SendDatagramError_Tag : uint
+    {
+        /// <summary>
+        /// The peer does not support receiving datagram frames
+        /// </summary>
+        UnsupportedByPeer,
+        /// <summary>
+        /// Datagram support is disabled locally
+        /// </summary>
+        Disabled,
+        /// <summary>
+        /// The datagram is larger than the connection can currently accommodate
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Indicates that the path MTU minus overhead or the limit advertised by the peer has been exceeded.
+        /// </para>
+        /// </remarks>
+        TooLarge,
+        /// <summary>
+        /// The connection was lost
+        /// </summary>
+        ConnectionLost,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_SendDatagramError_ConnectionLost_Body
+    {
+        public iroh_endpoint_ConnectionError _0;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_SendDatagramError_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_SendDatagramError_ConnectionLost_Body ConnectionLost;
+    }
+
+    /// <summary>
+    /// Errors that can arise when sending a datagram
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_SendDatagramError
+    {
+        public iroh_endpoint_SendDatagramError_Tag tag;
+        public iroh_endpoint_SendDatagramError_Union u;
+    }
+
+    public enum iroh_endpoint_StoppedError_Tag : uint
+    {
+        /// <summary>
+        /// The connection was lost
+        /// </summary>
+        ConnectionLost,
+        /// <summary>
+        /// This was a 0-RTT stream and the server rejected it
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Can only occur on clients for 0-RTT streams, which can be opened using <c>Connecting::into_0rtt()</c>.
+        /// </para>
+        /// </remarks>
+        ZeroRttRejected,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_StoppedError_ConnectionLost_Body
+    {
+        public iroh_endpoint_ConnectionError _0;
+    }
+
 }
