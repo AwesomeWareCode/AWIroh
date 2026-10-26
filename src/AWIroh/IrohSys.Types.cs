@@ -3701,4 +3701,185 @@ public abstract unsafe partial class IrohSys
         LocallyRejected,
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ConnectingError_ConnectionError_Body
+    {
+        public iroh_endpoint_ConnectionError source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ConnectingError_HandshakeFailure_Body
+    {
+        public iroh_endpoint_AuthenticationError source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ConnectingError_InternalConsistencyError_Body
+    {
+        /// <summary>
+        /// Private source type, cannot be created publicly.
+        /// </summary>
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_ConnectingError_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_ConnectingError_ConnectionError_Body ConnectionError;
+        [FieldOffset(0)] public iroh_endpoint_ConnectingError_HandshakeFailure_Body HandshakeFailure;
+        [FieldOffset(0)] public iroh_endpoint_ConnectingError_InternalConsistencyError_Body InternalConsistencyError;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_ConnectingError
+    {
+        public iroh_endpoint_ConnectingError_Tag tag;
+        public iroh_endpoint_ConnectingError_Union u;
+    }
+
+    public enum iroh_endpoint_ConnectWithOptsError_Tag : uint
+    {
+        SelfConnect,
+        NoAddress,
+        Noq,
+        InternalConsistencyError,
+        LocallyRejected,
+        EndpointClosed,
+        InvalidAlpn,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ConnectWithOptsError_NoAddress_Body
+    {
+        public iroh_address_lookup_AddressLookupFailed source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ConnectWithOptsError_Noq_Body
+    {
+        public iroh_endpoint_QuicConnectError source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ConnectWithOptsError_InternalConsistencyError_Body
+    {
+        /// <summary>
+        /// Private source type, cannot be created publicly.
+        /// </summary>
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_ConnectWithOptsError_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_ConnectWithOptsError_NoAddress_Body NoAddress;
+        [FieldOffset(0)] public iroh_endpoint_ConnectWithOptsError_Noq_Body Noq;
+        [FieldOffset(0)] public iroh_endpoint_ConnectWithOptsError_InternalConsistencyError_Body InternalConsistencyError;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_ConnectWithOptsError
+    {
+        public iroh_endpoint_ConnectWithOptsError_Tag tag;
+        public iroh_endpoint_ConnectWithOptsError_Union u;
+    }
+
+    public enum iroh_endpoint_ConnectError_Tag : uint
+    {
+        Connect,
+        Connecting,
+        Connection,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ConnectError_Connect_Body
+    {
+        public iroh_endpoint_ConnectWithOptsError source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ConnectError_Connecting_Body
+    {
+        public iroh_endpoint_ConnectingError source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ConnectError_Connection_Body
+    {
+        public iroh_endpoint_ConnectionError source;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_ConnectError_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_ConnectError_Connect_Body Connect;
+        [FieldOffset(0)] public iroh_endpoint_ConnectError_Connecting_Body Connecting;
+        [FieldOffset(0)] public iroh_endpoint_ConnectError_Connection_Body Connection;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_ConnectError
+    {
+        public iroh_endpoint_ConnectError_Tag tag;
+        public iroh_endpoint_ConnectError_Union u;
+    }
+
+    public enum iroh_endpoint_EndpointError_Tag : uint
+    {
+        Closed,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_EndpointError_Union
+    {
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_EndpointError
+    {
+        public iroh_endpoint_EndpointError_Tag tag;
+    }
+
+    public enum iroh_protocol_AcceptError_Tag : uint
+    {
+        Connecting,
+        Connection,
+        MissingRemoteEndpointId,
+        NotAllowed,
+        User,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_protocol_AcceptError_Connecting_Body
+    {
+        public iroh_endpoint_ConnectingError source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_protocol_AcceptError_Connection_Body
+    {
+        public iroh_endpoint_ConnectionError source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_protocol_AcceptError_MissingRemoteEndpointId_Body
+    {
+        public iroh_endpoint_RemoteEndpointIdError* source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_protocol_AcceptError_User_Body
+    {
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_protocol_AcceptError_Union
+    {
+        [FieldOffset(0)] public iroh_protocol_AcceptError_Connecting_Body Connecting;
+        [FieldOffset(0)] public iroh_protocol_AcceptError_Connection_Body Connection;
+        [FieldOffset(0)] public iroh_protocol_AcceptError_MissingRemoteEndpointId_Body MissingRemoteEndpointId;
+        [FieldOffset(0)] public iroh_protocol_AcceptError_User_Body User;
+    }
+
 }
