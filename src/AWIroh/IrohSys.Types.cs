@@ -2791,4 +2791,182 @@ public abstract unsafe partial class IrohSys
         public iroh_endpoint_ConnectionError_Union u;
     }
 
+    public enum iroh_endpoint_FrameType_Tag : uint
+    {
+        Padding,
+        Ping,
+        Ack,
+        AckEcn,
+        ResetStream,
+        StopSending,
+        Crypto,
+        NewToken,
+        Stream,
+        MaxData,
+        MaxStreamData,
+        MaxStreamsBidi,
+        MaxStreamsUni,
+        DataBlocked,
+        StreamDataBlocked,
+        StreamsBlockedBidi,
+        StreamsBlockedUni,
+        NewConnectionId,
+        RetireConnectionId,
+        PathChallenge,
+        PathResponse,
+        ConnectionClose,
+        ApplicationClose,
+        HandshakeDone,
+        AckFrequency,
+        ImmediateAck,
+        Datagram,
+        ObservedIpv4Addr,
+        ObservedIpv6Addr,
+        PathAck,
+        PathAckEcn,
+        PathAbandon,
+        PathStatusBackup,
+        PathStatusAvailable,
+        PathNewConnectionId,
+        PathRetireConnectionId,
+        MaxPathId,
+        PathsBlocked,
+        PathCidsBlocked,
+        AddIpv4Address,
+        AddIpv6Address,
+        ReachOutAtIpv4,
+        ReachOutAtIpv6,
+        RemoveAddress,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_FrameType_Stream_Body
+    {
+        public iroh_endpoint_StreamInfo _0;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_FrameType_Datagram_Body
+    {
+        public iroh_endpoint_DatagramInfo _0;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_FrameType_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_FrameType_Stream_Body Stream;
+        [FieldOffset(0)] public iroh_endpoint_FrameType_Datagram_Body Datagram;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_FrameType
+    {
+        public iroh_endpoint_FrameType_Tag tag;
+        public iroh_endpoint_FrameType_Union u;
+    }
+
+    public enum iroh_endpoint_MaybeFrame_Tag : uint
+    {
+        /// <summary>
+        /// Not attributed to any particular <see cref="AWIroh.Endpoint.FrameType"/>.
+        /// </summary>
+        None,
+        /// <summary>
+        /// Attributed to some frame type this implementation does not recognize.
+        /// </summary>
+        Unknown,
+        /// <summary>
+        /// Attributed to a specific <see cref="AWIroh.Endpoint.FrameType"/>, never <c>FrameType.Padding</c>.
+        /// </summary>
+        Known,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_MaybeFrame_Unknown_Body
+    {
+        public ulong _0;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_MaybeFrame_Known_Body
+    {
+        public iroh_endpoint_FrameType _0;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_MaybeFrame_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_MaybeFrame_Unknown_Body Unknown;
+        [FieldOffset(0)] public iroh_endpoint_MaybeFrame_Known_Body Known;
+    }
+
+    /// <summary>
+    /// The type used to refer to <see cref="AWIroh.Endpoint.FrameType"/>s in closing and transport errors.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_MaybeFrame
+    {
+        public iroh_endpoint_MaybeFrame_Tag tag;
+        public iroh_endpoint_MaybeFrame_Union u;
+    }
+
+    public enum iroh_endpoint_ReadError_Tag : uint
+    {
+        /// <summary>
+        /// The peer abandoned transmitting data on this stream
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Carries an application-defined error code.
+        /// </para>
+        /// </remarks>
+        Reset,
+        /// <summary>
+        /// The connection was lost
+        /// </summary>
+        ConnectionLost,
+        /// <summary>
+        /// The stream has already been stopped, finished, or reset
+        /// </summary>
+        ClosedStream,
+        /// <summary>
+        /// This was a 0-RTT stream and the server rejected it
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Can only occur on clients for 0-RTT streams, which can be opened using <c>Connecting::into_0rtt()</c>.
+        /// </para>
+        /// </remarks>
+        ZeroRttRejected,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ReadError_Reset_Body
+    {
+        public iroh_endpoint_VarInt _0;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_ReadError_ConnectionLost_Body
+    {
+        public iroh_endpoint_ConnectionError _0;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_ReadError_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_ReadError_Reset_Body Reset;
+        [FieldOffset(0)] public iroh_endpoint_ReadError_ConnectionLost_Body ConnectionLost;
+    }
+
+    /// <summary>
+    /// Errors that arise from reading from a stream.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_ReadError
+    {
+        public iroh_endpoint_ReadError_Tag tag;
+        public iroh_endpoint_ReadError_Union u;
+    }
+
 }
