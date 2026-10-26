@@ -3335,4 +3335,189 @@ public abstract unsafe partial class IrohSys
         [FieldOffset(0)] public iroh_tls_TlsConfigError_CryptoProviderIncompatible_Body CryptoProviderIncompatible;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_tls_TlsConfigError
+    {
+        public iroh_tls_TlsConfigError_Tag tag;
+        public iroh_tls_TlsConfigError_Union u;
+    }
+
+    public enum iroh_address_lookup_pkarr_PkarrError_Tag : uint
+    {
+        PublicKey,
+        Verify,
+        InvalidRelayUrl,
+        HttpSend,
+        HttpRequest,
+        HttpPayload,
+        Encoding,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_address_lookup_pkarr_PkarrError_PublicKey_Body
+    {
+        public iroh_KeyParsingError source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_address_lookup_pkarr_PkarrError_Verify_Body
+    {
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_address_lookup_pkarr_PkarrError_InvalidRelayUrl_Body
+    {
+        public iroh_RelayUrl* url;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_address_lookup_pkarr_PkarrError_HttpSend_Body
+    {
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_address_lookup_pkarr_PkarrError_HttpRequest_Body
+    {
+        public ushort status;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_address_lookup_pkarr_PkarrError_HttpPayload_Body
+    {
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_address_lookup_pkarr_PkarrError_Encoding_Body
+    {
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_address_lookup_pkarr_PkarrError_Union
+    {
+        [FieldOffset(0)] public iroh_address_lookup_pkarr_PkarrError_PublicKey_Body PublicKey;
+        [FieldOffset(0)] public iroh_address_lookup_pkarr_PkarrError_Verify_Body Verify;
+        [FieldOffset(0)] public iroh_address_lookup_pkarr_PkarrError_InvalidRelayUrl_Body InvalidRelayUrl;
+        [FieldOffset(0)] public iroh_address_lookup_pkarr_PkarrError_HttpSend_Body HttpSend;
+        [FieldOffset(0)] public iroh_address_lookup_pkarr_PkarrError_HttpRequest_Body HttpRequest;
+        [FieldOffset(0)] public iroh_address_lookup_pkarr_PkarrError_HttpPayload_Body HttpPayload;
+        [FieldOffset(0)] public iroh_address_lookup_pkarr_PkarrError_Encoding_Body Encoding;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_address_lookup_pkarr_PkarrError
+    {
+        public iroh_address_lookup_pkarr_PkarrError_Tag tag;
+        public iroh_address_lookup_pkarr_PkarrError_Union u;
+    }
+
+    public enum iroh_address_lookup_ParseError_Tag : uint
+    {
+        UnexpectedFormat,
+        AttrFromString,
+        NumLabels,
+        Utf8,
+        NotAnIrohRecord,
+        DecodingError,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_address_lookup_ParseError_UnexpectedFormat_Body
+    {
+        public awiroh_String s;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_address_lookup_ParseError_AttrFromString_Body
+    {
+        public awiroh_String key;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_address_lookup_ParseError_NumLabels_Body
+    {
+        public nuint num_labels;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_address_lookup_ParseError_Utf8_Body
+    {
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_address_lookup_ParseError_NotAnIrohRecord_Body
+    {
+        public awiroh_String label;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_address_lookup_ParseError_DecodingError_Body
+    {
+        public iroh_KeyParsingError source;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_address_lookup_ParseError_Union
+    {
+        [FieldOffset(0)] public iroh_address_lookup_ParseError_UnexpectedFormat_Body UnexpectedFormat;
+        [FieldOffset(0)] public iroh_address_lookup_ParseError_AttrFromString_Body AttrFromString;
+        [FieldOffset(0)] public iroh_address_lookup_ParseError_NumLabels_Body NumLabels;
+        [FieldOffset(0)] public iroh_address_lookup_ParseError_Utf8_Body Utf8;
+        [FieldOffset(0)] public iroh_address_lookup_ParseError_NotAnIrohRecord_Body NotAnIrohRecord;
+        [FieldOffset(0)] public iroh_address_lookup_ParseError_DecodingError_Body DecodingError;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_address_lookup_ParseError
+    {
+        public iroh_address_lookup_ParseError_Tag tag;
+        public iroh_address_lookup_ParseError_Union u;
+    }
+
+    public enum iroh_address_lookup_AddressLookupBuilderError_Tag : uint
+    {
+        User,
+        EndpointClosed,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_address_lookup_AddressLookupBuilderError_User_Body
+    {
+        public awiroh_String provenance;
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_address_lookup_AddressLookupBuilderError_EndpointClosed_Body
+    {
+        public iroh_endpoint_EndpointError source;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_address_lookup_AddressLookupBuilderError_Union
+    {
+        [FieldOffset(0)] public iroh_address_lookup_AddressLookupBuilderError_User_Body User;
+        [FieldOffset(0)] public iroh_address_lookup_AddressLookupBuilderError_EndpointClosed_Body EndpointClosed;
+    }
+
+    /// <summary>
+    /// <c>AddressLookupBuilder</c> errors
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_address_lookup_AddressLookupBuilderError
+    {
+        public iroh_address_lookup_AddressLookupBuilderError_Tag tag;
+        public iroh_address_lookup_AddressLookupBuilderError_Union u;
+    }
+
+    public enum iroh_address_lookup_AddressLookupFailed_Tag : uint
+    {
+        NoServiceConfigured,
+        NoResults,
+    }
+
 }
