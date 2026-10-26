@@ -3520,4 +3520,185 @@ public abstract unsafe partial class IrohSys
         NoResults,
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_address_lookup_AddressLookupFailed_NoResults_Body
+    {
+        public awiroh_Vec_iroh_address_lookup_Error_ptr errors;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_address_lookup_AddressLookupFailed_Union
+    {
+        [FieldOffset(0)] public iroh_address_lookup_AddressLookupFailed_NoResults_Body NoResults;
+    }
+
+    /// <summary>
+    /// <c>AddressLookup</c> errors
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_address_lookup_AddressLookupFailed
+    {
+        public iroh_address_lookup_AddressLookupFailed_Tag tag;
+        public iroh_address_lookup_AddressLookupFailed_Union u;
+    }
+
+    public enum iroh_endpoint_BindError_Tag : uint
+    {
+        Sockets,
+        CreateQuicEndpoint,
+        CreateNetmonMonitor,
+        InvalidTransportConfig,
+        InvalidCaRootConfig,
+        AddressLookup,
+        InvalidCryptoProvider,
+        TlsConfigError,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_BindError_Sockets_Body
+    {
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_BindError_CreateQuicEndpoint_Body
+    {
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_BindError_CreateNetmonMonitor_Body
+    {
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_BindError_InvalidCaRootConfig_Body
+    {
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_BindError_AddressLookup_Body
+    {
+        public iroh_address_lookup_AddressLookupBuilderError source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_BindError_TlsConfigError_Body
+    {
+        public iroh_tls_TlsConfigError source;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_BindError_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_BindError_Sockets_Body Sockets;
+        [FieldOffset(0)] public iroh_endpoint_BindError_CreateQuicEndpoint_Body CreateQuicEndpoint;
+        [FieldOffset(0)] public iroh_endpoint_BindError_CreateNetmonMonitor_Body CreateNetmonMonitor;
+        [FieldOffset(0)] public iroh_endpoint_BindError_InvalidCaRootConfig_Body InvalidCaRootConfig;
+        [FieldOffset(0)] public iroh_endpoint_BindError_AddressLookup_Body AddressLookup;
+        [FieldOffset(0)] public iroh_endpoint_BindError_TlsConfigError_Body TlsConfigError;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_BindError
+    {
+        public iroh_endpoint_BindError_Tag tag;
+        public iroh_endpoint_BindError_Union u;
+    }
+
+    public enum iroh_endpoint_InvalidSocketAddr_Tag : uint
+    {
+        AddrParse,
+        InvalidPrefixLength,
+        Infallible,
+        DuplicateDefaultAddr,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_InvalidSocketAddr_AddrParse_Body
+    {
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_InvalidSocketAddr_Infallible_Body
+    {
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_InvalidSocketAddr_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_InvalidSocketAddr_AddrParse_Body AddrParse;
+        [FieldOffset(0)] public iroh_endpoint_InvalidSocketAddr_Infallible_Body Infallible;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_InvalidSocketAddr
+    {
+        public iroh_endpoint_InvalidSocketAddr_Tag tag;
+        public iroh_endpoint_InvalidSocketAddr_Union u;
+    }
+
+    public enum iroh_endpoint_AlpnError_Tag : uint
+    {
+        ConnectionError,
+        Unavailable,
+        UnknownHandshake,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_AlpnError_ConnectionError_Body
+    {
+        public iroh_endpoint_ConnectionError source;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_AlpnError_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_AlpnError_ConnectionError_Body ConnectionError;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_AlpnError
+    {
+        public iroh_endpoint_AlpnError_Tag tag;
+        public iroh_endpoint_AlpnError_Union u;
+    }
+
+    public enum iroh_endpoint_AuthenticationError_Tag : uint
+    {
+        RemoteId,
+        NoAlpn,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_AuthenticationError_RemoteId_Body
+    {
+        public iroh_endpoint_RemoteEndpointIdError* source;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_AuthenticationError_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_AuthenticationError_RemoteId_Body RemoteId;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_AuthenticationError
+    {
+        public iroh_endpoint_AuthenticationError_Tag tag;
+        public iroh_endpoint_AuthenticationError_Union u;
+    }
+
+    public enum iroh_endpoint_ConnectingError_Tag : uint
+    {
+        ConnectionError,
+        HandshakeFailure,
+        InternalConsistencyError,
+        LocallyRejected,
+    }
+
 }
