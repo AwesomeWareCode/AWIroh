@@ -3153,4 +3153,186 @@ public abstract unsafe partial class IrohSys
         public iroh_endpoint_ConnectionError _0;
     }
 
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_StoppedError_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_StoppedError_ConnectionLost_Body ConnectionLost;
+    }
+
+    /// <summary>
+    /// Errors that arise while monitoring for a send stream stop from the peer
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_StoppedError
+    {
+        public iroh_endpoint_StoppedError_Tag tag;
+        public iroh_endpoint_StoppedError_Union u;
+    }
+
+    public enum iroh_endpoint_WriteError_Tag : uint
+    {
+        /// <summary>
+        /// The peer is no longer accepting data on this stream
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Carries an application-defined error code.
+        /// </para>
+        /// </remarks>
+        Stopped,
+        /// <summary>
+        /// The connection was lost
+        /// </summary>
+        ConnectionLost,
+        /// <summary>
+        /// The stream has already been finished or reset
+        /// </summary>
+        ClosedStream,
+        /// <summary>
+        /// This was a 0-RTT stream and the server rejected it
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Can only occur on clients for 0-RTT streams, which can be opened using <c>Connecting::into_0rtt()</c>.
+        /// </para>
+        /// </remarks>
+        ZeroRttRejected,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_WriteError_Stopped_Body
+    {
+        public iroh_endpoint_VarInt _0;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_WriteError_ConnectionLost_Body
+    {
+        public iroh_endpoint_ConnectionError _0;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_WriteError_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_WriteError_Stopped_Body Stopped;
+        [FieldOffset(0)] public iroh_endpoint_WriteError_ConnectionLost_Body ConnectionLost;
+    }
+
+    /// <summary>
+    /// Errors that arise from writing to a stream
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_WriteError
+    {
+        public iroh_endpoint_WriteError_Tag tag;
+        public iroh_endpoint_WriteError_Union u;
+    }
+
+    public enum iroh_endpoint_QuicConnectError_Tag : uint
+    {
+        /// <summary>
+        /// The endpoint can no longer create new connections
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Indicates that a necessary component of the endpoint has been dropped or otherwise disabled.
+        /// </para>
+        /// </remarks>
+        EndpointStopping,
+        /// <summary>
+        /// The connection could not be created because not enough of the CID space is available
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Try using longer connection IDs
+        /// </para>
+        /// </remarks>
+        CidsExhausted,
+        /// <summary>
+        /// The given server name was malformed
+        /// </summary>
+        InvalidServerName,
+        /// <summary>
+        /// The remote <c>SocketAddr</c> supplied was malformed
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Examples include attempting to connect to port 0, or using an inappropriate address family.
+        /// </para>
+        /// </remarks>
+        InvalidRemoteAddress,
+        /// <summary>
+        /// No default client configuration was set up
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Use <c>Endpoint::connect_with</c> to specify a client configuration.
+        /// </para>
+        /// </remarks>
+        NoDefaultClientConfig,
+        /// <summary>
+        /// The local endpoint does not support the QUIC version specified in the client configuration
+        /// </summary>
+        UnsupportedVersion,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_QuicConnectError_InvalidServerName_Body
+    {
+        public awiroh_String _0;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_endpoint_QuicConnectError_InvalidRemoteAddress_Body
+    {
+        public std_net_SocketAddr _0;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_endpoint_QuicConnectError_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_QuicConnectError_InvalidServerName_Body InvalidServerName;
+        [FieldOffset(0)] public iroh_endpoint_QuicConnectError_InvalidRemoteAddress_Body InvalidRemoteAddress;
+    }
+
+    /// <summary>
+    /// Errors in the parameters being used to create a new connection
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// These arise before any I/O has been performed.
+    /// </para>
+    /// </remarks>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_endpoint_QuicConnectError
+    {
+        public iroh_endpoint_QuicConnectError_Tag tag;
+        public iroh_endpoint_QuicConnectError_Union u;
+    }
+
+    public enum iroh_tls_TlsConfigError_Tag : uint
+    {
+        CryptoProviderNoInitialCipherSuite,
+        CryptoProviderIncompatible,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_tls_TlsConfigError_CryptoProviderNoInitialCipherSuite_Body
+    {
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_tls_TlsConfigError_CryptoProviderIncompatible_Body
+    {
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_tls_TlsConfigError_Union
+    {
+        [FieldOffset(0)] public iroh_tls_TlsConfigError_CryptoProviderNoInitialCipherSuite_Body CryptoProviderNoInitialCipherSuite;
+        [FieldOffset(0)] public iroh_tls_TlsConfigError_CryptoProviderIncompatible_Body CryptoProviderIncompatible;
+    }
+
 }
