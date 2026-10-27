@@ -4247,4 +4247,189 @@ public abstract unsafe partial class IrohSys
         public nuint cap;
     }
 
+    internal static global::System.Net.IPEndPoint[] Take_awiroh_Vec_std_net_SocketAddr(ref awiroh_Vec_std_net_SocketAddr v)
+    {
+        var r = new global::System.Net.IPEndPoint[(int)v.len];
+        for (int i = 0; i < r.Length; i++)
+            r[i] = IrohSys.ToIPEndPoint(v.ptr[i]);
+        return r;
+    }
+
+    internal static awiroh_Vec_std_net_SocketAddr ToSys_awiroh_Vec_std_net_SocketAddr(global::System.Net.IPEndPoint[] w, Arena a)
+    {
+        var p = (std_net_SocketAddr*)a.Alloc((nuint)(sizeof(std_net_SocketAddr) * w.Length));
+        for (int i = 0; i < w.Length; i++)
+            p[i] = IrohSys.FromIPEndPoint(w[i]);
+        return new awiroh_Vec_std_net_SocketAddr { ptr = p, len = (nuint)w.Length, cap = 0 };
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Option_std_net_IpAddr
+    {
+        public bool is_some;
+        public std_net_IpAddr value;
+    }
+
+    internal static global::System.Net.IPAddress? Take_awiroh_Option_std_net_IpAddr(ref awiroh_Option_std_net_IpAddr o)
+    {
+        return o.is_some ? IrohSys.ToIPAddress(o.value) : null;
+    }
+
+    internal static awiroh_Option_std_net_IpAddr ToSys_awiroh_Option_std_net_IpAddr(global::System.Net.IPAddress? w, Arena a)
+    {
+        return w is { } v ? new awiroh_Option_std_net_IpAddr { is_some = true, value = IrohSys.FromIPAddress(v) } : default;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Vec_iroh_address_lookup_Error_ptr
+    {
+        public iroh_address_lookup_Error** ptr;
+        public nuint len;
+        public nuint cap;
+    }
+
+    internal static global::AWIroh.AddressLookup.Error[] Take_awiroh_Vec_iroh_address_lookup_Error_ptr(ref awiroh_Vec_iroh_address_lookup_Error_ptr v)
+    {
+        var r = new global::AWIroh.AddressLookup.Error[(int)v.len];
+        for (int i = 0; i < r.Length; i++)
+            r[i] = global::AWIroh.AddressLookup.Error.Take(ref v.ptr[i]);
+        return r;
+    }
+
+    internal static awiroh_Vec_iroh_address_lookup_Error_ptr ToSys_awiroh_Vec_iroh_address_lookup_Error_ptr(global::AWIroh.AddressLookup.Error[] w, Arena a)
+    {
+        var p = (iroh_address_lookup_Error**)a.Alloc((nuint)(sizeof(iroh_address_lookup_Error*) * w.Length));
+        for (int i = 0; i < w.Length; i++)
+            p[i] = a.Keep(w[i]).Ptr;
+        return new awiroh_Vec_iroh_address_lookup_Error_ptr { ptr = p, len = (nuint)w.Length, cap = 0 };
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Vec_std_net_IpAddr
+    {
+        public std_net_IpAddr* ptr;
+        public nuint len;
+        public nuint cap;
+    }
+
+    internal static global::System.Net.IPAddress[] Take_awiroh_Vec_std_net_IpAddr(ref awiroh_Vec_std_net_IpAddr v)
+    {
+        var r = new global::System.Net.IPAddress[(int)v.len];
+        for (int i = 0; i < r.Length; i++)
+            r[i] = IrohSys.ToIPAddress(v.ptr[i]);
+        return r;
+    }
+
+    internal static awiroh_Vec_std_net_IpAddr ToSys_awiroh_Vec_std_net_IpAddr(global::System.Net.IPAddress[] w, Arena a)
+    {
+        var p = (std_net_IpAddr*)a.Alloc((nuint)(sizeof(std_net_IpAddr) * w.Length));
+        for (int i = 0; i < w.Length; i++)
+            p[i] = IrohSys.FromIPAddress(w[i]);
+        return new awiroh_Vec_std_net_IpAddr { ptr = p, len = (nuint)w.Length, cap = 0 };
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Vec_iroh_dns_TxtRecordData_ptr
+    {
+        public iroh_dns_TxtRecordData** ptr;
+        public nuint len;
+        public nuint cap;
+    }
+
+    internal static global::AWIroh.Dns.TxtRecordData[] Take_awiroh_Vec_iroh_dns_TxtRecordData_ptr(ref awiroh_Vec_iroh_dns_TxtRecordData_ptr v)
+    {
+        var r = new global::AWIroh.Dns.TxtRecordData[(int)v.len];
+        for (int i = 0; i < r.Length; i++)
+            r[i] = global::AWIroh.Dns.TxtRecordData.Take(ref v.ptr[i]);
+        return r;
+    }
+
+    internal static awiroh_Vec_iroh_dns_TxtRecordData_ptr ToSys_awiroh_Vec_iroh_dns_TxtRecordData_ptr(global::AWIroh.Dns.TxtRecordData[] w, Arena a)
+    {
+        var p = (iroh_dns_TxtRecordData**)a.Alloc((nuint)(sizeof(iroh_dns_TxtRecordData*) * w.Length));
+        for (int i = 0; i < w.Length; i++)
+            p[i] = a.Keep(w[i]).Ptr;
+        return new awiroh_Vec_iroh_dns_TxtRecordData_ptr { ptr = p, len = (nuint)w.Length, cap = 0 };
+    }
+
+    public enum awiroh_Result_iroh_endpoint_Connection_ptr_iroh_protocol_AcceptError_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_endpoint_Connection_ptr_iroh_protocol_AcceptError_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_Connection* Ok;
+        [FieldOffset(0)] public iroh_protocol_AcceptError Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_endpoint_Connection_ptr_iroh_protocol_AcceptError
+    {
+        public awiroh_Result_iroh_endpoint_Connection_ptr_iroh_protocol_AcceptError_Tag tag;
+        public awiroh_Result_iroh_endpoint_Connection_ptr_iroh_protocol_AcceptError_Union u;
+    }
+
+    internal static global::AWIroh.Endpoint.Connection Take_awiroh_Result_iroh_endpoint_Connection_ptr_iroh_protocol_AcceptError(ref awiroh_Result_iroh_endpoint_Connection_ptr_iroh_protocol_AcceptError r)
+    {
+        if (r.tag == awiroh_Result_iroh_endpoint_Connection_ptr_iroh_protocol_AcceptError_Tag.Err)
+        {
+            var e = global::AWIroh.Protocol.AcceptError.Take(ref r.u.Err);
+            throw global::AWIroh.IrohException.From(e);
+        }
+        return global::AWIroh.Endpoint.Connection.Take(ref r.u.Ok);
+    }
+
+    public enum awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_Union
+    {
+        [FieldOffset(0)] public iroh_address_lookup_Item* Ok;
+        [FieldOffset(0)] public iroh_address_lookup_Error* Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr
+    {
+        public awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_Tag tag;
+        public awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_Union u;
+    }
+
+    internal static global::AWIroh.AddressLookup.Item Take_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr(ref awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr r)
+    {
+        if (r.tag == awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_Tag.Err)
+        {
+            var e = global::AWIroh.AddressLookup.Error.Take(ref r.u.Err);
+            throw new global::AWIroh.IrohException<global::AWIroh.AddressLookup.Error>(e, e.ToString()!);
+        }
+        return global::AWIroh.AddressLookup.Item.Take(ref r.u.Ok);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Option_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr
+    {
+        public bool is_some;
+        public awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr value;
+    }
+
+    internal static global::AWIroh.AddressLookup.Item? Take_awiroh_Option_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr(ref awiroh_Option_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr o)
+    {
+        return o.is_some ? IrohSys.Take_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr(ref o.value) : null;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Vec_iroh_endpoint_info_EndpointInfo
+    {
+        public iroh_endpoint_info_EndpointInfo* ptr;
+        public nuint len;
+        public nuint cap;
+    }
+
 }
