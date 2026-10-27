@@ -3882,4 +3882,188 @@ public abstract unsafe partial class IrohSys
         [FieldOffset(0)] public iroh_protocol_AcceptError_User_Body User;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_protocol_AcceptError
+    {
+        public iroh_protocol_AcceptError_Tag tag;
+        public iroh_protocol_AcceptError_Union u;
+    }
+
+    public enum iroh_KeyParsingError_Tag : uint
+    {
+        /// <summary>
+        /// The input string could not be decoded as hex.
+        /// </summary>
+        FailedToDecodeHex,
+        /// <summary>
+        /// The input string could not be decoded as base32.
+        /// </summary>
+        FailedToDecodeBase32,
+        /// <summary>
+        /// The input has invalid length.
+        /// </summary>
+        InvalidLength,
+        /// <summary>
+        /// The decoded data is not a valid Ed25519 public key.
+        /// </summary>
+        InvalidKeyData,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_KeyParsingError_Union
+    {
+    }
+
+    /// <summary>
+    /// Error returned when parsing a <see cref="AWIroh.PublicKey"/> or a <see cref="AWIroh.SecretKey"/>.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_KeyParsingError
+    {
+        public iroh_KeyParsingError_Tag tag;
+    }
+
+    public enum iroh_dns_DnsError_Tag : uint
+    {
+        Timeout,
+        NoResponse,
+        ResolveBoth,
+        MissingHost,
+        /// <summary>
+        /// A resolution failure not covered by another variant.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Downcast the source (see the type-level docs) to recover the specific cause.
+        /// </para>
+        /// </remarks>
+        Resolve,
+        InvalidResponse,
+        /// <summary>
+        /// The domain name does not exist (NXDOMAIN).
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// A nameserver authoritatively reported that the name does not exist, as opposed to a transient transport or timeout failure, so retrying will not make the lookup succeed.
+        /// </para>
+        /// </remarks>
+        NxDomain,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_dns_DnsError_ResolveBoth_Body
+    {
+        public iroh_dns_DnsError* ipv4;
+        public iroh_dns_DnsError* ipv6;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_dns_DnsError_Resolve_Body
+    {
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_dns_DnsError_Union
+    {
+        [FieldOffset(0)] public iroh_dns_DnsError_ResolveBoth_Body ResolveBoth;
+        [FieldOffset(0)] public iroh_dns_DnsError_Resolve_Body Resolve;
+    }
+
+    /// <summary>
+    /// Potential errors related to DNS operations.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Distinct, matchable causes have their own variant, such as <c>NxDomain</c> (a nameserver reported the name does not exist, unlike a transient transport or timeout failure). Any other cause is reported as <c>Resolve</c>, whose <c>AnyError</c> source carries the underlying error.
+    /// </para>
+    /// <para>
+    /// The resolver backing this crate is an implementation detail and its error types are not part of the public API. If you depend on <c>n0-dns-resolver</c> directly and need the exact reason, downcast a <c>Resolve</c> source:
+    /// </para>
+    /// <code>
+    /// if let DnsError::Resolve { source, .. } = &amp;err {
+    ///     if let Some(inner) = source.downcast_ref::&lt;n0_dns_resolver::Error&gt;() {
+    ///         // match on `inner` for the specific failure
+    ///     }
+    /// }
+    /// </code>
+    /// </remarks>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_dns_DnsError
+    {
+        public iroh_dns_DnsError_Tag tag;
+        public iroh_dns_DnsError_Union u;
+    }
+
+    public enum iroh_dns_LookupError_Tag : uint
+    {
+        ParseError,
+        LookupFailed,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_dns_LookupError_ParseError_Body
+    {
+        public iroh_address_lookup_ParseError source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_dns_LookupError_LookupFailed_Body
+    {
+        public iroh_dns_DnsError source;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_dns_LookupError_Union
+    {
+        [FieldOffset(0)] public iroh_dns_LookupError_ParseError_Body ParseError;
+        [FieldOffset(0)] public iroh_dns_LookupError_LookupFailed_Body LookupFailed;
+    }
+
+    /// <summary>
+    /// Potential errors related to DNS endpoint address lookups.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_dns_LookupError
+    {
+        public iroh_dns_LookupError_Tag tag;
+        public iroh_dns_LookupError_Union u;
+    }
+
+    /// <summary>
+    /// A congestion controller implemented in Rust, such as one built by a &lt;see cref="ControllerFactory"/&gt;.
+    /// </summary>
+    public struct iroh_endpoint_DynController { }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Vec_iroh_TransportAddr
+    {
+        public iroh_TransportAddr* ptr;
+        public nuint len;
+        public nuint cap;
+    }
+
+    internal static global::AWIroh.TransportAddr[] Take_awiroh_Vec_iroh_TransportAddr(ref awiroh_Vec_iroh_TransportAddr v)
+    {
+        var r = new global::AWIroh.TransportAddr[(int)v.len];
+        for (int i = 0; i < r.Length; i++)
+            r[i] = global::AWIroh.TransportAddr.Take(ref v.ptr[i]);
+        return r;
+    }
+
+    internal static awiroh_Vec_iroh_TransportAddr ToSys_awiroh_Vec_iroh_TransportAddr(global::AWIroh.TransportAddr[] w, Arena a)
+    {
+        var p = (iroh_TransportAddr*)a.Alloc((nuint)(sizeof(iroh_TransportAddr) * w.Length));
+        for (int i = 0; i < w.Length; i++)
+            p[i] = w[i].ToSys(a);
+        return new awiroh_Vec_iroh_TransportAddr { ptr = p, len = (nuint)w.Length, cap = 0 };
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Option_iroh_RelayQuicConfig
+    {
+        public bool is_some;
+        public iroh_RelayQuicConfig value;
+    }
+
 }
