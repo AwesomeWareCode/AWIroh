@@ -4066,4 +4066,185 @@ public abstract unsafe partial class IrohSys
         public iroh_RelayQuicConfig value;
     }
 
+    internal static global::AWIroh.RelayQuicConfig? Take_awiroh_Option_iroh_RelayQuicConfig(ref awiroh_Option_iroh_RelayQuicConfig o)
+    {
+        return o.is_some ? new global::AWIroh.RelayQuicConfig(o.value) : null;
+    }
+
+    internal static awiroh_Option_iroh_RelayQuicConfig ToSys_awiroh_Option_iroh_RelayQuicConfig(global::AWIroh.RelayQuicConfig? w, Arena a)
+    {
+        return w is { } v ? new awiroh_Option_iroh_RelayQuicConfig { is_some = true, value = v.inner } : default;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Option_awiroh_String
+    {
+        public bool is_some;
+        public awiroh_String value;
+    }
+
+    internal static string? Take_awiroh_Option_awiroh_String(ref awiroh_Option_awiroh_String o)
+    {
+        return o.is_some ? IrohSys.ToManagedString(o.value) : null;
+    }
+
+    internal static awiroh_Option_awiroh_String ToSys_awiroh_Option_awiroh_String(string? w, Arena a)
+    {
+        return w is { } v ? new awiroh_Option_awiroh_String { is_some = true, value = a.String(v) } : default;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Vec_byte
+    {
+        public byte* ptr;
+        public nuint len;
+        public nuint cap;
+    }
+
+    internal static byte[] Take_awiroh_Vec_byte(ref awiroh_Vec_byte v)
+    {
+        return new ReadOnlySpan<byte>(v.ptr, (int)v.len).ToArray();
+    }
+
+    internal static awiroh_Vec_byte ToSys_awiroh_Vec_byte(byte[] w, Arena a)
+    {
+        byte* p = (byte*)a.Alloc((nuint)w.Length);
+        w.CopyTo(new Span<byte>(p, w.Length));
+        return new awiroh_Vec_byte { ptr = p, len = (nuint)w.Length, cap = 0 };
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Option_ulong
+    {
+        public bool is_some;
+        public ulong value;
+    }
+
+    internal static ulong? Take_awiroh_Option_ulong(ref awiroh_Option_ulong o)
+    {
+        return o.is_some ? o.value : null;
+    }
+
+    internal static awiroh_Option_ulong ToSys_awiroh_Option_ulong(ulong? w, Arena a)
+    {
+        return w is { } v ? new awiroh_Option_ulong { is_some = true, value = v } : default;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Tuple2_iroh_endpoint_PathId_iroh_endpoint_PathStats
+    {
+        public iroh_endpoint_PathId _0;
+        public iroh_endpoint_PathStats _1;
+    }
+
+    internal static (global::AWIroh.Endpoint.PathId, global::AWIroh.Endpoint.PathStats) Take_awiroh_Tuple2_iroh_endpoint_PathId_iroh_endpoint_PathStats(ref awiroh_Tuple2_iroh_endpoint_PathId_iroh_endpoint_PathStats t)
+    {
+        return (new global::AWIroh.Endpoint.PathId(t._0), new global::AWIroh.Endpoint.PathStats(t._1));
+    }
+
+    internal static awiroh_Tuple2_iroh_endpoint_PathId_iroh_endpoint_PathStats ToSys_awiroh_Tuple2_iroh_endpoint_PathId_iroh_endpoint_PathStats((global::AWIroh.Endpoint.PathId, global::AWIroh.Endpoint.PathStats) w, Arena a)
+    {
+        return new awiroh_Tuple2_iroh_endpoint_PathId_iroh_endpoint_PathStats { _0 = w.Item1.inner, _1 = w.Item2.inner };
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Vec_awiroh_Tuple2_iroh_endpoint_PathId_iroh_endpoint_PathStats
+    {
+        public awiroh_Tuple2_iroh_endpoint_PathId_iroh_endpoint_PathStats* ptr;
+        public nuint len;
+        public nuint cap;
+    }
+
+    internal static (global::AWIroh.Endpoint.PathId, global::AWIroh.Endpoint.PathStats)[] Take_awiroh_Vec_awiroh_Tuple2_iroh_endpoint_PathId_iroh_endpoint_PathStats(ref awiroh_Vec_awiroh_Tuple2_iroh_endpoint_PathId_iroh_endpoint_PathStats v)
+    {
+        var r = new (global::AWIroh.Endpoint.PathId, global::AWIroh.Endpoint.PathStats)[(int)v.len];
+        for (int i = 0; i < r.Length; i++)
+            r[i] = IrohSys.Take_awiroh_Tuple2_iroh_endpoint_PathId_iroh_endpoint_PathStats(ref v.ptr[i]);
+        return r;
+    }
+
+    internal static awiroh_Vec_awiroh_Tuple2_iroh_endpoint_PathId_iroh_endpoint_PathStats ToSys_awiroh_Vec_awiroh_Tuple2_iroh_endpoint_PathId_iroh_endpoint_PathStats((global::AWIroh.Endpoint.PathId, global::AWIroh.Endpoint.PathStats)[] w, Arena a)
+    {
+        var p = (awiroh_Tuple2_iroh_endpoint_PathId_iroh_endpoint_PathStats*)a.Alloc((nuint)(sizeof(awiroh_Tuple2_iroh_endpoint_PathId_iroh_endpoint_PathStats) * w.Length));
+        for (int i = 0; i < w.Length; i++)
+            p[i] = IrohSys.ToSys_awiroh_Tuple2_iroh_endpoint_PathId_iroh_endpoint_PathStats(w[i], a);
+        return new awiroh_Vec_awiroh_Tuple2_iroh_endpoint_PathId_iroh_endpoint_PathStats { ptr = p, len = (nuint)w.Length, cap = 0 };
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Option_bool
+    {
+        public bool is_some;
+        public bool value;
+    }
+
+    internal static bool? Take_awiroh_Option_bool(ref awiroh_Option_bool o)
+    {
+        return o.is_some ? o.value : null;
+    }
+
+    internal static awiroh_Option_bool ToSys_awiroh_Option_bool(bool? w, Arena a)
+    {
+        return w is { } v ? new awiroh_Option_bool { is_some = true, value = v } : default;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Option_std_net_SocketAddrV4
+    {
+        public bool is_some;
+        public std_net_SocketAddrV4 value;
+    }
+
+    internal static global::System.Net.IPEndPoint? Take_awiroh_Option_std_net_SocketAddrV4(ref awiroh_Option_std_net_SocketAddrV4 o)
+    {
+        return o.is_some ? IrohSys.ToIPEndPoint(o.value) : null;
+    }
+
+    internal static awiroh_Option_std_net_SocketAddrV4 ToSys_awiroh_Option_std_net_SocketAddrV4(global::System.Net.IPEndPoint? w, Arena a)
+    {
+        return w is { } v ? new awiroh_Option_std_net_SocketAddrV4 { is_some = true, value = IrohSys.FromIPEndPointV4(v) } : default;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Option_std_net_SocketAddrV6
+    {
+        public bool is_some;
+        public std_net_SocketAddrV6 value;
+    }
+
+    internal static global::System.Net.IPEndPoint? Take_awiroh_Option_std_net_SocketAddrV6(ref awiroh_Option_std_net_SocketAddrV6 o)
+    {
+        return o.is_some ? IrohSys.ToIPEndPoint(o.value) : null;
+    }
+
+    internal static awiroh_Option_std_net_SocketAddrV6 ToSys_awiroh_Option_std_net_SocketAddrV6(global::System.Net.IPEndPoint? w, Arena a)
+    {
+        return w is { } v ? new awiroh_Option_std_net_SocketAddrV6 { is_some = true, value = IrohSys.FromIPEndPointV6(v) } : default;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Option_iroh_unstable_net_report_NetReport
+    {
+        public bool is_some;
+        public iroh_unstable_net_report_NetReport value;
+    }
+
+    internal static global::AWIroh.UnstableNetReport.NetReport? Take_awiroh_Option_iroh_unstable_net_report_NetReport(ref awiroh_Option_iroh_unstable_net_report_NetReport o)
+    {
+        return o.is_some ? global::AWIroh.UnstableNetReport.NetReport.Take(ref o.value) : null;
+    }
+
+    internal static awiroh_Option_iroh_unstable_net_report_NetReport ToSys_awiroh_Option_iroh_unstable_net_report_NetReport(global::AWIroh.UnstableNetReport.NetReport? w, Arena a)
+    {
+        return w is { } v ? new awiroh_Option_iroh_unstable_net_report_NetReport { is_some = true, value = v.ToSys(a) } : default;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Vec_std_net_SocketAddr
+    {
+        public std_net_SocketAddr* ptr;
+        public nuint len;
+        public nuint cap;
+    }
+
 }
