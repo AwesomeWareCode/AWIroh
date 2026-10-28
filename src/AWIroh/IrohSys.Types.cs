@@ -6068,4 +6068,187 @@ public abstract unsafe partial class IrohSys
         public awiroh_Result_iroh_endpoint_info_EndpointInfo_iroh_dns_LookupError_Union u;
     }
 
+    internal static global::AWIroh.EndpointInfo.EndpointInfo Take_awiroh_Result_iroh_endpoint_info_EndpointInfo_iroh_dns_LookupError(ref awiroh_Result_iroh_endpoint_info_EndpointInfo_iroh_dns_LookupError r)
+    {
+        if (r.tag == awiroh_Result_iroh_endpoint_info_EndpointInfo_iroh_dns_LookupError_Tag.Err)
+        {
+            var e = global::AWIroh.Dns.LookupError.Take(ref r.u.Err);
+            throw global::AWIroh.IrohException.From(e);
+        }
+        return global::AWIroh.EndpointInfo.EndpointInfo.Take(ref r.u.Ok);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Vec_awiroh_String
+    {
+        public awiroh_String* ptr;
+        public nuint len;
+        public nuint cap;
+    }
+
+    internal static string[] Take_awiroh_Vec_awiroh_String(ref awiroh_Vec_awiroh_String v)
+    {
+        var r = new string[(int)v.len];
+        for (int i = 0; i < r.Length; i++)
+            r[i] = IrohSys.ToManagedString(v.ptr[i]);
+        return r;
+    }
+
+    internal static awiroh_Vec_awiroh_String ToSys_awiroh_Vec_awiroh_String(string[] w, Arena a)
+    {
+        var p = (awiroh_String*)a.Alloc((nuint)(sizeof(awiroh_String) * w.Length));
+        for (int i = 0; i < w.Length; i++)
+            p[i] = a.String(w[i]);
+        return new awiroh_Vec_awiroh_String { ptr = p, len = (nuint)w.Length, cap = 0 };
+    }
+
+    public enum awiroh_Result_iroh_SecretKey_ptr_iroh_KeyParsingError_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_SecretKey_ptr_iroh_KeyParsingError_Union
+    {
+        [FieldOffset(0)] public iroh_SecretKey* Ok;
+        [FieldOffset(0)] public iroh_KeyParsingError Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_SecretKey_ptr_iroh_KeyParsingError
+    {
+        public awiroh_Result_iroh_SecretKey_ptr_iroh_KeyParsingError_Tag tag;
+        public awiroh_Result_iroh_SecretKey_ptr_iroh_KeyParsingError_Union u;
+    }
+
+    internal static global::AWIroh.SecretKey Take_awiroh_Result_iroh_SecretKey_ptr_iroh_KeyParsingError(ref awiroh_Result_iroh_SecretKey_ptr_iroh_KeyParsingError r)
+    {
+        if (r.tag == awiroh_Result_iroh_SecretKey_ptr_iroh_KeyParsingError_Tag.Err)
+        {
+            var e = new global::AWIroh.KeyParsingError(r.u.Err);
+            throw global::AWIroh.IrohException.From(e);
+        }
+        return global::AWIroh.SecretKey.Take(ref r.u.Ok);
+    }
+
+    public enum awiroh_Result_iroh_RelayUrl_ptr_iroh_RelayUrlParseError_ptr_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_RelayUrl_ptr_iroh_RelayUrlParseError_ptr_Union
+    {
+        [FieldOffset(0)] public iroh_RelayUrl* Ok;
+        [FieldOffset(0)] public iroh_RelayUrlParseError* Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_RelayUrl_ptr_iroh_RelayUrlParseError_ptr
+    {
+        public awiroh_Result_iroh_RelayUrl_ptr_iroh_RelayUrlParseError_ptr_Tag tag;
+        public awiroh_Result_iroh_RelayUrl_ptr_iroh_RelayUrlParseError_ptr_Union u;
+    }
+
+    internal static global::AWIroh.RelayUrl Take_awiroh_Result_iroh_RelayUrl_ptr_iroh_RelayUrlParseError_ptr(ref awiroh_Result_iroh_RelayUrl_ptr_iroh_RelayUrlParseError_ptr r)
+    {
+        if (r.tag == awiroh_Result_iroh_RelayUrl_ptr_iroh_RelayUrlParseError_ptr_Tag.Err)
+        {
+            var e = global::AWIroh.RelayUrlParseError.Take(ref r.u.Err);
+            throw new global::AWIroh.IrohException<global::AWIroh.RelayUrlParseError>(e, e.ToString()!);
+        }
+        return global::AWIroh.RelayUrl.Take(ref r.u.Ok);
+    }
+
+    public enum awiroh_Result_iroh_RelayMap_ptr_iroh_RelayUrlParseError_ptr_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_RelayMap_ptr_iroh_RelayUrlParseError_ptr_Union
+    {
+        [FieldOffset(0)] public iroh_RelayMap* Ok;
+        [FieldOffset(0)] public iroh_RelayUrlParseError* Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_RelayMap_ptr_iroh_RelayUrlParseError_ptr
+    {
+        public awiroh_Result_iroh_RelayMap_ptr_iroh_RelayUrlParseError_ptr_Tag tag;
+        public awiroh_Result_iroh_RelayMap_ptr_iroh_RelayUrlParseError_ptr_Union u;
+    }
+
+    internal static global::AWIroh.RelayMap Take_awiroh_Result_iroh_RelayMap_ptr_iroh_RelayUrlParseError_ptr(ref awiroh_Result_iroh_RelayMap_ptr_iroh_RelayUrlParseError_ptr r)
+    {
+        if (r.tag == awiroh_Result_iroh_RelayMap_ptr_iroh_RelayUrlParseError_ptr_Tag.Err)
+        {
+            var e = global::AWIroh.RelayUrlParseError.Take(ref r.u.Err);
+            throw new global::AWIroh.IrohException<global::AWIroh.RelayUrlParseError>(e, e.ToString()!);
+        }
+        return global::AWIroh.RelayMap.Take(ref r.u.Ok);
+    }
+
+    public enum awiroh_Result_iroh_CustomAddr_ptr_awiroh_String_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_CustomAddr_ptr_awiroh_String_Union
+    {
+        [FieldOffset(0)] public iroh_CustomAddr* Ok;
+        [FieldOffset(0)] public awiroh_String Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_CustomAddr_ptr_awiroh_String
+    {
+        public awiroh_Result_iroh_CustomAddr_ptr_awiroh_String_Tag tag;
+        public awiroh_Result_iroh_CustomAddr_ptr_awiroh_String_Union u;
+    }
+
+    internal static global::AWIroh.CustomAddr Take_awiroh_Result_iroh_CustomAddr_ptr_awiroh_String(ref awiroh_Result_iroh_CustomAddr_ptr_awiroh_String r)
+    {
+        if (r.tag == awiroh_Result_iroh_CustomAddr_ptr_awiroh_String_Tag.Err)
+        {
+            var e = IrohSys.ToManagedString(r.u.Err);
+            throw new global::AWIroh.IrohException(e);
+        }
+        return global::AWIroh.CustomAddr.Take(ref r.u.Ok);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Tuple2_ulong_awiroh_Vec_byte
+    {
+        public ulong _0;
+        public awiroh_Vec_byte _1;
+    }
+
+    internal static (ulong, byte[]) Take_awiroh_Tuple2_ulong_awiroh_Vec_byte(ref awiroh_Tuple2_ulong_awiroh_Vec_byte t)
+    {
+        return (t._0, IrohSys.Take_awiroh_Vec_byte(ref t._1));
+    }
+
+    internal static awiroh_Tuple2_ulong_awiroh_Vec_byte ToSys_awiroh_Tuple2_ulong_awiroh_Vec_byte((ulong, byte[]) w, Arena a)
+    {
+        return new awiroh_Tuple2_ulong_awiroh_Vec_byte { _0 = w.Item1, _1 = IrohSys.ToSys_awiroh_Vec_byte(w.Item2, a) };
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Tuple2_awiroh_String_awiroh_String
+    {
+        public awiroh_String _0;
+        public awiroh_String _1;
+    }
+
+    internal static (string, string) Take_awiroh_Tuple2_awiroh_String_awiroh_String(ref awiroh_Tuple2_awiroh_String_awiroh_String t)
+    {
+        return (IrohSys.ToManagedString(t._0), IrohSys.ToManagedString(t._1));
+    }
+
 }
