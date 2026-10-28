@@ -5529,4 +5529,184 @@ public abstract unsafe partial class IrohSys
         Err,
     }
 
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_endpoint_Builder_ptr_iroh_endpoint_InvalidSocketAddr_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_Builder* Ok;
+        [FieldOffset(0)] public iroh_endpoint_InvalidSocketAddr Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_endpoint_Builder_ptr_iroh_endpoint_InvalidSocketAddr
+    {
+        public awiroh_Result_iroh_endpoint_Builder_ptr_iroh_endpoint_InvalidSocketAddr_Tag tag;
+        public awiroh_Result_iroh_endpoint_Builder_ptr_iroh_endpoint_InvalidSocketAddr_Union u;
+    }
+
+    internal static global::AWIroh.Endpoint.Builder Take_awiroh_Result_iroh_endpoint_Builder_ptr_iroh_endpoint_InvalidSocketAddr(ref awiroh_Result_iroh_endpoint_Builder_ptr_iroh_endpoint_InvalidSocketAddr r)
+    {
+        if (r.tag == awiroh_Result_iroh_endpoint_Builder_ptr_iroh_endpoint_InvalidSocketAddr_Tag.Err)
+        {
+            var e = global::AWIroh.Endpoint.InvalidSocketAddr.Take(ref r.u.Err);
+            throw global::AWIroh.IrohException.From(e);
+        }
+        return global::AWIroh.Endpoint.Builder.Take(ref r.u.Ok);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Option_iroh_RelayConfig
+    {
+        public bool is_some;
+        public iroh_RelayConfig value;
+    }
+
+    internal static global::AWIroh.RelayConfig? Take_awiroh_Option_iroh_RelayConfig(ref awiroh_Option_iroh_RelayConfig o)
+    {
+        return o.is_some ? global::AWIroh.RelayConfig.Take(ref o.value) : null;
+    }
+
+    internal static awiroh_Option_iroh_RelayConfig ToSys_awiroh_Option_iroh_RelayConfig(global::AWIroh.RelayConfig? w, Arena a)
+    {
+        return w is { } v ? new awiroh_Option_iroh_RelayConfig { is_some = true, value = v.ToSys(a) } : default;
+    }
+
+    public enum awiroh_Result_iroh_endpoint_Connection_ptr_iroh_endpoint_ConnectError_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_endpoint_Connection_ptr_iroh_endpoint_ConnectError_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_Connection* Ok;
+        [FieldOffset(0)] public iroh_endpoint_ConnectError Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_endpoint_Connection_ptr_iroh_endpoint_ConnectError
+    {
+        public awiroh_Result_iroh_endpoint_Connection_ptr_iroh_endpoint_ConnectError_Tag tag;
+        public awiroh_Result_iroh_endpoint_Connection_ptr_iroh_endpoint_ConnectError_Union u;
+    }
+
+    internal static global::AWIroh.Endpoint.Connection Take_awiroh_Result_iroh_endpoint_Connection_ptr_iroh_endpoint_ConnectError(ref awiroh_Result_iroh_endpoint_Connection_ptr_iroh_endpoint_ConnectError r)
+    {
+        if (r.tag == awiroh_Result_iroh_endpoint_Connection_ptr_iroh_endpoint_ConnectError_Tag.Err)
+        {
+            var e = global::AWIroh.Endpoint.ConnectError.Take(ref r.u.Err);
+            throw global::AWIroh.IrohException.From(e);
+        }
+        return global::AWIroh.Endpoint.Connection.Take(ref r.u.Ok);
+    }
+
+    public enum awiroh_Result_iroh_endpoint_Connecting_ptr_iroh_endpoint_ConnectWithOptsError_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_endpoint_Connecting_ptr_iroh_endpoint_ConnectWithOptsError_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_Connecting* Ok;
+        [FieldOffset(0)] public iroh_endpoint_ConnectWithOptsError Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_endpoint_Connecting_ptr_iroh_endpoint_ConnectWithOptsError
+    {
+        public awiroh_Result_iroh_endpoint_Connecting_ptr_iroh_endpoint_ConnectWithOptsError_Tag tag;
+        public awiroh_Result_iroh_endpoint_Connecting_ptr_iroh_endpoint_ConnectWithOptsError_Union u;
+    }
+
+    internal static global::AWIroh.Endpoint.Connecting Take_awiroh_Result_iroh_endpoint_Connecting_ptr_iroh_endpoint_ConnectWithOptsError(ref awiroh_Result_iroh_endpoint_Connecting_ptr_iroh_endpoint_ConnectWithOptsError r)
+    {
+        if (r.tag == awiroh_Result_iroh_endpoint_Connecting_ptr_iroh_endpoint_ConnectWithOptsError_Tag.Err)
+        {
+            var e = global::AWIroh.Endpoint.ConnectWithOptsError.Take(ref r.u.Err);
+            throw global::AWIroh.IrohException.From(e);
+        }
+        return global::AWIroh.Endpoint.Connecting.Take(ref r.u.Ok);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Option_iroh_EndpointAddr
+    {
+        public bool is_some;
+        public iroh_EndpointAddr value;
+    }
+
+    internal static global::AWIroh.EndpointAddr? Take_awiroh_Option_iroh_EndpointAddr(ref awiroh_Option_iroh_EndpointAddr o)
+    {
+        return o.is_some ? global::AWIroh.EndpointAddr.Take(ref o.value) : null;
+    }
+
+    internal static awiroh_Option_iroh_EndpointAddr ToSys_awiroh_Option_iroh_EndpointAddr(global::AWIroh.EndpointAddr? w, Arena a)
+    {
+        return w is { } v ? new awiroh_Option_iroh_EndpointAddr { is_some = true, value = v.ToSys(a) } : default;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Vec_iroh_endpoint_RelayStatus_ptr
+    {
+        public iroh_endpoint_RelayStatus** ptr;
+        public nuint len;
+        public nuint cap;
+    }
+
+    internal static global::AWIroh.Endpoint.RelayStatus[] Take_awiroh_Vec_iroh_endpoint_RelayStatus_ptr(ref awiroh_Vec_iroh_endpoint_RelayStatus_ptr v)
+    {
+        var r = new global::AWIroh.Endpoint.RelayStatus[(int)v.len];
+        for (int i = 0; i < r.Length; i++)
+            r[i] = global::AWIroh.Endpoint.RelayStatus.Take(ref v.ptr[i]);
+        return r;
+    }
+
+    internal static awiroh_Vec_iroh_endpoint_RelayStatus_ptr ToSys_awiroh_Vec_iroh_endpoint_RelayStatus_ptr(global::AWIroh.Endpoint.RelayStatus[] w, Arena a)
+    {
+        var p = (iroh_endpoint_RelayStatus**)a.Alloc((nuint)(sizeof(iroh_endpoint_RelayStatus*) * w.Length));
+        for (int i = 0; i < w.Length; i++)
+            p[i] = a.Keep(w[i]).Ptr;
+        return new awiroh_Vec_iroh_endpoint_RelayStatus_ptr { ptr = p, len = (nuint)w.Length, cap = 0 };
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Option_awiroh_Vec_iroh_endpoint_RelayStatus_ptr
+    {
+        public bool is_some;
+        public awiroh_Vec_iroh_endpoint_RelayStatus_ptr value;
+    }
+
+    internal static global::AWIroh.Endpoint.RelayStatus[]? Take_awiroh_Option_awiroh_Vec_iroh_endpoint_RelayStatus_ptr(ref awiroh_Option_awiroh_Vec_iroh_endpoint_RelayStatus_ptr o)
+    {
+        return o.is_some ? IrohSys.Take_awiroh_Vec_iroh_endpoint_RelayStatus_ptr(ref o.value) : null;
+    }
+
+    internal static awiroh_Option_awiroh_Vec_iroh_endpoint_RelayStatus_ptr ToSys_awiroh_Option_awiroh_Vec_iroh_endpoint_RelayStatus_ptr(global::AWIroh.Endpoint.RelayStatus[]? w, Arena a)
+    {
+        return w is { } v ? new awiroh_Option_awiroh_Vec_iroh_endpoint_RelayStatus_ptr { is_some = true, value = IrohSys.ToSys_awiroh_Vec_iroh_endpoint_RelayStatus_ptr(v, a) } : default;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Option_awiroh_Option_iroh_unstable_net_report_NetReport
+    {
+        public bool is_some;
+        public awiroh_Option_iroh_unstable_net_report_NetReport value;
+    }
+
+
+    public enum awiroh_Result_iroh_dns_DnsResolver_ptr_iroh_endpoint_EndpointError_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_dns_DnsResolver_ptr_iroh_endpoint_EndpointError_Union
+    {
+        [FieldOffset(0)] public iroh_dns_DnsResolver* Ok;
+        [FieldOffset(0)] public iroh_endpoint_EndpointError Err;
+    }
+
 }
