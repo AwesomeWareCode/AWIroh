@@ -6251,4 +6251,188 @@ public abstract unsafe partial class IrohSys
         return (IrohSys.ToManagedString(t._0), IrohSys.ToManagedString(t._1));
     }
 
+    internal static awiroh_Tuple2_awiroh_String_awiroh_String ToSys_awiroh_Tuple2_awiroh_String_awiroh_String((string, string) w, Arena a)
+    {
+        return new awiroh_Tuple2_awiroh_String_awiroh_String { _0 = a.String(w.Item1), _1 = a.String(w.Item2) };
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Vec_awiroh_Tuple2_awiroh_String_awiroh_String
+    {
+        public awiroh_Tuple2_awiroh_String_awiroh_String* ptr;
+        public nuint len;
+        public nuint cap;
+    }
+
+    internal static (string, string)[] Take_awiroh_Vec_awiroh_Tuple2_awiroh_String_awiroh_String(ref awiroh_Vec_awiroh_Tuple2_awiroh_String_awiroh_String v)
+    {
+        var r = new (string, string)[(int)v.len];
+        for (int i = 0; i < r.Length; i++)
+            r[i] = IrohSys.Take_awiroh_Tuple2_awiroh_String_awiroh_String(ref v.ptr[i]);
+        return r;
+    }
+
+    internal static awiroh_Vec_awiroh_Tuple2_awiroh_String_awiroh_String ToSys_awiroh_Vec_awiroh_Tuple2_awiroh_String_awiroh_String((string, string)[] w, Arena a)
+    {
+        var p = (awiroh_Tuple2_awiroh_String_awiroh_String*)a.Alloc((nuint)(sizeof(awiroh_Tuple2_awiroh_String_awiroh_String) * w.Length));
+        for (int i = 0; i < w.Length; i++)
+            p[i] = IrohSys.ToSys_awiroh_Tuple2_awiroh_String_awiroh_String(w[i], a);
+        return new awiroh_Vec_awiroh_Tuple2_awiroh_String_awiroh_String { ptr = p, len = (nuint)w.Length, cap = 0 };
+    }
+
+    public enum awiroh_Result_iroh_PublicKey_iroh_KeyParsingError_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_PublicKey_iroh_KeyParsingError_Union
+    {
+        [FieldOffset(0)] public iroh_PublicKey Ok;
+        [FieldOffset(0)] public iroh_KeyParsingError Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_PublicKey_iroh_KeyParsingError
+    {
+        public awiroh_Result_iroh_PublicKey_iroh_KeyParsingError_Tag tag;
+        public awiroh_Result_iroh_PublicKey_iroh_KeyParsingError_Union u;
+    }
+
+    internal static global::AWIroh.PublicKey Take_awiroh_Result_iroh_PublicKey_iroh_KeyParsingError(ref awiroh_Result_iroh_PublicKey_iroh_KeyParsingError r)
+    {
+        if (r.tag == awiroh_Result_iroh_PublicKey_iroh_KeyParsingError_Tag.Err)
+        {
+            var e = new global::AWIroh.KeyParsingError(r.u.Err);
+            throw global::AWIroh.IrohException.From(e);
+        }
+        return new global::AWIroh.PublicKey(r.u.Ok);
+    }
+
+    public enum awiroh_Result_awiroh_Unit_iroh_SignatureError_ptr_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_awiroh_Unit_iroh_SignatureError_ptr_Union
+    {
+        [FieldOffset(0)] public awiroh_Unit Ok;
+        [FieldOffset(0)] public iroh_SignatureError* Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_awiroh_Unit_iroh_SignatureError_ptr
+    {
+        public awiroh_Result_awiroh_Unit_iroh_SignatureError_ptr_Tag tag;
+        public awiroh_Result_awiroh_Unit_iroh_SignatureError_ptr_Union u;
+    }
+
+    internal static void Take_awiroh_Result_awiroh_Unit_iroh_SignatureError_ptr(ref awiroh_Result_awiroh_Unit_iroh_SignatureError_ptr r)
+    {
+        if (r.tag == awiroh_Result_awiroh_Unit_iroh_SignatureError_ptr_Tag.Err)
+        {
+            var e = global::AWIroh.SignatureError.Take(ref r.u.Err);
+            throw new global::AWIroh.IrohException<global::AWIroh.SignatureError>(e, e.ToString()!);
+        }
+    }
+
+    public enum awiroh_Result_iroh_endpoint_VarInt_iroh_endpoint_VarIntBoundsExceeded_ptr_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_endpoint_VarInt_iroh_endpoint_VarIntBoundsExceeded_ptr_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_VarInt Ok;
+        [FieldOffset(0)] public iroh_endpoint_VarIntBoundsExceeded* Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_endpoint_VarInt_iroh_endpoint_VarIntBoundsExceeded_ptr
+    {
+        public awiroh_Result_iroh_endpoint_VarInt_iroh_endpoint_VarIntBoundsExceeded_ptr_Tag tag;
+        public awiroh_Result_iroh_endpoint_VarInt_iroh_endpoint_VarIntBoundsExceeded_ptr_Union u;
+    }
+
+    internal static global::AWIroh.Endpoint.VarInt Take_awiroh_Result_iroh_endpoint_VarInt_iroh_endpoint_VarIntBoundsExceeded_ptr(ref awiroh_Result_iroh_endpoint_VarInt_iroh_endpoint_VarIntBoundsExceeded_ptr r)
+    {
+        if (r.tag == awiroh_Result_iroh_endpoint_VarInt_iroh_endpoint_VarIntBoundsExceeded_ptr_Tag.Err)
+        {
+            var e = global::AWIroh.Endpoint.VarIntBoundsExceeded.Take(ref r.u.Err);
+            throw new global::AWIroh.IrohException<global::AWIroh.Endpoint.VarIntBoundsExceeded>(e, e.ToString()!);
+        }
+        return new global::AWIroh.Endpoint.VarInt(r.u.Ok);
+    }
+
+    public enum awiroh_Result_iroh_endpoint_IdleTimeout_iroh_endpoint_VarIntBoundsExceeded_ptr_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_endpoint_IdleTimeout_iroh_endpoint_VarIntBoundsExceeded_ptr_Union
+    {
+        [FieldOffset(0)] public iroh_endpoint_IdleTimeout Ok;
+        [FieldOffset(0)] public iroh_endpoint_VarIntBoundsExceeded* Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_endpoint_IdleTimeout_iroh_endpoint_VarIntBoundsExceeded_ptr
+    {
+        public awiroh_Result_iroh_endpoint_IdleTimeout_iroh_endpoint_VarIntBoundsExceeded_ptr_Tag tag;
+        public awiroh_Result_iroh_endpoint_IdleTimeout_iroh_endpoint_VarIntBoundsExceeded_ptr_Union u;
+    }
+
+    internal static global::AWIroh.Endpoint.IdleTimeout Take_awiroh_Result_iroh_endpoint_IdleTimeout_iroh_endpoint_VarIntBoundsExceeded_ptr(ref awiroh_Result_iroh_endpoint_IdleTimeout_iroh_endpoint_VarIntBoundsExceeded_ptr r)
+    {
+        if (r.tag == awiroh_Result_iroh_endpoint_IdleTimeout_iroh_endpoint_VarIntBoundsExceeded_ptr_Tag.Err)
+        {
+            var e = global::AWIroh.Endpoint.VarIntBoundsExceeded.Take(ref r.u.Err);
+            throw new global::AWIroh.IrohException<global::AWIroh.Endpoint.VarIntBoundsExceeded>(e, e.ToString()!);
+        }
+        return new global::AWIroh.Endpoint.IdleTimeout(r.u.Ok);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Vec_iroh_RelayProtocolVersion
+    {
+        public iroh_RelayProtocolVersion* ptr;
+        public nuint len;
+        public nuint cap;
+    }
+
+    internal static global::AWIroh.RelayProtocolVersion[] Take_awiroh_Vec_iroh_RelayProtocolVersion(ref awiroh_Vec_iroh_RelayProtocolVersion v)
+    {
+        var r = new global::AWIroh.RelayProtocolVersion[(int)v.len];
+        for (int i = 0; i < r.Length; i++)
+            r[i] = (global::AWIroh.RelayProtocolVersion)v.ptr[i];
+        return r;
+    }
+
+    internal static awiroh_Vec_iroh_RelayProtocolVersion ToSys_awiroh_Vec_iroh_RelayProtocolVersion(global::AWIroh.RelayProtocolVersion[] w, Arena a)
+    {
+        var p = (iroh_RelayProtocolVersion*)a.Alloc((nuint)(sizeof(iroh_RelayProtocolVersion) * w.Length));
+        for (int i = 0; i < w.Length; i++)
+            p[i] = (IrohSys.iroh_RelayProtocolVersion)w[i];
+        return new awiroh_Vec_iroh_RelayProtocolVersion { ptr = p, len = (nuint)w.Length, cap = 0 };
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Option_iroh_RelayProtocolVersion
+    {
+        public bool is_some;
+        public iroh_RelayProtocolVersion value;
+    }
+
+    internal static global::AWIroh.RelayProtocolVersion? Take_awiroh_Option_iroh_RelayProtocolVersion(ref awiroh_Option_iroh_RelayProtocolVersion o)
+    {
+        return o.is_some ? (global::AWIroh.RelayProtocolVersion)o.value : null;
+    }
+
 }
