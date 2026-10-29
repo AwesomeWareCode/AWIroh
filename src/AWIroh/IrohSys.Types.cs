@@ -6435,4 +6435,98 @@ public abstract unsafe partial class IrohSys
         return o.is_some ? (global::AWIroh.RelayProtocolVersion)o.value : null;
     }
 
+    internal static awiroh_Option_iroh_RelayProtocolVersion ToSys_awiroh_Option_iroh_RelayProtocolVersion(global::AWIroh.RelayProtocolVersion? w, Arena a)
+    {
+        return w is { } v ? new awiroh_Option_iroh_RelayProtocolVersion { is_some = true, value = (IrohSys.iroh_RelayProtocolVersion)v } : default;
+    }
+
+    public enum awiroh_Result_iroh_EndpointAddr_awiroh_String_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_EndpointAddr_awiroh_String_Union
+    {
+        [FieldOffset(0)] public iroh_EndpointAddr Ok;
+        [FieldOffset(0)] public awiroh_String Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_EndpointAddr_awiroh_String
+    {
+        public awiroh_Result_iroh_EndpointAddr_awiroh_String_Tag tag;
+        public awiroh_Result_iroh_EndpointAddr_awiroh_String_Union u;
+    }
+
+    internal static global::AWIroh.EndpointAddr Take_awiroh_Result_iroh_EndpointAddr_awiroh_String(ref awiroh_Result_iroh_EndpointAddr_awiroh_String r)
+    {
+        if (r.tag == awiroh_Result_iroh_EndpointAddr_awiroh_String_Tag.Err)
+        {
+            var e = IrohSys.ToManagedString(r.u.Err);
+            throw new global::AWIroh.IrohException(e);
+        }
+        return global::AWIroh.EndpointAddr.Take(ref r.u.Ok);
+    }
+
+    public enum awiroh_Result_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_awiroh_String_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_awiroh_String_Union
+    {
+        [FieldOffset(0)] public awiroh_Vec_iroh_endpoint_RelayStatus_ptr Ok;
+        [FieldOffset(0)] public awiroh_String Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_awiroh_String
+    {
+        public awiroh_Result_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_awiroh_String_Tag tag;
+        public awiroh_Result_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_awiroh_String_Union u;
+    }
+
+    internal static global::AWIroh.Endpoint.RelayStatus[] Take_awiroh_Result_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_awiroh_String(ref awiroh_Result_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_awiroh_String r)
+    {
+        if (r.tag == awiroh_Result_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_awiroh_String_Tag.Err)
+        {
+            var e = IrohSys.ToManagedString(r.u.Err);
+            throw new global::AWIroh.IrohException(e);
+        }
+        return IrohSys.Take_awiroh_Vec_iroh_endpoint_RelayStatus_ptr(ref r.u.Ok);
+    }
+
+    public enum awiroh_Result_awiroh_Option_iroh_unstable_net_report_NetReport_awiroh_String_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_awiroh_Option_iroh_unstable_net_report_NetReport_awiroh_String_Union
+    {
+        [FieldOffset(0)] public awiroh_Option_iroh_unstable_net_report_NetReport Ok;
+        [FieldOffset(0)] public awiroh_String Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_awiroh_Option_iroh_unstable_net_report_NetReport_awiroh_String
+    {
+        public awiroh_Result_awiroh_Option_iroh_unstable_net_report_NetReport_awiroh_String_Tag tag;
+        public awiroh_Result_awiroh_Option_iroh_unstable_net_report_NetReport_awiroh_String_Union u;
+    }
+
+    internal static global::AWIroh.UnstableNetReport.NetReport? Take_awiroh_Result_awiroh_Option_iroh_unstable_net_report_NetReport_awiroh_String(ref awiroh_Result_awiroh_Option_iroh_unstable_net_report_NetReport_awiroh_String r)
+    {
+        if (r.tag == awiroh_Result_awiroh_Option_iroh_unstable_net_report_NetReport_awiroh_String_Tag.Err)
+        {
+            var e = IrohSys.ToManagedString(r.u.Err);
+            throw new global::AWIroh.IrohException(e);
+        }
+        return IrohSys.Take_awiroh_Option_iroh_unstable_net_report_NetReport(ref r.u.Ok);
+    }
 }
