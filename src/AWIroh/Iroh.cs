@@ -171,5 +171,190 @@ public sealed unsafe partial class SecretKey : global::System.IDisposable
         return global::AWIroh.SecretKey.Take(ref __r);
     }
 
+    public static unsafe global::AWIroh.SecretKey Parse(string @s)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_s = __a.String(@s);
+        var __r = IrohSys.iroh_SecretKey_from_str(&__a_s);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_SecretKey_ptr_iroh_KeyParsingError(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_SecretKey_ptr_iroh_KeyParsingError(&__r);
+        }
+    }
+
+    public static unsafe global::AWIroh.SecretKey From(byte[] @value)
+    {
+        using var __a = new IrohSys.Arena();
+        if (@value.Length != 32) throw new global::System.ArgumentException("expected 32 bytes", nameof(@value));
+        fixed (byte* __a_value = @value)
+        {
+            var __r = IrohSys.iroh_SecretKey_from_0(__a_value);
+            IrohSys.CheckPanic();
+            return global::AWIroh.SecretKey.Take(ref __r);
+        }
+    }
+
+    public static unsafe global::AWIroh.SecretKey TryFrom(global::System.ReadOnlySpan<byte> @value)
+    {
+        using var __a = new IrohSys.Arena();
+        fixed (byte* __a_value = @value)
+        {
+            var __r = IrohSys.iroh_SecretKey_try_from_0(__a_value, (nuint)@value.Length);
+            IrohSys.CheckPanic();
+            try
+            {
+                return IrohSys.Take_awiroh_Result_iroh_SecretKey_ptr_iroh_KeyParsingError(ref __r);
+            }
+            finally
+            {
+                IrohSys.awiroh_drop_awiroh_Result_iroh_SecretKey_ptr_iroh_KeyParsingError(&__r);
+            }
+        }
+    }
+}
+
+/// <summary>
+/// A URL identifying a relay server.
+/// </summary>
+/// <remarks>
+/// <para>
+/// It is cheaply clonable, as the underlying type is wrapped into an <c>Arc</c>.  The main type under the hood though is <c>Url</c>.
+/// </para>
+/// <para>
+/// To create a <see cref="AWIroh.RelayUrl"/> use the <c>From&lt;Url&gt;</c> implementation.  It adds a trailing <c>/</c> to a path that lacks one, so the relay's own paths are joined under it: <c>https://example.com/prefix</c> becomes <c>https://example.com/prefix/</c>.  Deserialising goes through it too.
+/// </para>
+/// <para>
+/// It is encouraged to use a fully-qualified DNS domain name in the URL.  Meaning a DNS name which ends in a <c>.</c>, e.g, in <c>relay.example.com.</c>.  Otherwise the DNS resolution of your local host or network could interpret the DNS name as relative and in some configurations might cause additional delays or even connection problems.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class RelayUrl : global::System.IDisposable, global::System.IComparable<global::AWIroh.RelayUrl>, global::System.IEquatable<global::AWIroh.RelayUrl>
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal RelayUrl(IrohSys.iroh_RelayUrl* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~RelayUrl()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_RelayUrl_free((IrohSys.iroh_RelayUrl*)h);
+    }
+
+    internal IrohSys.iroh_RelayUrl* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(RelayUrl));
+            return (IrohSys.iroh_RelayUrl*)h;
+        }
+    }
+
+    internal IrohSys.iroh_RelayUrl* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This RelayUrl is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(RelayUrl));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_RelayUrl*)h;
+    }
+
+    internal static global::AWIroh.RelayUrl Take(ref IrohSys.iroh_RelayUrl* p)
+    {
+        var r = new global::AWIroh.RelayUrl(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.RelayUrl Borrow(IrohSys.iroh_RelayUrl* p)
+    {
+        var r = new global::AWIroh.RelayUrl(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Returns the canonical form of this URL used in relay handshake signatures.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Equivalent spellings map to the same string: <c>ws</c>/<c>wss</c> become <c>http</c>/<c>https</c>, default ports, userinfo, query, and fragment are dropped, a single trailing dot is stripped from domains, and the path ends with <c>/</c>. Returns <c>None</c> for unsupported schemes or missing/invalid hosts.
+    /// </para>
+    /// <para>
+    /// Use this only for signing and comparing relay URLs, not for dialing: stripping a trailing dot changes DNS resolution.
+    /// </para>
+    /// </remarks>
+    public unsafe string? SignatureCanonical()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayUrl_signature_canonical(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Option_awiroh_String(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Option_awiroh_String(&__r);
+        }
+    }
+
+    public unsafe global::AWIroh.RelayUrl Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayUrl_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.RelayUrl.Take(ref __r);
+    }
+
+    public override unsafe string ToString()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayUrl_to_string(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+
+    public bool Equals(global::AWIroh.RelayUrl? other)
+    {
+        return other is not null && EqualsCore(other);
+    }
+
 }
 
