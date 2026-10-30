@@ -356,5 +356,170 @@ public sealed unsafe partial class RelayUrl : global::System.IDisposable, global
         return other is not null && EqualsCore(other);
     }
 
+    private unsafe bool EqualsCore(global::AWIroh.RelayUrl @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayUrl_eq(Ptr, __a.Keep(@other).Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public int CompareTo(global::AWIroh.RelayUrl? other)
+    {
+        return other is null ? 1 : CompareToCore(other);
+    }
+
+    private unsafe sbyte CompareToCore(global::AWIroh.RelayUrl @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayUrl_cmp(Ptr, __a.Keep(@other).Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public override int GetHashCode()
+    {
+        ulong h = HashCore();
+        return (int)h ^ (int)(h >> 32);
+    }
+
+    private unsafe ulong HashCore()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayUrl_hash(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public static unsafe global::AWIroh.RelayUrl From(string @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_value = __a.String(@value);
+        var __r = IrohSys.iroh_RelayUrl_from_0(&__a_value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.RelayUrl.Take(ref __r);
+    }
+
+    public static unsafe global::AWIroh.RelayUrl Parse(string @s)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_s = __a.String(@s);
+        var __r = IrohSys.iroh_RelayUrl_from_str(&__a_s);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_RelayUrl_ptr_iroh_RelayUrlParseError_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_RelayUrl_ptr_iroh_RelayUrlParseError_ptr(&__r);
+        }
+    }
+
+    public static unsafe global::AWIroh.RelayUrl From(global::AWIroh.RelayUrl @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayUrl_from_1(@value.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.RelayUrl.Take(ref __r);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is global::AWIroh.RelayUrl other && Equals(other);
+    }
+
+    public static bool operator ==(global::AWIroh.RelayUrl? left, global::AWIroh.RelayUrl? right)
+    {
+        return left is null ? right is null : right is not null && left.Equals(right);
+    }
+
+    public static bool operator !=(global::AWIroh.RelayUrl? left, global::AWIroh.RelayUrl? right)
+    {
+        return !(left == right);
+    }
+}
+
+/// <summary>
+/// Can occur when parsing a string into a <see cref="AWIroh.RelayUrl"/>.
+/// </summary>
+public sealed unsafe partial class RelayUrlParseError : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal RelayUrlParseError(IrohSys.iroh_RelayUrlParseError* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~RelayUrlParseError()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_RelayUrlParseError_free((IrohSys.iroh_RelayUrlParseError*)h);
+    }
+
+    internal IrohSys.iroh_RelayUrlParseError* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(RelayUrlParseError));
+            return (IrohSys.iroh_RelayUrlParseError*)h;
+        }
+    }
+
+    internal IrohSys.iroh_RelayUrlParseError* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This RelayUrlParseError is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(RelayUrlParseError));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_RelayUrlParseError*)h;
+    }
+
+    internal static global::AWIroh.RelayUrlParseError Take(ref IrohSys.iroh_RelayUrlParseError* p)
+    {
+        var r = new global::AWIroh.RelayUrlParseError(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.RelayUrlParseError Borrow(IrohSys.iroh_RelayUrlParseError* p)
+    {
+        var r = new global::AWIroh.RelayUrlParseError(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    public static unsafe global::AWIroh.RelayUrlParseError From(global::AWIroh.RelayUrlParseError @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayUrlParseError_from_0(@value.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.RelayUrlParseError.Take(ref __r);
+    }
+
 }
 
