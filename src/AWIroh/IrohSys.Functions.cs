@@ -892,4 +892,189 @@ public abstract unsafe partial class IrohSys
     [DllImport(Lib)] public static extern void awiroh_drop_awiroh_Vec_iroh_endpoint_RelayStatus_ptr(awiroh_Vec_iroh_endpoint_RelayStatus_ptr* p);
     [DllImport(Lib)] public static extern void awiroh_drop_awiroh_Option_iroh_unstable_net_report_NetReport(awiroh_Option_iroh_unstable_net_report_NetReport* p);
 
+    public struct iroh_protocol_ProtocolHandler_VTable
+    {
+        public void* user;
+        public delegate* unmanaged<void*, void> drop;
+        public delegate* unmanaged<void*, iroh_endpoint_Accepting**, void*, void*> on_accepting;
+        public delegate* unmanaged<void*, iroh_endpoint_Connection**, void*, void*> accept;
+        public delegate* unmanaged<void*, void*, void*> shutdown;
+    }
+
+    public struct iroh_endpoint_EndpointHooks_VTable
+    {
+        public void* user;
+        public delegate* unmanaged<void*, void> drop;
+        public delegate* unmanaged<void*, iroh_EndpointAddr*, awiroh_Vec_byte*, void*, void*> before_connect;
+        public delegate* unmanaged<void*, iroh_endpoint_Connection**, void*, void*> after_handshake;
+    }
+
+    public struct iroh_address_lookup_AddressLookup_VTable
+    {
+        public void* user;
+        public delegate* unmanaged<void*, void> drop;
+        public delegate* unmanaged<void*, iroh_endpoint_info_EndpointData**, void*, void*> publish;
+        public delegate* unmanaged<void*, iroh_PublicKey*, void*, void*> resolve;
+    }
+
+    public struct iroh_address_lookup_AddressLookupBuilder_VTable
+    {
+        public void* user;
+        public delegate* unmanaged<void*, void> drop;
+        public delegate* unmanaged<void*, iroh_endpoint_Endpoint**, void*, void*> into_address_lookup;
+    }
+
+    public struct iroh_endpoint_presets_Preset_VTable
+    {
+        public void* user;
+        public delegate* unmanaged<void*, void> drop;
+        public delegate* unmanaged<void*, iroh_endpoint_Builder**, void*, void*> apply;
+    }
+
+    public struct iroh_dns_Resolver_VTable
+    {
+        public void* user;
+        public delegate* unmanaged<void*, void> drop;
+        public delegate* unmanaged<void*, awiroh_String*, void*, void*> lookup_ipv4;
+        public delegate* unmanaged<void*, awiroh_String*, void*, void*> lookup_ipv6;
+        public delegate* unmanaged<void*, awiroh_String*, void*, void*> lookup_txt;
+        public delegate* unmanaged<void*, void*, void*> clear_cache;
+        public delegate* unmanaged<void*, void*, void*> reset;
+    }
+
+    public struct iroh_endpoint_Controller_VTable
+    {
+        public void* user;
+        public delegate* unmanaged<void*, void> drop;
+        public delegate* unmanaged<void*, std_time_Duration*, ulong*, ulong*, void*, void*> on_sent;
+        public delegate* unmanaged<void*, std_time_Duration*, ushort*, ulong*, void*, void*> on_packet_sent;
+        public delegate* unmanaged<void*, void*, void*> on_cwnd_limited;
+        public delegate* unmanaged<void*, std_time_Duration*, std_time_Duration*, ulong*, ulong*, bool*, iroh_endpoint_RttEstimator**, void*, void*> on_ack;
+        public delegate* unmanaged<void*, std_time_Duration*, ulong*, bool*, awiroh_Option_ulong*, void*, void*> on_end_acks;
+        public delegate* unmanaged<void*, std_time_Duration*, std_time_Duration*, bool*, bool*, ulong*, ulong*, void*, void*> on_congestion_event;
+        public delegate* unmanaged<void*, ushort*, ulong*, std_time_Duration*, void*, void*> on_packet_lost;
+        public delegate* unmanaged<void*, void*, void*> on_spurious_congestion_event;
+        public delegate* unmanaged<void*, ushort*, void*, void*> on_mtu_update;
+        public delegate* unmanaged<void*, ulong*, std_time_Duration*, void*, void*> on_ack_frequency_update;
+        public delegate* unmanaged<void*, void*, void*> window;
+        public delegate* unmanaged<void*, void*, void*> metrics;
+        public delegate* unmanaged<void*, void*, void*> clone_box;
+        public delegate* unmanaged<void*, void*, void*> initial_window;
+    }
+
+    public struct iroh_endpoint_ControllerFactory_VTable
+    {
+        public void* user;
+        public delegate* unmanaged<void*, void> drop;
+        public delegate* unmanaged<void*, std_time_Duration*, ushort*, void*, void*> build;
+    }
+
+    public struct awiroh_Closure_iroh_endpoint_info_AddrFilter_new_f_VTable
+    {
+        public void* user;
+        public delegate* unmanaged<void*, void> drop;
+        public delegate* unmanaged<void*, awiroh_Vec_iroh_TransportAddr*, void*, void*> call;
+    }
+
+    public struct awiroh_Closure_iroh_protocol_RouterBuilder_incoming_filter_filter_VTable
+    {
+        public void* user;
+        public delegate* unmanaged<void*, void> drop;
+        public delegate* unmanaged<void*, iroh_endpoint_Incoming*, void*, void*> call;
+    }
+
+    public struct awiroh_Watcher_iroh_EndpointAddr
+    {
+    }
+
+    [DllImport(Lib)] public static extern iroh_EndpointAddr awiroh_Watcher_iroh_EndpointAddr_get(awiroh_Watcher_iroh_EndpointAddr* self);
+    [DllImport(Lib)] public static extern bool awiroh_Watcher_iroh_EndpointAddr_update(awiroh_Watcher_iroh_EndpointAddr* self);
+    [DllImport(Lib)] public static extern iroh_EndpointAddr awiroh_Watcher_iroh_EndpointAddr_peek(awiroh_Watcher_iroh_EndpointAddr* self);
+    [DllImport(Lib)] public static extern bool awiroh_Watcher_iroh_EndpointAddr_is_connected(awiroh_Watcher_iroh_EndpointAddr* self);
+    [DllImport(Lib)] public static extern awiroh_Watcher_iroh_EndpointAddr* awiroh_Watcher_iroh_EndpointAddr_clone(awiroh_Watcher_iroh_EndpointAddr* self);
+    [DllImport(Lib)] public static extern awiroh_Task* awiroh_Watcher_iroh_EndpointAddr_updated(awiroh_Watcher_iroh_EndpointAddr* self, delegate* unmanaged<void*, uint, void*, awiroh_String*, void> cb, void* user);
+    [DllImport(Lib)] public static extern awiroh_RStream_iroh_EndpointAddr* awiroh_Watcher_iroh_EndpointAddr_stream(awiroh_Watcher_iroh_EndpointAddr* self);
+    [DllImport(Lib)] public static extern awiroh_RStream_iroh_EndpointAddr* awiroh_Watcher_iroh_EndpointAddr_stream_updates_only(awiroh_Watcher_iroh_EndpointAddr* self);
+    [DllImport(Lib)] public static extern void awiroh_Watcher_iroh_EndpointAddr_free(awiroh_Watcher_iroh_EndpointAddr* p);
+
+    public struct awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr
+    {
+    }
+
+    [DllImport(Lib)] public static extern awiroh_Vec_iroh_endpoint_RelayStatus_ptr awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_get(awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr* self);
+    [DllImport(Lib)] public static extern bool awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_update(awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr* self);
+    [DllImport(Lib)] public static extern awiroh_Vec_iroh_endpoint_RelayStatus_ptr awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_peek(awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr* self);
+    [DllImport(Lib)] public static extern bool awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_is_connected(awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr* self);
+    [DllImport(Lib)] public static extern awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr* awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_clone(awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr* self);
+    [DllImport(Lib)] public static extern awiroh_Task* awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_updated(awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr* self, delegate* unmanaged<void*, uint, void*, awiroh_String*, void> cb, void* user);
+    [DllImport(Lib)] public static extern awiroh_RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr* awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_stream(awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr* self);
+    [DllImport(Lib)] public static extern awiroh_RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr* awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_stream_updates_only(awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr* self);
+    [DllImport(Lib)] public static extern void awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_free(awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr* p);
+
+    public struct awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport
+    {
+    }
+
+    [DllImport(Lib)] public static extern awiroh_Option_iroh_unstable_net_report_NetReport awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_get(awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport* self);
+    [DllImport(Lib)] public static extern bool awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_update(awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport* self);
+    [DllImport(Lib)] public static extern awiroh_Option_iroh_unstable_net_report_NetReport awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_peek(awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport* self);
+    [DllImport(Lib)] public static extern bool awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_is_connected(awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport* self);
+    [DllImport(Lib)] public static extern awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport* awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_clone(awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport* self);
+    [DllImport(Lib)] public static extern awiroh_Task* awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_updated(awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport* self, delegate* unmanaged<void*, uint, void*, awiroh_String*, void> cb, void* user);
+    [DllImport(Lib)] public static extern awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport* awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_stream(awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport* self);
+    [DllImport(Lib)] public static extern awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport* awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_stream_updates_only(awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport* self);
+    [DllImport(Lib)] public static extern void awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_free(awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport* p);
+    [DllImport(Lib)] public static extern awiroh_Task* awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_initialized(awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport* self, delegate* unmanaged<void*, uint, void*, awiroh_String*, void> cb, void* user);
+
+    public struct awiroh_CStream_iroh_address_lookup_Item_VTable
+    {
+        public void* user;
+        public delegate* unmanaged<void*, void> drop;
+        public delegate* unmanaged<void*, void*, void*> next;
+    }
+
+    public struct awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr
+    {
+    }
+
+    [DllImport(Lib)] public static extern awiroh_Task* awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_next(awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr* self, delegate* unmanaged<void*, uint, void*, awiroh_String*, void> cb, void* user);
+
+    [DllImport(Lib)] public static extern void awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_free(awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr* p);
+
+    public struct awiroh_RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed
+    {
+    }
+
+    [DllImport(Lib)] public static extern awiroh_Task* awiroh_RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed_next(awiroh_RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed* self, delegate* unmanaged<void*, uint, void*, awiroh_String*, void> cb, void* user);
+
+    [DllImport(Lib)] public static extern void awiroh_RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed_free(awiroh_RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed* p);
+
+    public struct awiroh_RStream_iroh_EndpointAddr
+    {
+    }
+
+    [DllImport(Lib)] public static extern awiroh_Task* awiroh_RStream_iroh_EndpointAddr_next(awiroh_RStream_iroh_EndpointAddr* self, delegate* unmanaged<void*, uint, void*, awiroh_String*, void> cb, void* user);
+
+    [DllImport(Lib)] public static extern void awiroh_RStream_iroh_EndpointAddr_free(awiroh_RStream_iroh_EndpointAddr* p);
+
+    public struct awiroh_RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr
+    {
+    }
+
+    [DllImport(Lib)] public static extern awiroh_Task* awiroh_RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_next(awiroh_RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr* self, delegate* unmanaged<void*, uint, void*, awiroh_String*, void> cb, void* user);
+
+    [DllImport(Lib)] public static extern void awiroh_RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_free(awiroh_RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr* p);
+
+    public struct awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport
+    {
+    }
+
+    [DllImport(Lib)] public static extern awiroh_Task* awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport_next(awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport* self, delegate* unmanaged<void*, uint, void*, awiroh_String*, void> cb, void* user);
+
+    [DllImport(Lib)] public static extern void awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport_free(awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport* p);
+
+    public struct awiroh_RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError
+    {
+    }
+
 }
