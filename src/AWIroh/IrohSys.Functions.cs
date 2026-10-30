@@ -1077,4 +1077,7 @@ public abstract unsafe partial class IrohSys
     {
     }
 
+    [DllImport(Lib)] public static extern awiroh_Task* awiroh_RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError_next(awiroh_RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError* self, delegate* unmanaged<void*, uint, void*, awiroh_String*, void> cb, void* user);
+
+    [DllImport(Lib)] public static extern void awiroh_RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError_free(awiroh_RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError* p);
 }
