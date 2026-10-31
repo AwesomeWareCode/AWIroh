@@ -1261,5 +1261,170 @@ public sealed unsafe partial record EndpointAddr
         };
     }
 
+    internal IrohSys.iroh_EndpointAddr ToSys(IrohSys.Arena a)
+    {
+        var r = new IrohSys.iroh_EndpointAddr
+        {
+            id = Id.inner,
+            addrs = IrohSys.ToSys_awiroh_Vec_iroh_TransportAddr(Addrs, a),
+        };
+        return r;
+    }
+
+    /// <summary>
+    /// Creates a new <see cref="AWIroh.EndpointAddr"/> with no network level addresses.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This still is usable with e.g. an address lookup service to establish a connection, depending on the situation.
+    /// </para>
+    /// </remarks>
+    public static unsafe global::AWIroh.EndpointAddr New(global::AWIroh.PublicKey @id)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_EndpointAddr_new(@id.inner);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.EndpointAddr.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_EndpointAddr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Creates a new <see cref="AWIroh.EndpointAddr"/> from its parts.
+    /// </summary>
+    public static unsafe global::AWIroh.EndpointAddr FromParts(global::AWIroh.PublicKey @id, global::AWIroh.TransportAddr[] @addrs)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_addrs = IrohSys.ToSys_awiroh_Vec_iroh_TransportAddr(@addrs, __a);
+        var __r = IrohSys.iroh_EndpointAddr_from_parts(@id.inner, &__a_addrs);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.EndpointAddr.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_EndpointAddr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Adds a <see cref="AWIroh.RelayUrl"/> address.
+    /// </summary>
+    public unsafe global::AWIroh.EndpointAddr WithRelayUrl(global::AWIroh.RelayUrl @relay_url)
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __r = IrohSys.iroh_EndpointAddr_with_relay_url(&__self, @relay_url.Release());
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.EndpointAddr.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_EndpointAddr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Adds an IP based address.
+    /// </summary>
+    public unsafe global::AWIroh.EndpointAddr WithIpAddr(global::System.Net.IPEndPoint @addr)
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __r = IrohSys.iroh_EndpointAddr_with_ip_addr(&__self, IrohSys.FromIPEndPoint(@addr));
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.EndpointAddr.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_EndpointAddr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Adds a list of addresses.
+    /// </summary>
+    public unsafe global::AWIroh.EndpointAddr WithAddrs(global::AWIroh.TransportAddr[] @addrs)
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __a_addrs = IrohSys.ToSys_awiroh_Vec_iroh_TransportAddr(@addrs, __a);
+        var __r = IrohSys.iroh_EndpointAddr_with_addrs(&__self, &__a_addrs);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.EndpointAddr.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_EndpointAddr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns true if only an <c>EndpointId</c> is present.
+    /// </summary>
+    public unsafe bool IsEmpty()
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __r = IrohSys.iroh_EndpointAddr_is_empty(&__self);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Returns an iterator over the IP addresses of this endpoint address.
+    /// </summary>
+    public unsafe global::System.Net.IPEndPoint[] IpAddrs()
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __r = IrohSys.iroh_EndpointAddr_ip_addrs(&__self);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_std_net_SocketAddr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_std_net_SocketAddr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns an iterator over the relay URLs of this endpoint address.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// In practice this is expected to be zero or one home relay for all known cases currently.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.RelayUrl[] RelayUrls()
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __r = IrohSys.iroh_EndpointAddr_relay_urls(&__self);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_iroh_RelayUrl_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_iroh_RelayUrl_ptr(&__r);
+        }
+    }
+
 }
 
