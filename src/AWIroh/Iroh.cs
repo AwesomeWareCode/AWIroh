@@ -1426,5 +1426,174 @@ public sealed unsafe partial record EndpointAddr
         }
     }
 
+    public static unsafe global::AWIroh.EndpointAddr From(global::AWIroh.PublicKey @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_EndpointAddr_from_0(@value.inner);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.EndpointAddr.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_EndpointAddr(&__r);
+        }
+    }
+}
+
+/// <summary>
+/// Information on a specific relay server.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Includes the Url where it can be dialed.
+/// </para>
+/// </remarks>
+public sealed unsafe partial record RelayConfig
+{
+    /// <summary>
+    /// The <see cref="AWIroh.RelayUrl"/> where this relay server can be dialed.
+    /// </summary>
+    public required global::AWIroh.RelayUrl Url { get; init; }
+
+    /// <summary>
+    /// Configuration to speak to the QUIC endpoint on the relay server.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// When <c>None</c>, we will not attempt to do QUIC address discovery with this relay server.
+    /// </para>
+    /// </remarks>
+    public required global::AWIroh.RelayQuicConfig? Quic { get; init; }
+
+    /// <summary>
+    /// Optional authorization token sent to the relay.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Set via <c>RelayConfig.WithAuthToken</c>.
+    /// </para>
+    /// </remarks>
+    public required string? AuthToken { get; init; }
+
+    internal static global::AWIroh.RelayConfig Take(ref IrohSys.iroh_RelayConfig s)
+    {
+        return new global::AWIroh.RelayConfig
+        {
+            Url = global::AWIroh.RelayUrl.Take(ref s.url),
+            Quic = IrohSys.Take_awiroh_Option_iroh_RelayQuicConfig(ref s.quic),
+            AuthToken = IrohSys.Take_awiroh_Option_awiroh_String(ref s.auth_token),
+        };
+    }
+
+    internal IrohSys.iroh_RelayConfig ToSys(IrohSys.Arena a)
+    {
+        var r = new IrohSys.iroh_RelayConfig
+        {
+            url = a.Keep(Url).Ptr,
+            quic = IrohSys.ToSys_awiroh_Option_iroh_RelayQuicConfig(Quic, a),
+            auth_token = IrohSys.ToSys_awiroh_Option_awiroh_String(AuthToken, a),
+        };
+        return r;
+    }
+
+    /// <summary>
+    /// Creates a new relay configuration with the given URL and optional QUIC config.
+    /// </summary>
+    public static unsafe global::AWIroh.RelayConfig New(global::AWIroh.RelayUrl @url, global::AWIroh.RelayQuicConfig? @quic)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayConfig_new(@url.Release(), IrohSys.ToSys_awiroh_Option_iroh_RelayQuicConfig(@quic, __a));
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.RelayConfig.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_RelayConfig(&__r);
+        }
+    }
+
+    public static unsafe global::AWIroh.RelayConfig From(global::AWIroh.RelayUrl @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayConfig_from_1(@value.Release());
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.RelayConfig.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_RelayConfig(&__r);
+        }
+    }
+}
+
+/// <summary>
+/// Configuration for speaking to the QUIC endpoint on the relay server to do QUIC address discovery.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Defaults to using <c>DEFAULT_RELAY_QUIC_PORT</c>.
+/// </para>
+/// </remarks>
+public unsafe partial struct RelayQuicConfig
+{
+    internal IrohSys.iroh_RelayQuicConfig inner;
+
+    internal RelayQuicConfig(IrohSys.iroh_RelayQuicConfig inner)
+    {
+        this.inner = inner;
+    }
+
+    /// <summary>
+    /// The port on which the connection should be bound to.
+    /// </summary>
+    public ushort Port
+    {
+        readonly get { return inner.port; }
+        set { inner.port = value; }
+    }
+
+    /// <summary>
+    /// Creates a new QUIC address discovery configuration with the given port.
+    /// </summary>
+    public static unsafe global::AWIroh.RelayQuicConfig New(ushort @port)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayQuicConfig_new(@port);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.RelayQuicConfig(__r);
+    }
+
+    public static unsafe global::AWIroh.RelayQuicConfig Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayQuicConfig_default();
+        IrohSys.CheckPanic();
+        return new global::AWIroh.RelayQuicConfig(__r);
+    }
+}
+
+/// <summary>
+/// A public key.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The key itself is stored as the <c>CompressedEdwards</c> y-coordinate of the public key. It is verified to decompress into a valid key when created.
+/// </para>
+/// </remarks>
+public unsafe partial struct PublicKey : global::System.IComparable<global::AWIroh.PublicKey>, global::System.IEquatable<global::AWIroh.PublicKey>
+{
+    internal IrohSys.iroh_PublicKey inner;
+
+    internal PublicKey(IrohSys.iroh_PublicKey inner)
+    {
+        this.inner = inner;
+    }
+
 }
 
