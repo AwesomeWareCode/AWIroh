@@ -1025,5 +1025,186 @@ public sealed unsafe partial class CustomAddr : global::System.IDisposable, glob
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Creates a new <see cref="AWIroh.CustomAddr"/> from a transport id and raw address data.
+    /// </summary>
+    public static unsafe global::AWIroh.CustomAddr FromParts(ulong @id, global::System.ReadOnlySpan<byte> @data)
+    {
+        using var __a = new IrohSys.Arena();
+        fixed (byte* __a_data = @data)
+        {
+            var __r = IrohSys.iroh_CustomAddr_from_parts(@id, __a_data, (nuint)@data.Length);
+            IrohSys.CheckPanic();
+            return global::AWIroh.CustomAddr.Take(ref __r);
+        }
+    }
+
+    /// <summary>
+    /// Returns the transport id.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// You can freely choose this. There is a table of reserved custom transport ids in <see href="https://github.com/n0-computer/iroh/blob/main/TRANSPORTS.md"/>, where you could submit your transport for registration to get a reserved id.
+    /// </para>
+    /// <para>
+    /// But this is only relevant if you care for interop.
+    /// </para>
+    /// </remarks>
+    public unsafe ulong Id()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_CustomAddr_id(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Returns the opaque address data for this transport.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Below a certain size (currently 30 bytes) this is stored inline, otherwise on the heap.
+    /// </para>
+    /// <para>
+    /// Note that there are no guarantees about the size of this data. When parsing custom addresses you must be prepared to handle unexpected sizes here.
+    /// </para>
+    /// </remarks>
+    public unsafe byte[] Data()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_CustomAddr_data(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_byte(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_byte(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Serializes to the binary encoding.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// See <see cref="AWIroh.CustomAddr"/> docs for details on the encoding.
+    /// </para>
+    /// </remarks>
+    public unsafe byte[] ToVec()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_CustomAddr_to_vec(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_byte(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_byte(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Parses from the binary encoding.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// See <see cref="AWIroh.CustomAddr"/> docs for details on the encoding.
+    /// </para>
+    /// </remarks>
+    public static unsafe global::AWIroh.CustomAddr FromBytes(global::System.ReadOnlySpan<byte> @data)
+    {
+        using var __a = new IrohSys.Arena();
+        fixed (byte* __a_data = @data)
+        {
+            var __r = IrohSys.iroh_CustomAddr_from_bytes(__a_data, (nuint)@data.Length);
+            IrohSys.CheckPanic();
+            try
+            {
+                return IrohSys.Take_awiroh_Result_iroh_CustomAddr_ptr_awiroh_String(ref __r);
+            }
+            finally
+            {
+                IrohSys.awiroh_drop_awiroh_Result_iroh_CustomAddr_ptr_awiroh_String(&__r);
+            }
+        }
+    }
+
+    public unsafe global::AWIroh.CustomAddr Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_CustomAddr_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.CustomAddr.Take(ref __r);
+    }
+
+    public bool Equals(global::AWIroh.CustomAddr? other)
+    {
+        return other is not null && EqualsCore(other);
+    }
+
+    private unsafe bool EqualsCore(global::AWIroh.CustomAddr @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_CustomAddr_eq(Ptr, __a.Keep(@other).Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public int CompareTo(global::AWIroh.CustomAddr? other)
+    {
+        return other is null ? 1 : CompareToCore(other);
+    }
+
+    private unsafe sbyte CompareToCore(global::AWIroh.CustomAddr @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_CustomAddr_cmp(Ptr, __a.Keep(@other).Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public override int GetHashCode()
+    {
+        ulong h = HashCore();
+        return (int)h ^ (int)(h >> 32);
+    }
+
+    private unsafe ulong HashCore()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_CustomAddr_hash(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public override unsafe string ToString()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_CustomAddr_to_string(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is global::AWIroh.CustomAddr other && Equals(other);
+    }
+
 }
 
