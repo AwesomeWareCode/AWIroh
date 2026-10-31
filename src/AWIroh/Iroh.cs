@@ -521,5 +521,184 @@ public sealed unsafe partial class RelayUrlParseError : global::System.IDisposab
         return global::AWIroh.RelayUrlParseError.Take(ref __r);
     }
 
+    public override unsafe string ToString()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayUrlParseError_to_string(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+}
+
+/// <summary>
+/// Verification of a signature failed.
+/// </summary>
+public sealed unsafe partial class SignatureError : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal SignatureError(IrohSys.iroh_SignatureError* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~SignatureError()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_SignatureError_free((IrohSys.iroh_SignatureError*)h);
+    }
+
+    internal IrohSys.iroh_SignatureError* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(SignatureError));
+            return (IrohSys.iroh_SignatureError*)h;
+        }
+    }
+
+    internal IrohSys.iroh_SignatureError* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This SignatureError is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(SignatureError));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_SignatureError*)h;
+    }
+
+    internal static global::AWIroh.SignatureError Take(ref IrohSys.iroh_SignatureError* p)
+    {
+        var r = new global::AWIroh.SignatureError(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.SignatureError Borrow(IrohSys.iroh_SignatureError* p)
+    {
+        var r = new global::AWIroh.SignatureError(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Creates a new <see cref="AWIroh.SignatureError"/> error.
+    /// </summary>
+    public static unsafe global::AWIroh.SignatureError New()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_SignatureError_new();
+        IrohSys.CheckPanic();
+        return global::AWIroh.SignatureError.Take(ref __r);
+    }
+
+    public static unsafe global::AWIroh.SignatureError From(global::AWIroh.SignatureError @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_SignatureError_from_0(@value.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.SignatureError.Take(ref __r);
+    }
+
+    public override unsafe string ToString()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_SignatureError_to_string(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+}
+
+/// <summary>
+/// List of relay server configurations to be used in an iroh endpoint.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A <see cref="AWIroh.RelayMap"/> can be constructed from an iterator of <see cref="AWIroh.RelayConfig"/> or <see cref="AWIroh.RelayUrl"/><c>, or by creating an empty relay map with [</c>RelayMap::empty<c>] and then adding entries with [</c>RelayMap::insert`].
+/// </para>
+/// <para>
+/// Example:
+/// </para>
+/// <code>
+/// let relay1 = RelayUrl::from_str("https://relay1.example.org").unwrap();
+/// let relay2 = RelayUrl::from_str("https://relay2.example.org").unwrap();
+/// let map = RelayMap::from_iter(vec![relay1, relay2]);
+/// </code>
+/// </remarks>
+public sealed unsafe partial class RelayMap : global::System.IDisposable, global::System.IEquatable<global::AWIroh.RelayMap>
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal RelayMap(IrohSys.iroh_RelayMap* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~RelayMap()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_RelayMap_free((IrohSys.iroh_RelayMap*)h);
+    }
+
+    internal IrohSys.iroh_RelayMap* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(RelayMap));
+            return (IrohSys.iroh_RelayMap*)h;
+        }
+    }
+
 }
 
