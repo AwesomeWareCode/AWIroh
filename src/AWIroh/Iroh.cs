@@ -885,5 +885,145 @@ public sealed unsafe partial class RelayMap : global::System.IDisposable, global
         return other is not null && EqualsCore(other);
     }
 
+    private unsafe bool EqualsCore(global::AWIroh.RelayMap @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayMap_eq(Ptr, __a.Keep(@other).Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public static unsafe global::AWIroh.RelayMap From(global::AWIroh.RelayUrl @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayMap_from_0(@value.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.RelayMap.Take(ref __r);
+    }
+
+    public override unsafe string ToString()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayMap_to_string(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is global::AWIroh.RelayMap other && Equals(other);
+    }
+
+    public static bool operator ==(global::AWIroh.RelayMap? left, global::AWIroh.RelayMap? right)
+    {
+        return left is null ? right is null : right is not null && left.Equals(right);
+    }
+
+    public static bool operator !=(global::AWIroh.RelayMap? left, global::AWIroh.RelayMap? right)
+    {
+        return !(left == right);
+    }
+
+    public override int GetHashCode()
+    {
+        return 0;
+    }
+}
+
+/// <summary>
+/// A custom transport address consisting of a transport id and opaque address data.
+/// </summary>
+/// <remarks>
+/// <para>
+/// This is a generic address type that allows external crates to implement custom transports for iroh.
+/// </para>
+/// <para>
+/// Transport ids are freely chosen u64 numbers. A registry for well-known transport ids is maintained at <see href="https://github.com/n0-computer/iroh/blob/main/TRANSPORTS.md"/>. The opaque address data is not validated or size-limited in any way.
+/// </para>
+/// <para>
+/// <b>String encoding</b>
+/// </para>
+/// <para>
+/// Used by <c>Display</c> and <c>FromStr</c> implementations. Format: <c>&lt;id&gt;_&lt;data&gt;</c> where <c>&lt;id&gt;</c> is the transport id as lowercase hex (no <c>0x</c> prefix, no leading zeros) and <c>&lt;data&gt;</c> is the address bytes as lowercase hex, separated by <c>_</c>.
+/// </para>
+/// <para>
+/// <b>Binary encoding</b>
+/// </para>
+/// <para>
+/// Used by <c>ToVec</c> and <c>FromBytes</c>. Format: 8-byte little-endian <c>u64</c> transport id, followed by raw address data bytes. The minimum valid length is 8 bytes (id only with empty data).
+/// </para>
+/// </remarks>
+public sealed unsafe partial class CustomAddr : global::System.IDisposable, global::System.IComparable<global::AWIroh.CustomAddr>, global::System.IEquatable<global::AWIroh.CustomAddr>
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal CustomAddr(IrohSys.iroh_CustomAddr* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~CustomAddr()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_CustomAddr_free((IrohSys.iroh_CustomAddr*)h);
+    }
+
+    internal IrohSys.iroh_CustomAddr* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(CustomAddr));
+            return (IrohSys.iroh_CustomAddr*)h;
+        }
+    }
+
+    internal IrohSys.iroh_CustomAddr* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This CustomAddr is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(CustomAddr));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_CustomAddr*)h;
+    }
+
+    internal static global::AWIroh.CustomAddr Take(ref IrohSys.iroh_CustomAddr* p)
+    {
+        var r = new global::AWIroh.CustomAddr(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.CustomAddr Borrow(IrohSys.iroh_CustomAddr* p)
+    {
+        var r = new global::AWIroh.CustomAddr(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
 }
 
