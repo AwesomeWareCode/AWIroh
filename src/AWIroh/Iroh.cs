@@ -700,5 +700,190 @@ public sealed unsafe partial class RelayMap : global::System.IDisposable, global
         }
     }
 
+    internal IrohSys.iroh_RelayMap* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This RelayMap is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(RelayMap));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_RelayMap*)h;
+    }
+
+    internal static global::AWIroh.RelayMap Take(ref IrohSys.iroh_RelayMap* p)
+    {
+        var r = new global::AWIroh.RelayMap(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.RelayMap Borrow(IrohSys.iroh_RelayMap* p)
+    {
+        var r = new global::AWIroh.RelayMap(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Creates an empty relay map.
+    /// </summary>
+    public static unsafe global::AWIroh.RelayMap Empty()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayMap_empty();
+        IrohSys.CheckPanic();
+        return global::AWIroh.RelayMap.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Creates a <see cref="AWIroh.RelayMap"/> from an iterator.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The conversion from a URL to a <see cref="AWIroh.RelayConfig"/> is done the same as when parsing it directly, which means it is assumed to run QUIC on default settings as defined in <c>RelayQuicConfig.Default</c>.
+    /// </para>
+    /// <para>
+    /// <b>Example</b>
+    /// </para>
+    /// <code>
+    /// let map =
+    ///     RelayMap::try_from_iter(["https://relay_0.cool.com", "https://relay_1.cool.com"]).unwrap();
+    /// </code>
+    /// </remarks>
+    public static unsafe global::AWIroh.RelayMap TryFromIter(string[] @urls)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_urls = IrohSys.ToSys_awiroh_Vec_awiroh_String(@urls, __a);
+        var __r = IrohSys.iroh_RelayMap_try_from_iter(&__a_urls);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_RelayMap_ptr_iroh_RelayUrlParseError_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_RelayMap_ptr_iroh_RelayUrlParseError_ptr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns <c>true</c> if a relay with <c>url</c> is contained in this this relay map.
+    /// </summary>
+    public unsafe bool Contains(global::AWIroh.RelayUrl @url)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayMap_contains(Ptr, __a.Keep(@url).Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Returns the config for a relay.
+    /// </summary>
+    public unsafe global::AWIroh.RelayConfig? Get(global::AWIroh.RelayUrl @url)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayMap_get(Ptr, __a.Keep(@url).Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Option_iroh_RelayConfig(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Option_iroh_RelayConfig(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns the number of relays in this relay map.
+    /// </summary>
+    public unsafe nuint Len()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayMap_len(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Returns <c>true</c> if this relay map is empty.
+    /// </summary>
+    public unsafe bool IsEmpty()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayMap_is_empty(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Removes an existing relay by its URL.
+    /// </summary>
+    public unsafe global::AWIroh.RelayConfig? Remove(global::AWIroh.RelayUrl @url)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayMap_remove(Ptr, __a.Keep(@url).Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Option_iroh_RelayConfig(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Option_iroh_RelayConfig(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Extends this <c>RelayMap</c> with another one.
+    /// </summary>
+    public unsafe void Extend(global::AWIroh.RelayMap @other)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_RelayMap_extend(Ptr, __a.Keep(@other).Ptr);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Sets an authorization token for all relays configured in this relay map.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This applies <c>RelayConfig.WithAuthToken</c> to all current entries in this relay map. Any entries added to this relay map *after* calling this will not have the token set.
+    /// </para>
+    /// <para>
+    /// See <c>RelayConfig.WithAuthToken</c> for details.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.RelayMap WithAuthToken(string @auth_token)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_auth_token = __a.String(@auth_token);
+        var __r = IrohSys.iroh_RelayMap_with_auth_token(Release(), &__a_auth_token);
+        IrohSys.CheckPanic();
+        return global::AWIroh.RelayMap.Take(ref __r);
+    }
+
+    public unsafe global::AWIroh.RelayMap Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayMap_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.RelayMap.Take(ref __r);
+    }
+
+    public bool Equals(global::AWIroh.RelayMap? other)
+    {
+        return other is not null && EqualsCore(other);
+    }
+
 }
 
