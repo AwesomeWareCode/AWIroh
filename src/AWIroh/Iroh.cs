@@ -1206,5 +1206,60 @@ public sealed unsafe partial class CustomAddr : global::System.IDisposable, glob
         return obj is global::AWIroh.CustomAddr other && Equals(other);
     }
 
+    public static bool operator ==(global::AWIroh.CustomAddr? left, global::AWIroh.CustomAddr? right)
+    {
+        return left is null ? right is null : right is not null && left.Equals(right);
+    }
+
+    public static bool operator !=(global::AWIroh.CustomAddr? left, global::AWIroh.CustomAddr? right)
+    {
+        return !(left == right);
+    }
+}
+
+/// <summary>
+/// Network-level addressing information for an iroh endpoint.
+/// </summary>
+/// <remarks>
+/// <para>
+/// This combines an endpoint's identifier with network-level addressing information of how to contact the endpoint.
+/// </para>
+/// <para>
+/// To establish a network connection to an endpoint both the <c>EndpointId</c> and one or more network paths are needed.  The network paths can come from various sources:
+/// </para>
+/// <list type="bullet">
+/// <item><description>An <see href="https://docs.rs/iroh/*/iroh/index.html#address-lookup">Address Lookup</see> service which can provide routing information for a given <c>EndpointId</c>.</description></item>
+/// </list>
+/// <list type="bullet">
+/// <item><description>A <see cref="AWIroh.RelayUrl"/> of the endpoint's <see href="https://docs.rs/iroh/*/iroh/relay/index.html">home relay</see>, this allows establishing the connection via the Relay server and is very reliable.</description></item>
+/// </list>
+/// <list type="bullet">
+/// <item><description>One or more *IP based addresses* on which the endpoint might be reachable.  Depending on the network location of both endpoints it might not be possible to establish a direct connection without the help of a <see href="https://docs.rs/iroh/*/iroh/index.html#relay-servers">Relay server</see>.</description></item>
+/// </list>
+/// <para>
+/// This structure will always contain the required <c>EndpointId</c> and will contain an optional number of other addressing information.  It is a generic addressing type used whenever a connection to other endpoints needs to be established.
+/// </para>
+/// </remarks>
+public sealed unsafe partial record EndpointAddr
+{
+    /// <summary>
+    /// The endpoint's identifier.
+    /// </summary>
+    public required global::AWIroh.PublicKey Id { get; init; }
+
+    /// <summary>
+    /// The endpoint's addresses.
+    /// </summary>
+    public required global::AWIroh.TransportAddr[] Addrs { get; init; }
+
+    internal static global::AWIroh.EndpointAddr Take(ref IrohSys.iroh_EndpointAddr s)
+    {
+        return new global::AWIroh.EndpointAddr
+        {
+            Id = new global::AWIroh.PublicKey(s.id),
+            Addrs = IrohSys.Take_awiroh_Vec_iroh_TransportAddr(ref s.addrs),
+        };
+    }
+
 }
 
