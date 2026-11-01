@@ -1595,5 +1595,186 @@ public unsafe partial struct PublicKey : global::System.IComparable<global::AWIr
         this.inner = inner;
     }
 
+    public byte[] Bytes
+    {
+        readonly get
+        {
+            byte[] result = new byte[32];
+            fixed (byte* src = inner.bytes)
+                new ReadOnlySpan<byte>(src, 32).CopyTo(result);
+            return result;
+        }
+        set
+        {
+            if (value.Length != 32)
+                throw new ArgumentException("expected 32 bytes", nameof(value));
+            fixed (byte* dst = inner.bytes)
+                value.CopyTo(new Span<byte>(dst, 32));
+        }
+    }
+
+    /// <summary>
+    /// The length of an ed25519 <c>PublicKey</c>, in bytes.
+    /// </summary>
+    public const nuint Length = IrohSys.iroh_PublicKey_LENGTH;
+
+    /// <summary>
+    /// Get this public key as a byte array.
+    /// </summary>
+    public unsafe byte[] AsBytes()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_PublicKey_as_bytes(inner);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_byte(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_byte(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Construct a <c>PublicKey</c> from a slice of bytes.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>Warning</b>
+    /// </para>
+    /// <para>
+    /// This will return a <see cref="AWIroh.SignatureError"/> if the bytes passed into this method do not represent a valid <c>ed25519_dalek</c> curve point. Will never fail for bytes return from <c>AsBytes</c>. See <c>VerifyingKey.FromBytes</c> for details.
+    /// </para>
+    /// </remarks>
+    public static unsafe global::AWIroh.PublicKey FromBytes(byte[] @bytes)
+    {
+        using var __a = new IrohSys.Arena();
+        if (@bytes.Length != 32) throw new global::System.ArgumentException("expected 32 bytes", nameof(@bytes));
+        fixed (byte* __a_bytes = @bytes)
+        {
+            var __r = IrohSys.iroh_PublicKey_from_bytes(__a_bytes);
+            IrohSys.CheckPanic();
+            try
+            {
+                return IrohSys.Take_awiroh_Result_iroh_PublicKey_iroh_KeyParsingError(ref __r);
+            }
+            finally
+            {
+                IrohSys.awiroh_drop_awiroh_Result_iroh_PublicKey_iroh_KeyParsingError(&__r);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Verify a signature on a message with this public key.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>Return</b>
+    /// </para>
+    /// <para>
+    /// Returns <c>Ok(())</c> if the signature is valid, and <c>Err</c> otherwise.
+    /// </para>
+    /// </remarks>
+    public unsafe void Verify(global::System.ReadOnlySpan<byte> @message, global::AWIroh.Signature @signature)
+    {
+        using var __a = new IrohSys.Arena();
+        fixed (byte* __a_message = @message)
+        {
+            var __r = IrohSys.iroh_PublicKey_verify(inner, __a_message, (nuint)@message.Length, @signature.inner);
+            IrohSys.CheckPanic();
+            try
+            {
+                IrohSys.Take_awiroh_Result_awiroh_Unit_iroh_SignatureError_ptr(ref __r);
+            }
+            finally
+            {
+                IrohSys.awiroh_drop_awiroh_Result_awiroh_Unit_iroh_SignatureError_ptr(&__r);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Convert to a hex string limited to the first 5 bytes for a friendly string representation of the key.
+    /// </summary>
+    public unsafe string FmtShort()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_PublicKey_fmt_short(inner);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Encodes this key in <see href="https://philzimmermann.com/docs/human-oriented-base-32-encoding.txt">z-base-32</see>, the encoding used by <see href="https://pkarr.org">pkarr</see> domain names.
+    /// </summary>
+    public unsafe string ToZ32()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_PublicKey_to_z32(inner);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Parses a key from its <see href="https://philzimmermann.com/docs/human-oriented-base-32-encoding.txt">z-base-32</see> encoding.
+    /// </summary>
+    public static unsafe global::AWIroh.PublicKey FromZ32(string @s)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_s = __a.String(@s);
+        var __r = IrohSys.iroh_PublicKey_from_z32(&__a_s);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_PublicKey_iroh_KeyParsingError(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_PublicKey_iroh_KeyParsingError(&__r);
+        }
+    }
+
+    public static unsafe global::AWIroh.PublicKey From(global::AWIroh.PublicKey @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_PublicKey_from_0(@value.inner);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.PublicKey(__r);
+    }
+
+    public bool Equals(global::AWIroh.PublicKey other)
+    {
+        return EqualsCore(other);
+    }
+
+    private unsafe bool EqualsCore(global::AWIroh.PublicKey @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_PublicKey_eq(inner, @other.inner);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public int CompareTo(global::AWIroh.PublicKey other)
+    {
+        return CompareToCore(other);
+    }
+
 }
 
