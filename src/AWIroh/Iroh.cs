@@ -2219,5 +2219,170 @@ public unsafe partial struct TransportAddr
         public global::AWIroh.CustomAddr Item1;
     }
 
+    public Kind Tag;
+
+    /// <summary>
+    /// A relay server address.
+    /// </summary>
+    public RelayBody Relay;
+
+    /// <summary>
+    /// An IP based address.
+    /// </summary>
+    public IpBody Ip;
+
+    /// <summary>
+    /// Custom transport address
+    /// </summary>
+    public CustomBody Custom;
+
+    internal static global::AWIroh.TransportAddr Take(ref IrohSys.iroh_TransportAddr s)
+    {
+        var r = new global::AWIroh.TransportAddr { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_TransportAddr_Tag.Relay:
+                r.Relay.Item1 = global::AWIroh.RelayUrl.Take(ref s.u.Relay._0);
+                break;
+            case IrohSys.iroh_TransportAddr_Tag.Ip:
+                r.Ip.Item1 = IrohSys.ToIPEndPoint(s.u.Ip._0);
+                break;
+            case IrohSys.iroh_TransportAddr_Tag.Custom:
+                r.Custom.Item1 = global::AWIroh.CustomAddr.Take(ref s.u.Custom._0);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_TransportAddr ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_TransportAddr { tag = (IrohSys.iroh_TransportAddr_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.Relay:
+                s.u.Relay._0 = a.Keep(Relay.Item1).Ptr;
+                break;
+            case Kind.Ip:
+                s.u.Ip._0 = IrohSys.FromIPEndPoint(Ip.Item1);
+                break;
+            case Kind.Custom:
+                s.u.Custom._0 = a.Keep(Custom.Item1).Ptr;
+                break;
+        }
+        return s;
+    }
+
+    /// <summary>
+    /// Whether this is a transport address via a relay server.
+    /// </summary>
+    public unsafe bool IsRelay()
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __r = IrohSys.iroh_TransportAddr_is_relay(&__self);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Whether this is an IP transport address.
+    /// </summary>
+    public unsafe bool IsIp()
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __r = IrohSys.iroh_TransportAddr_is_ip(&__self);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Whether this is a custom transport address.
+    /// </summary>
+    public unsafe bool IsCustom()
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __r = IrohSys.iroh_TransportAddr_is_custom(&__self);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public override unsafe string ToString()
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __r = IrohSys.iroh_TransportAddr_to_string(&__self);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+}
+
+/// <summary>
+/// Error returned when parsing a <see cref="AWIroh.PublicKey"/> or a <see cref="AWIroh.SecretKey"/>.
+/// </summary>
+public unsafe partial struct KeyParsingError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        /// <summary>
+        /// The input string could not be decoded as hex.
+        /// </summary>
+        FailedToDecodeHex = IrohSys.iroh_KeyParsingError_Tag.FailedToDecodeHex,
+        /// <summary>
+        /// The input string could not be decoded as base32.
+        /// </summary>
+        FailedToDecodeBase32 = IrohSys.iroh_KeyParsingError_Tag.FailedToDecodeBase32,
+        /// <summary>
+        /// The input has invalid length.
+        /// </summary>
+        InvalidLength = IrohSys.iroh_KeyParsingError_Tag.InvalidLength,
+        /// <summary>
+        /// The decoded data is not a valid Ed25519 public key.
+        /// </summary>
+        InvalidKeyData = IrohSys.iroh_KeyParsingError_Tag.InvalidKeyData,
+    }
+
+    internal IrohSys.iroh_KeyParsingError inner;
+
+    internal KeyParsingError(IrohSys.iroh_KeyParsingError inner)
+    {
+        this.inner = inner;
+    }
+
+    public Kind Tag
+    {
+        readonly get { return (Kind)inner.tag; }
+        set { inner.tag = (IrohSys.iroh_KeyParsingError_Tag)value; }
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.FailedToDecodeHex:
+                return $"failed to decode hex string";
+            case Kind.FailedToDecodeBase32:
+                return $"failed to decode base32 string";
+            case Kind.InvalidLength:
+                return $"invalid length";
+            case Kind.InvalidKeyData:
+                return $"data is not a valid public key";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        return null;
+    }
 }
 
