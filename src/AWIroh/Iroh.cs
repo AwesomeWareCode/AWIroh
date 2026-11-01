@@ -2043,3 +2043,181 @@ public enum RelayProtocolVersion : uint
     V3 = IrohSys.iroh_RelayProtocolVersion.V3,
 }
 
+public static unsafe partial class RelayProtocolVersionImpl
+{
+    /// <summary>
+    /// All supported protocol versions, in order of preference (newest first).
+    /// </summary>
+    public static readonly global::AWIroh.RelayProtocolVersion[] All = global::System.Array.ConvertAll(IrohSys.iroh_RelayProtocolVersion_ALL, v => (global::AWIroh.RelayProtocolVersion)v);
+
+    /// <summary>
+    /// The oldest supported protocol version.
+    /// </summary>
+    public const global::AWIroh.RelayProtocolVersion Oldest = (global::AWIroh.RelayProtocolVersion)IrohSys.iroh_RelayProtocolVersion_OLDEST;
+
+    /// <summary>
+    /// Returns the identifiers of protocol versions before v3, in order of preference.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Excludes v3 and later because servers advertising them must run <c>handshake::serverside_url_bound</c> with configured relay URLs.
+    /// </para>
+    /// </remarks>
+    [global::System.Obsolete("Only lists versions before v3. Use `ProtocolVersion::ALL` or `at_least` instead")]
+    public static unsafe string[] AllMethod()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayProtocolVersion_all();
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_awiroh_String(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_awiroh_String(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns all supported protocol versions at or above <c>min</c>, newest first.
+    /// </summary>
+    public static unsafe global::AWIroh.RelayProtocolVersion[] AtLeast(global::AWIroh.RelayProtocolVersion @min)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayProtocolVersion_at_least((IrohSys.iroh_RelayProtocolVersion)@min);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_iroh_RelayProtocolVersion(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_iroh_RelayProtocolVersion(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns a comma-separated string of the version identifiers from <c>all</c>.
+    /// </summary>
+    [global::System.Obsolete("Only lists versions before v3. Use `ProtocolVersion::ALL` or `at_least` instead")]
+    public static unsafe string AllJoined()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayProtocolVersion_all_joined();
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns the protocol version identifier string.
+    /// </summary>
+    public static unsafe string ToStr(this global::AWIroh.RelayProtocolVersion self)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayProtocolVersion_to_str((IrohSys.iroh_RelayProtocolVersion)self);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Tries to parse a <c>ProtocolVersion</c> from <c>s</c>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Returns <c>None</c> if <c>s</c> is not a valid protocol version string.
+    /// </para>
+    /// </remarks>
+    public static unsafe global::AWIroh.RelayProtocolVersion? MatchFromStr(string @s)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_s = __a.String(@s);
+        var __r = IrohSys.iroh_RelayProtocolVersion_match_from_str(&__a_s);
+        IrohSys.CheckPanic();
+        return IrohSys.Take_awiroh_Option_iroh_RelayProtocolVersion(ref __r);
+    }
+
+    public static unsafe global::AWIroh.RelayProtocolVersion Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayProtocolVersion_default();
+        IrohSys.CheckPanic();
+        return (global::AWIroh.RelayProtocolVersion)__r;
+    }
+
+    public static unsafe string ToDisplayString(this global::AWIroh.RelayProtocolVersion self)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayProtocolVersion_to_string((IrohSys.iroh_RelayProtocolVersion)self);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+
+    public static unsafe global::AWIroh.RelayProtocolVersion From(global::AWIroh.RelayProtocolVersion @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_RelayProtocolVersion_from_0((IrohSys.iroh_RelayProtocolVersion)@value);
+        IrohSys.CheckPanic();
+        return (global::AWIroh.RelayProtocolVersion)__r;
+    }
+}
+
+/// <summary>
+/// Available address types.
+/// </summary>
+public unsafe partial struct TransportAddr
+{
+    public enum Kind : uint
+    {
+        /// <summary>
+        /// A relay server address.
+        /// </summary>
+        Relay = IrohSys.iroh_TransportAddr_Tag.Relay,
+        /// <summary>
+        /// An IP based address.
+        /// </summary>
+        Ip = IrohSys.iroh_TransportAddr_Tag.Ip,
+        /// <summary>
+        /// Custom transport address
+        /// </summary>
+        Custom = IrohSys.iroh_TransportAddr_Tag.Custom,
+    }
+
+    public struct RelayBody
+    {
+        public global::AWIroh.RelayUrl Item1;
+    }
+
+    public struct IpBody
+    {
+        public global::System.Net.IPEndPoint Item1;
+    }
+
+    public struct CustomBody
+    {
+        public global::AWIroh.CustomAddr Item1;
+    }
+
+}
+
