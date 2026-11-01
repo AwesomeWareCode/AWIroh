@@ -2386,3 +2386,167 @@ public unsafe partial struct KeyParsingError : global::AWIroh.IIrohError
     }
 }
 
+internal static unsafe class Closure_iroh_endpoint_info_AddrFilter_new_f
+{
+    internal static IrohSys.awiroh_Closure_iroh_endpoint_info_AddrFilter_new_f_VTable ToSys(global::System.Func<global::AWIroh.TransportAddr[], global::AWIroh.TransportAddr[]> f)
+    {
+        return new IrohSys.awiroh_Closure_iroh_endpoint_info_AddrFilter_new_f_VTable { user = IrohSys.Callbacks.NewUser(f ?? throw new global::System.ArgumentNullException(nameof(f))), drop = &IrohSys.Callbacks.Drop, call = &Cb };
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb(void* user, IrohSys.awiroh_Vec_iroh_TransportAddr* a0, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __f = IrohSys.Callbacks.Get<global::System.Func<global::AWIroh.TransportAddr[], global::AWIroh.TransportAddr[]>>(user);
+            ref var __a0_raw = ref *a0;
+            var __a0 = IrohSys.Take_awiroh_Vec_iroh_TransportAddr(ref __a0_raw);
+            return IrohSys.Callbacks.Sync<global::AWIroh.TransportAddr[]>(__reply, false, () => __f(__a0), &Ok_Call);
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    private static void Ok_Call(nint reply, global::AWIroh.TransportAddr[] v)
+    {
+        using var __a = new IrohSys.Arena();
+        var __raw = IrohSys.ToSys_awiroh_Vec_iroh_TransportAddr(v, __a);
+        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, &__raw, null);
+    }
+}
+
+internal static unsafe class Closure_iroh_protocol_RouterBuilder_incoming_filter_filter
+{
+    internal static IrohSys.awiroh_Closure_iroh_protocol_RouterBuilder_incoming_filter_filter_VTable ToSys(global::System.Func<global::AWIroh.Endpoint.Incoming, global::AWIroh.Protocol.IncomingFilterOutcome> f)
+    {
+        return new IrohSys.awiroh_Closure_iroh_protocol_RouterBuilder_incoming_filter_filter_VTable { user = IrohSys.Callbacks.NewUser(f ?? throw new global::System.ArgumentNullException(nameof(f))), drop = &IrohSys.Callbacks.Drop, call = &Cb };
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb(void* user, IrohSys.iroh_endpoint_Incoming* a0, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __f = IrohSys.Callbacks.Get<global::System.Func<global::AWIroh.Endpoint.Incoming, global::AWIroh.Protocol.IncomingFilterOutcome>>(user);
+            var __a0 = global::AWIroh.Endpoint.Incoming.Borrow(a0);
+            try
+            {
+                return IrohSys.Callbacks.Sync<global::AWIroh.Protocol.IncomingFilterOutcome>(__reply, false, () => __f(__a0), &Ok_Call);
+            }
+            finally
+            {
+                __a0.Invalidate();
+            }
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    private static void Ok_Call(nint reply, global::AWIroh.Protocol.IncomingFilterOutcome v)
+    {
+        using var __a = new IrohSys.Arena();
+        var __raw = (IrohSys.iroh_protocol_IncomingFilterOutcome)v;
+        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, &__raw, null);
+    }
+}
+
+internal sealed unsafe class Watcher_iroh_EndpointAddr : global::AWIroh.WatcherOps<global::AWIroh.EndpointAddr>
+{
+    internal static readonly Watcher_iroh_EndpointAddr Instance = new();
+
+    internal static global::AWIroh.Watcher<global::AWIroh.EndpointAddr> Take(ref IrohSys.awiroh_Watcher_iroh_EndpointAddr* p)
+    {
+        var r = new global::AWIroh.Watcher<global::AWIroh.EndpointAddr>((nint)p, Instance);
+        p = null;
+        return r;
+    }
+
+    internal override global::AWIroh.EndpointAddr Get(nint h)
+    {
+        var __r = IrohSys.awiroh_Watcher_iroh_EndpointAddr_get((IrohSys.awiroh_Watcher_iroh_EndpointAddr*)h);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.EndpointAddr.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_EndpointAddr(&__r);
+        }
+    }
+
+    internal override bool Update(nint h)
+    {
+        bool r = IrohSys.awiroh_Watcher_iroh_EndpointAddr_update((IrohSys.awiroh_Watcher_iroh_EndpointAddr*)h);
+        IrohSys.CheckPanic();
+        return r;
+    }
+
+    internal override global::AWIroh.EndpointAddr Peek(nint h)
+    {
+        var __r = IrohSys.awiroh_Watcher_iroh_EndpointAddr_peek((IrohSys.awiroh_Watcher_iroh_EndpointAddr*)h);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.EndpointAddr.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_EndpointAddr(&__r);
+        }
+    }
+
+    internal override bool IsConnected(nint h)
+    {
+        bool r = IrohSys.awiroh_Watcher_iroh_EndpointAddr_is_connected((IrohSys.awiroh_Watcher_iroh_EndpointAddr*)h);
+        IrohSys.CheckPanic();
+        return r;
+    }
+
+    internal override nint Clone(nint h)
+    {
+        var r = IrohSys.awiroh_Watcher_iroh_EndpointAddr_clone((IrohSys.awiroh_Watcher_iroh_EndpointAddr*)h);
+        IrohSys.CheckPanic();
+        return (nint)r;
+    }
+
+    internal override global::System.Threading.Tasks.Task<global::AWIroh.EndpointAddr> Updated(global::AWIroh.Watcher<global::AWIroh.EndpointAddr> watcher, global::System.Threading.CancellationToken cancellationToken)
+    {
+        var __op = new IrohSys.Pending<global::AWIroh.EndpointAddr>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_iroh_EndpointAddr_awiroh_String*)__r;
+            return IrohSys.Take_awiroh_Result_iroh_EndpointAddr_awiroh_String(ref __v);
+        }, cancellationToken);
+        __op.Keep(watcher);
+        __op.Start(IrohSys.awiroh_Watcher_iroh_EndpointAddr_updated((IrohSys.awiroh_Watcher_iroh_EndpointAddr*)watcher.Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    internal override global::System.Collections.Generic.IAsyncEnumerable<global::AWIroh.EndpointAddr> Stream(nint h)
+    {
+        var __r = IrohSys.awiroh_Watcher_iroh_EndpointAddr_stream((IrohSys.awiroh_Watcher_iroh_EndpointAddr*)h);
+        IrohSys.CheckPanic();
+        return global::AWIroh.RStream_iroh_EndpointAddr.Take(ref __r);
+    }
+
+    internal override global::System.Collections.Generic.IAsyncEnumerable<global::AWIroh.EndpointAddr> StreamUpdatesOnly(nint h)
+    {
+        var __r = IrohSys.awiroh_Watcher_iroh_EndpointAddr_stream_updates_only((IrohSys.awiroh_Watcher_iroh_EndpointAddr*)h);
+        IrohSys.CheckPanic();
+        return global::AWIroh.RStream_iroh_EndpointAddr.Take(ref __r);
+    }
+
+    internal override void Free(nint h)
+    {
+        IrohSys.awiroh_Watcher_iroh_EndpointAddr_free((IrohSys.awiroh_Watcher_iroh_EndpointAddr*)h);
+    }
+}
+
