@@ -1955,5 +1955,91 @@ public unsafe partial struct Signature : global::System.IEquatable<global::AWIro
         return EqualsCore(other);
     }
 
+    private unsafe bool EqualsCore(global::AWIroh.Signature @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_Signature_eq(inner, @other.inner);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public override unsafe string ToString()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_Signature_to_string(inner);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is global::AWIroh.Signature other && Equals(other);
+    }
+
+    public static bool operator ==(global::AWIroh.Signature left, global::AWIroh.Signature right)
+    {
+        return left.Equals(right);
+    }
+
+    public static bool operator !=(global::AWIroh.Signature left, global::AWIroh.Signature right)
+    {
+        return !(left == right);
+    }
+
+    public override int GetHashCode()
+    {
+        return 0;
+    }
+}
+
+/// <summary>
+/// The relay protocol version negotiated between client and server.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Sent as the websocket sub-protocol header <c>Sec-Websocket-Protocol</c> from the client. The server picks the best supported version and replies with it.
+/// </para>
+/// <para>
+/// Variants are ordered by preference (highest first), so the <c>Ord</c> impl can be used during negotiation to pick the best version.
+/// </para>
+/// <para>
+/// <c>ProtocolVersion.Default</c> returns <c>V2</c>, not the newest version, for backwards compatibility. It is considered deprecated, but cannot be marked as such: prefer naming the version you need instead, for example <c>V3</c> or <c>OLDEST</c>.
+/// </para>
+/// </remarks>
+public enum RelayProtocolVersion : uint
+{
+    /// <summary>
+    /// Version 1 (the only version supported until iroh 0.98.0)
+    /// </summary>
+    V1 = IrohSys.iroh_RelayProtocolVersion.V1,
+    /// <summary>
+    /// Version 2 (added in iroh 0.98.0)
+    /// </summary>
+    /// <remarks>
+    /// <list type="bullet">
+    /// <item><description>Removed <c>Health</c> frame (id 11)</description></item>
+    /// <item><description>Added <c>Status</c> frame (id 13)</description></item>
+    /// </list>
+    /// </remarks>
+    V2 = IrohSys.iroh_RelayProtocolVersion.V2,
+    /// <summary>
+    /// Version 3 (added in iroh-relay 1.6.0)
+    /// </summary>
+    /// <remarks>
+    /// <list type="bullet">
+    /// <item><description>The handshake challenge signature also covers the canonical relay URL the client dialed, preventing a malicious relay from replaying a client's signature to another relay.</description></item>
+    /// </list>
+    /// <para>
+    /// Relay servers only offer this version when configured with their relay URLs.
+    /// </para>
+    /// </remarks>
+    V3 = IrohSys.iroh_RelayProtocolVersion.V3,
 }
 
