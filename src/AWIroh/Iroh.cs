@@ -1776,5 +1776,184 @@ public unsafe partial struct PublicKey : global::System.IComparable<global::AWIr
         return CompareToCore(other);
     }
 
+    private unsafe sbyte CompareToCore(global::AWIroh.PublicKey @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_PublicKey_cmp(inner, @other.inner);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public override int GetHashCode()
+    {
+        ulong h = HashCore();
+        return (int)h ^ (int)(h >> 32);
+    }
+
+    private unsafe ulong HashCore()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_PublicKey_hash(inner);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public static unsafe global::AWIroh.PublicKey TryFrom(global::System.ReadOnlySpan<byte> @value)
+    {
+        using var __a = new IrohSys.Arena();
+        fixed (byte* __a_value = @value)
+        {
+            var __r = IrohSys.iroh_PublicKey_try_from_0(__a_value, (nuint)@value.Length);
+            IrohSys.CheckPanic();
+            try
+            {
+                return IrohSys.Take_awiroh_Result_iroh_PublicKey_iroh_KeyParsingError(ref __r);
+            }
+            finally
+            {
+                IrohSys.awiroh_drop_awiroh_Result_iroh_PublicKey_iroh_KeyParsingError(&__r);
+            }
+        }
+    }
+
+    public static unsafe global::AWIroh.PublicKey TryFrom(byte[] @value)
+    {
+        using var __a = new IrohSys.Arena();
+        if (@value.Length != 32) throw new global::System.ArgumentException("expected 32 bytes", nameof(@value));
+        fixed (byte* __a_value = @value)
+        {
+            var __r = IrohSys.iroh_PublicKey_try_from_1(__a_value);
+            IrohSys.CheckPanic();
+            try
+            {
+                return IrohSys.Take_awiroh_Result_iroh_PublicKey_iroh_KeyParsingError(ref __r);
+            }
+            finally
+            {
+                IrohSys.awiroh_drop_awiroh_Result_iroh_PublicKey_iroh_KeyParsingError(&__r);
+            }
+        }
+    }
+
+    public override unsafe string ToString()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_PublicKey_to_string(inner);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+
+    public static unsafe global::AWIroh.PublicKey Parse(string @s)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_s = __a.String(@s);
+        var __r = IrohSys.iroh_PublicKey_from_str(&__a_s);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_PublicKey_iroh_KeyParsingError(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_PublicKey_iroh_KeyParsingError(&__r);
+        }
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is global::AWIroh.PublicKey other && Equals(other);
+    }
+
+    public static bool operator ==(global::AWIroh.PublicKey left, global::AWIroh.PublicKey right)
+    {
+        return left.Equals(right);
+    }
+
+    public static bool operator !=(global::AWIroh.PublicKey left, global::AWIroh.PublicKey right)
+    {
+        return !(left == right);
+    }
+}
+
+/// <summary>
+/// Ed25519 signature.
+/// </summary>
+public unsafe partial struct Signature : global::System.IEquatable<global::AWIroh.Signature>
+{
+    internal IrohSys.iroh_Signature inner;
+
+    internal Signature(IrohSys.iroh_Signature inner)
+    {
+        this.inner = inner;
+    }
+
+    public byte[] Bytes
+    {
+        readonly get
+        {
+            byte[] result = new byte[64];
+            fixed (byte* src = inner.bytes)
+                new ReadOnlySpan<byte>(src, 64).CopyTo(result);
+            return result;
+        }
+        set
+        {
+            if (value.Length != 64)
+                throw new ArgumentException("expected 64 bytes", nameof(value));
+            fixed (byte* dst = inner.bytes)
+                value.CopyTo(new Span<byte>(dst, 64));
+        }
+    }
+
+    /// <summary>
+    /// The length of an ed25519 <c>Signature</c>, in bytes.
+    /// </summary>
+    public const nuint Length = IrohSys.iroh_Signature_LENGTH;
+
+    /// <summary>
+    /// Return the inner byte array.
+    /// </summary>
+    public unsafe byte[] ToBytes()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_Signature_to_bytes(inner);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_byte(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_byte(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Parse an Ed25519 signature from a byte slice.
+    /// </summary>
+    public static unsafe global::AWIroh.Signature FromBytes(byte[] @bytes)
+    {
+        using var __a = new IrohSys.Arena();
+        if (@bytes.Length != 64) throw new global::System.ArgumentException("expected 64 bytes", nameof(@bytes));
+        fixed (byte* __a_bytes = @bytes)
+        {
+            var __r = IrohSys.iroh_Signature_from_bytes(__a_bytes);
+            IrohSys.CheckPanic();
+            return new global::AWIroh.Signature(__r);
+        }
+    }
+
+    public bool Equals(global::AWIroh.Signature other)
+    {
+        return EqualsCore(other);
+    }
+
 }
 
