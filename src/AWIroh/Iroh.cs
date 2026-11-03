@@ -3179,3 +3179,127 @@ internal sealed class RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_It
     }
 }
 
+internal sealed class RStream_iroh_EndpointAddr : global::System.Collections.Generic.IAsyncEnumerable<global::AWIroh.EndpointAddr>
+{
+    private nint handle;
+
+    private unsafe RStream_iroh_EndpointAddr(IrohSys.awiroh_RStream_iroh_EndpointAddr* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~RStream_iroh_EndpointAddr()
+    {
+        Free();
+    }
+
+    private unsafe void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0)
+            IrohSys.awiroh_RStream_iroh_EndpointAddr_free((IrohSys.awiroh_RStream_iroh_EndpointAddr*)h);
+    }
+
+    internal static unsafe RStream_iroh_EndpointAddr Take(ref IrohSys.awiroh_RStream_iroh_EndpointAddr* p)
+    {
+        var r = new RStream_iroh_EndpointAddr(p);
+        p = null;
+        return r;
+    }
+
+    private unsafe global::System.Threading.Tasks.Task<(bool, global::AWIroh.EndpointAddr)> Next(global::System.Threading.CancellationToken cancellationToken)
+    {
+        var __op = new IrohSys.Pending<(bool, global::AWIroh.EndpointAddr)>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Option_iroh_EndpointAddr*)__r;
+            return __v.is_some ? (true, global::AWIroh.EndpointAddr.Take(ref __v.value)) : (false, default!);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.awiroh_RStream_iroh_EndpointAddr_next((IrohSys.awiroh_RStream_iroh_EndpointAddr*)handle, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    public async global::System.Collections.Generic.IAsyncEnumerator<global::AWIroh.EndpointAddr> GetAsyncEnumerator(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        if (handle == 0)
+            throw new global::System.InvalidOperationException("This stream has already been read.");
+        try
+        {
+            while (true)
+            {
+                var (has, item) = await Next(cancellationToken);
+                if (!has)
+                    yield break;
+                yield return item;
+            }
+        }
+        finally
+        {
+            Free();
+            global::System.GC.SuppressFinalize(this);
+        }
+    }
+}
+
+internal sealed class RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr : global::System.Collections.Generic.IAsyncEnumerable<global::AWIroh.Endpoint.RelayStatus[]>
+{
+    private nint handle;
+
+    private unsafe RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr(IrohSys.awiroh_RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr()
+    {
+        Free();
+    }
+
+    private unsafe void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0)
+            IrohSys.awiroh_RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_free((IrohSys.awiroh_RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr*)h);
+    }
+
+    internal static unsafe RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr Take(ref IrohSys.awiroh_RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr* p)
+    {
+        var r = new RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr(p);
+        p = null;
+        return r;
+    }
+
+    private unsafe global::System.Threading.Tasks.Task<(bool, global::AWIroh.Endpoint.RelayStatus[])> Next(global::System.Threading.CancellationToken cancellationToken)
+    {
+        var __op = new IrohSys.Pending<(bool, global::AWIroh.Endpoint.RelayStatus[])>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Option_awiroh_Vec_iroh_endpoint_RelayStatus_ptr*)__r;
+            return __v.is_some ? (true, IrohSys.Take_awiroh_Vec_iroh_endpoint_RelayStatus_ptr(ref __v.value)) : (false, default!);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.awiroh_RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_next((IrohSys.awiroh_RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr*)handle, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    public async global::System.Collections.Generic.IAsyncEnumerator<global::AWIroh.Endpoint.RelayStatus[]> GetAsyncEnumerator(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        if (handle == 0)
+            throw new global::System.InvalidOperationException("This stream has already been read.");
+        try
+        {
+            while (true)
+            {
+                var (has, item) = await Next(cancellationToken);
+                if (!has)
+                    yield break;
+                yield return item;
+            }
+        }
+        finally
+        {
+            Free();
+            global::System.GC.SuppressFinalize(this);
+        }
+    }
+}
+
