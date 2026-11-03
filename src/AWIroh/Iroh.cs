@@ -2550,3 +2550,188 @@ internal sealed unsafe class Watcher_iroh_EndpointAddr : global::AWIroh.WatcherO
     }
 }
 
+internal sealed unsafe class Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr : global::AWIroh.WatcherOps<global::AWIroh.Endpoint.RelayStatus[]>
+{
+    internal static readonly Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr Instance = new();
+
+    internal static global::AWIroh.Watcher<global::AWIroh.Endpoint.RelayStatus[]> Take(ref IrohSys.awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr* p)
+    {
+        var r = new global::AWIroh.Watcher<global::AWIroh.Endpoint.RelayStatus[]>((nint)p, Instance);
+        p = null;
+        return r;
+    }
+
+    internal override global::AWIroh.Endpoint.RelayStatus[] Get(nint h)
+    {
+        var __r = IrohSys.awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_get((IrohSys.awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr*)h);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_iroh_endpoint_RelayStatus_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_iroh_endpoint_RelayStatus_ptr(&__r);
+        }
+    }
+
+    internal override bool Update(nint h)
+    {
+        bool r = IrohSys.awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_update((IrohSys.awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr*)h);
+        IrohSys.CheckPanic();
+        return r;
+    }
+
+    internal override global::AWIroh.Endpoint.RelayStatus[] Peek(nint h)
+    {
+        var __r = IrohSys.awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_peek((IrohSys.awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr*)h);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_iroh_endpoint_RelayStatus_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_iroh_endpoint_RelayStatus_ptr(&__r);
+        }
+    }
+
+    internal override bool IsConnected(nint h)
+    {
+        bool r = IrohSys.awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_is_connected((IrohSys.awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr*)h);
+        IrohSys.CheckPanic();
+        return r;
+    }
+
+    internal override nint Clone(nint h)
+    {
+        var r = IrohSys.awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_clone((IrohSys.awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr*)h);
+        IrohSys.CheckPanic();
+        return (nint)r;
+    }
+
+    internal override global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.RelayStatus[]> Updated(global::AWIroh.Watcher<global::AWIroh.Endpoint.RelayStatus[]> watcher, global::System.Threading.CancellationToken cancellationToken)
+    {
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.RelayStatus[]>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_awiroh_String*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_awiroh_String(ref __v);
+        }, cancellationToken);
+        __op.Keep(watcher);
+        __op.Start(IrohSys.awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_updated((IrohSys.awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr*)watcher.Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    internal override global::System.Collections.Generic.IAsyncEnumerable<global::AWIroh.Endpoint.RelayStatus[]> Stream(nint h)
+    {
+        var __r = IrohSys.awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_stream((IrohSys.awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr*)h);
+        IrohSys.CheckPanic();
+        return global::AWIroh.RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr.Take(ref __r);
+    }
+
+    internal override global::System.Collections.Generic.IAsyncEnumerable<global::AWIroh.Endpoint.RelayStatus[]> StreamUpdatesOnly(nint h)
+    {
+        var __r = IrohSys.awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_stream_updates_only((IrohSys.awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr*)h);
+        IrohSys.CheckPanic();
+        return global::AWIroh.RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr.Take(ref __r);
+    }
+
+    internal override void Free(nint h)
+    {
+        IrohSys.awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr_free((IrohSys.awiroh_Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr*)h);
+    }
+}
+
+internal sealed unsafe class Watcher_awiroh_Option_iroh_unstable_net_report_NetReport : global::AWIroh.WatcherOps<global::AWIroh.UnstableNetReport.NetReport?>
+{
+    internal static readonly Watcher_awiroh_Option_iroh_unstable_net_report_NetReport Instance = new();
+
+    internal static global::AWIroh.Watcher<global::AWIroh.UnstableNetReport.NetReport?> Take(ref IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport* p)
+    {
+        var r = new global::AWIroh.Watcher<global::AWIroh.UnstableNetReport.NetReport?>((nint)p, Instance);
+        p = null;
+        return r;
+    }
+
+    internal override global::AWIroh.UnstableNetReport.NetReport? Get(nint h)
+    {
+        var __r = IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_get((IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport*)h);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Option_iroh_unstable_net_report_NetReport(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Option_iroh_unstable_net_report_NetReport(&__r);
+        }
+    }
+
+    internal override bool Update(nint h)
+    {
+        bool r = IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_update((IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport*)h);
+        IrohSys.CheckPanic();
+        return r;
+    }
+
+    internal override global::AWIroh.UnstableNetReport.NetReport? Peek(nint h)
+    {
+        var __r = IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_peek((IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport*)h);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Option_iroh_unstable_net_report_NetReport(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Option_iroh_unstable_net_report_NetReport(&__r);
+        }
+    }
+
+    internal override bool IsConnected(nint h)
+    {
+        bool r = IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_is_connected((IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport*)h);
+        IrohSys.CheckPanic();
+        return r;
+    }
+
+    internal override nint Clone(nint h)
+    {
+        var r = IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_clone((IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport*)h);
+        IrohSys.CheckPanic();
+        return (nint)r;
+    }
+
+    internal override global::System.Threading.Tasks.Task<global::AWIroh.UnstableNetReport.NetReport?> Updated(global::AWIroh.Watcher<global::AWIroh.UnstableNetReport.NetReport?> watcher, global::System.Threading.CancellationToken cancellationToken)
+    {
+        var __op = new IrohSys.Pending<global::AWIroh.UnstableNetReport.NetReport?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Option_iroh_unstable_net_report_NetReport_awiroh_String*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Option_iroh_unstable_net_report_NetReport_awiroh_String(ref __v);
+        }, cancellationToken);
+        __op.Keep(watcher);
+        __op.Start(IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_updated((IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport*)watcher.Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    internal override global::System.Collections.Generic.IAsyncEnumerable<global::AWIroh.UnstableNetReport.NetReport?> Stream(nint h)
+    {
+        var __r = IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_stream((IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport*)h);
+        IrohSys.CheckPanic();
+        return global::AWIroh.RStream_awiroh_Option_iroh_unstable_net_report_NetReport.Take(ref __r);
+    }
+
+    internal override global::System.Collections.Generic.IAsyncEnumerable<global::AWIroh.UnstableNetReport.NetReport?> StreamUpdatesOnly(nint h)
+    {
+        var __r = IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_stream_updates_only((IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport*)h);
+        IrohSys.CheckPanic();
+        return global::AWIroh.RStream_awiroh_Option_iroh_unstable_net_report_NetReport.Take(ref __r);
+    }
+
+    internal override void Free(nint h)
+    {
+        IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_free((IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport*)h);
+    }
+
+}
+
