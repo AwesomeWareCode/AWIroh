@@ -3055,3 +3055,127 @@ internal sealed class CStream_iroh_address_lookup_Item
     }
 }
 
+internal sealed class RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr : global::System.Collections.Generic.IAsyncEnumerable<global::AWIroh.AddressLookup.Item>
+{
+    private nint handle;
+
+    private unsafe RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr(IrohSys.awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr()
+    {
+        Free();
+    }
+
+    private unsafe void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0)
+            IrohSys.awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_free((IrohSys.awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr*)h);
+    }
+
+    internal static unsafe RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr Take(ref IrohSys.awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr* p)
+    {
+        var r = new RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr(p);
+        p = null;
+        return r;
+    }
+
+    private unsafe global::System.Threading.Tasks.Task<(bool, global::AWIroh.AddressLookup.Item)> Next(global::System.Threading.CancellationToken cancellationToken)
+    {
+        var __op = new IrohSys.Pending<(bool, global::AWIroh.AddressLookup.Item)>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Option_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr*)__r;
+            return __v.is_some ? (true, IrohSys.Take_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr(ref __v.value)) : (false, default!);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_next((IrohSys.awiroh_RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr*)handle, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    public async global::System.Collections.Generic.IAsyncEnumerator<global::AWIroh.AddressLookup.Item> GetAsyncEnumerator(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        if (handle == 0)
+            throw new global::System.InvalidOperationException("This stream has already been read.");
+        try
+        {
+            while (true)
+            {
+                var (has, item) = await Next(cancellationToken);
+                if (!has)
+                    yield break;
+                yield return item;
+            }
+        }
+        finally
+        {
+            Free();
+            global::System.GC.SuppressFinalize(this);
+        }
+    }
+}
+
+internal sealed class RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed : global::System.Collections.Generic.IAsyncEnumerable<global::AWIroh.AddressLookup.Item>
+{
+    private nint handle;
+
+    private unsafe RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed(IrohSys.awiroh_RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed()
+    {
+        Free();
+    }
+
+    private unsafe void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0)
+            IrohSys.awiroh_RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed_free((IrohSys.awiroh_RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed*)h);
+    }
+
+    internal static unsafe RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed Take(ref IrohSys.awiroh_RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed* p)
+    {
+        var r = new RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed(p);
+        p = null;
+        return r;
+    }
+
+    private unsafe global::System.Threading.Tasks.Task<(bool, global::AWIroh.AddressLookup.Item)> Next(global::System.Threading.CancellationToken cancellationToken)
+    {
+        var __op = new IrohSys.Pending<(bool, global::AWIroh.AddressLookup.Item)>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Option_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed*)__r;
+            return __v.is_some ? (true, IrohSys.Take_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed(ref __v.value)) : (false, default!);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.awiroh_RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed_next((IrohSys.awiroh_RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed*)handle, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    public async global::System.Collections.Generic.IAsyncEnumerator<global::AWIroh.AddressLookup.Item> GetAsyncEnumerator(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        if (handle == 0)
+            throw new global::System.InvalidOperationException("This stream has already been read.");
+        try
+        {
+            while (true)
+            {
+                var (has, item) = await Next(cancellationToken);
+                if (!has)
+                    yield break;
+                yield return item;
+            }
+        }
+        finally
+        {
+            Free();
+            global::System.GC.SuppressFinalize(this);
+        }
+    }
+}
+
