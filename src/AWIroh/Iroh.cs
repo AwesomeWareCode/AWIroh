@@ -3303,3 +3303,126 @@ internal sealed class RStream_awiroh_Vec_iroh_endpoint_RelayStatus_ptr : global:
     }
 }
 
+internal sealed class RStream_awiroh_Option_iroh_unstable_net_report_NetReport : global::System.Collections.Generic.IAsyncEnumerable<global::AWIroh.UnstableNetReport.NetReport?>
+{
+    private nint handle;
+
+    private unsafe RStream_awiroh_Option_iroh_unstable_net_report_NetReport(IrohSys.awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~RStream_awiroh_Option_iroh_unstable_net_report_NetReport()
+    {
+        Free();
+    }
+
+    private unsafe void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0)
+            IrohSys.awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport_free((IrohSys.awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport*)h);
+    }
+
+    internal static unsafe RStream_awiroh_Option_iroh_unstable_net_report_NetReport Take(ref IrohSys.awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport* p)
+    {
+        var r = new RStream_awiroh_Option_iroh_unstable_net_report_NetReport(p);
+        p = null;
+        return r;
+    }
+
+    private unsafe global::System.Threading.Tasks.Task<(bool, global::AWIroh.UnstableNetReport.NetReport?)> Next(global::System.Threading.CancellationToken cancellationToken)
+    {
+        var __op = new IrohSys.Pending<(bool, global::AWIroh.UnstableNetReport.NetReport?)>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Option_awiroh_Option_iroh_unstable_net_report_NetReport*)__r;
+            return __v.is_some ? (true, IrohSys.Take_awiroh_Option_iroh_unstable_net_report_NetReport(ref __v.value)) : (false, default!);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport_next((IrohSys.awiroh_RStream_awiroh_Option_iroh_unstable_net_report_NetReport*)handle, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    public async global::System.Collections.Generic.IAsyncEnumerator<global::AWIroh.UnstableNetReport.NetReport?> GetAsyncEnumerator(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        if (handle == 0)
+            throw new global::System.InvalidOperationException("This stream has already been read.");
+        try
+        {
+            while (true)
+            {
+                var (has, item) = await Next(cancellationToken);
+                if (!has)
+                    yield break;
+                yield return item;
+            }
+        }
+        finally
+        {
+            Free();
+            global::System.GC.SuppressFinalize(this);
+        }
+    }
+}
+
+internal sealed class RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError : global::System.Collections.Generic.IAsyncEnumerable<global::System.Net.IPAddress>
+{
+    private nint handle;
+
+    private unsafe RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError(IrohSys.awiroh_RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError()
+    {
+        Free();
+    }
+
+    private unsafe void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0)
+            IrohSys.awiroh_RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError_free((IrohSys.awiroh_RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError*)h);
+    }
+
+    internal static unsafe RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError Take(ref IrohSys.awiroh_RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError* p)
+    {
+        var r = new RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError(p);
+        p = null;
+        return r;
+    }
+
+    private unsafe global::System.Threading.Tasks.Task<(bool, global::System.Net.IPAddress)> Next(global::System.Threading.CancellationToken cancellationToken)
+    {
+        var __op = new IrohSys.Pending<(bool, global::System.Net.IPAddress)>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Option_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError*)__r;
+            return __v.is_some ? (true, IrohSys.Take_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError(ref __v.value)) : (false, default!);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.awiroh_RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError_next((IrohSys.awiroh_RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError*)handle, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    public async global::System.Collections.Generic.IAsyncEnumerator<global::System.Net.IPAddress> GetAsyncEnumerator(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        if (handle == 0)
+            throw new global::System.InvalidOperationException("This stream has already been read.");
+        try
+        {
+            while (true)
+            {
+                var (has, item) = await Next(cancellationToken);
+                if (!has)
+                    yield break;
+                yield return item;
+            }
+        }
+        finally
+        {
+            Free();
+            global::System.GC.SuppressFinalize(this);
+        }
+    }
+}
