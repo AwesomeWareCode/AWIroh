@@ -2733,5 +2733,172 @@ internal sealed unsafe class Watcher_awiroh_Option_iroh_unstable_net_report_NetR
         IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_free((IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport*)h);
     }
 
+    internal global::System.Threading.Tasks.Task<global::AWIroh.UnstableNetReport.NetReport> Initialized(global::AWIroh.Watcher<global::AWIroh.UnstableNetReport.NetReport?> watcher, global::System.Threading.CancellationToken cancellationToken)
+    {
+        var __op = new IrohSys.Pending<global::AWIroh.UnstableNetReport.NetReport>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.iroh_unstable_net_report_NetReport*)__r;
+            return global::AWIroh.UnstableNetReport.NetReport.Take(ref __v);
+        }, cancellationToken);
+        __op.Keep(watcher);
+        __op.Start(IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport_initialized((IrohSys.awiroh_Watcher_awiroh_Option_iroh_unstable_net_report_NetReport*)watcher.Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+}
+
+/// <summary>
+/// A handle to a value that's represented by one or more underlying <c>Watchable</c>s.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A <c>Watcher</c> can get the current value, and will be notified when the value changes. Only the most recent value is accessible, and if the threads with the underlying <c>Watchable</c>s change the value faster than the threads with the <c>Watcher</c> can keep up with, then it'll miss in-between values. When the thread changing the <c>Watchable</c> pauses updating, the <c>Watcher</c> will always end up reporting the most recent state eventually.
+/// </para>
+/// <para>
+/// Watchers can be modified via <c>Watcher.Map</c> to observe a value derived from the original value via a function.
+/// </para>
+/// <para>
+/// Watchers can be combined via <c>Watcher.Or</c> to allow observing multiple values at once and getting an update in case any of the values updates.
+/// </para>
+/// <para>
+/// One of the underlying <c>Watchable</c>s might already be dropped. In that case, the watcher will be "disconnected" and return <c>Err(Disconnected)</c> on some function calls or, when turned into a stream, that stream will end. This property can also be checked with <c>Watcher.IsConnected</c>.
+/// </para>
+/// </remarks>
+public sealed class Watcher<T> : global::System.IDisposable
+{
+    private readonly WatcherOps<T> ops;
+    private nint handle;
+
+    internal Watcher(nint handle, WatcherOps<T> ops)
+    {
+        this.handle = handle;
+        this.ops = ops;
+    }
+
+    ~Watcher()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0)
+            ops.Free(h);
+    }
+
+    internal nint Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(Watcher<T>));
+            return h;
+        }
+    }
+
+    private nint Release()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(Watcher<T>));
+        global::System.GC.SuppressFinalize(this);
+        return h;
+    }
+
+    /// <summary>
+    /// Updates the watcher to the latest value and returns that value.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// If any of the underlying <c>Watchable</c> values have been dropped, then this might return an outdated value for that watchable, specifically, the latest value that was fetched for that watchable, as opposed to the latest value that was set on the watchable before it was dropped.
+    /// </para>
+    /// <para>
+    /// The default implementation for this is simply
+    /// </para>
+    /// <code>
+    /// fn get(&amp;mut self) -&gt; Self::Value {
+    ///     self.update();
+    ///     self.peek().clone()
+    /// }
+    /// </code>
+    /// </remarks>
+    public T Get()
+    {
+        T r = ops.Get(Ptr);
+        global::System.GC.KeepAlive(this);
+        return r;
+    }
+
+    /// <summary>
+    /// Updates the watcher to the latest value and returns whether it changed.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Watchers keep track of the "latest known" value they fetched. This function updates that internal value by looking up the latest value at the <c>Watchable</c>\(s\) that this watcher is linked to.
+    /// </para>
+    /// </remarks>
+    public bool Update()
+    {
+        bool r = ops.Update(Ptr);
+        global::System.GC.KeepAlive(this);
+        return r;
+    }
+
+    /// <summary>
+    /// Returns a reference to the value currently stored in the watcher.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Watchers keep track of the "latest known" value they fetched. Calling this won't update the latest value, unlike <c>Watcher.Get</c> or <c>Watcher.Update</c>.
+    /// </para>
+    /// <para>
+    /// This can be useful if you want to avoid copying out the internal value frequently like what <c>Watcher.Get</c> will end up doing.
+    /// </para>
+    /// </remarks>
+    public T Peek()
+    {
+        T r = ops.Peek(Ptr);
+        global::System.GC.KeepAlive(this);
+        return r;
+    }
+
+    /// <summary>
+    /// Whether this watcher is still connected to all of its underlying <c>Watchable</c>s.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Returns false when any of the underlying watchables has been dropped.
+    /// </para>
+    /// </remarks>
+    public bool IsConnected()
+    {
+        bool r = ops.IsConnected(Ptr);
+        global::System.GC.KeepAlive(this);
+        return r;
+    }
+
+    /// <summary>
+    /// Returns a future completing with <c>Ok(value)</c> once a new value is set, or with <c>Err(Disconnected)</c> if the connected <c>Watchable</c> was dropped.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>Cancel Safety</b>
+    /// </para>
+    /// <para>
+    /// The returned future is cancel-safe.
+    /// </para>
+    /// </remarks>
+    public global::System.Threading.Tasks.Task<T> Updated(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        return ops.Updated(this, cancellationToken);
+    }
+
 }
 
