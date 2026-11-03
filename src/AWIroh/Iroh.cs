@@ -2900,5 +2900,158 @@ public sealed class Watcher<T> : global::System.IDisposable
         return ops.Updated(this, cancellationToken);
     }
 
+    public Watcher<T> Clone()
+    {
+        var r = new Watcher<T>(ops.Clone(Ptr), ops);
+        global::System.GC.KeepAlive(this);
+        return r;
+    }
+
+    /// <summary>
+    /// Returns a stream which will yield the most recent values as items.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The first item of the stream is the current value, so that this stream can be easily used to operate on the most recent value.
+    /// </para>
+    /// <para>
+    /// Note however, that only the last item is stored.  If the stream is not polled when an item is available it can be replaced with another item by the time it is polled.
+    /// </para>
+    /// <para>
+    /// This stream ends once the original <c>Watchable</c> has been dropped.
+    /// </para>
+    /// <para>
+    /// <b>Cancel Safety</b>
+    /// </para>
+    /// <para>
+    /// The returned stream is cancel-safe.
+    /// </para>
+    /// </remarks>
+    public global::System.Collections.Generic.IAsyncEnumerable<T> Stream()
+    {
+        return ops.Stream(Release());
+    }
+
+    /// <summary>
+    /// Returns a stream which will yield the most recent values as items, starting from the next unobserved future value.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This means this stream will only yield values when the watched value changes, the value stored at the time the stream is created is not yielded.
+    /// </para>
+    /// <para>
+    /// Note however, that only the last item is stored.  If the stream is not polled when an item is available it can be replaced with another item by the time it is polled.
+    /// </para>
+    /// <para>
+    /// This stream ends once the original <c>Watchable</c> has been dropped.
+    /// </para>
+    /// <para>
+    /// <b>Cancel Safety</b>
+    /// </para>
+    /// <para>
+    /// The returned stream is cancel-safe.
+    /// </para>
+    /// </remarks>
+    public global::System.Collections.Generic.IAsyncEnumerable<T> StreamUpdatesOnly()
+    {
+        return ops.StreamUpdatesOnly(Release());
+    }
+}
+
+internal abstract class WatcherOps<T>
+{
+    internal abstract T Get(nint h);
+    internal abstract bool Update(nint h);
+    internal abstract T Peek(nint h);
+    internal abstract bool IsConnected(nint h);
+    internal abstract nint Clone(nint h);
+    internal abstract global::System.Threading.Tasks.Task<T> Updated(Watcher<T> watcher, global::System.Threading.CancellationToken cancellationToken);
+    internal abstract global::System.Collections.Generic.IAsyncEnumerable<T> Stream(nint h);
+    internal abstract global::System.Collections.Generic.IAsyncEnumerable<T> StreamUpdatesOnly(nint h);
+    internal abstract void Free(nint h);
+}
+
+public static class WatcherExtensions
+{
+    /// <summary>
+    /// Returns a future completing once the value is set to <c>Some</c> value.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// If the current value is <c>Some</c> value, this future will resolve immediately.
+    /// </para>
+    /// <para>
+    /// This is a utility for the common case of storing an <c>Option</c> inside a <c>Watchable</c>.
+    /// </para>
+    /// <para>
+    /// <b>Cancel Safety</b>
+    /// </para>
+    /// <para>
+    /// The returned future is cancel-safe.
+    /// </para>
+    /// </remarks>
+    public static global::System.Threading.Tasks.Task<global::AWIroh.UnstableNetReport.NetReport> Initialized(this global::AWIroh.Watcher<global::AWIroh.UnstableNetReport.NetReport?> watcher, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        return global::AWIroh.Watcher_awiroh_Option_iroh_unstable_net_report_NetReport.Instance.Initialized(watcher, cancellationToken);
+    }
+}
+
+internal sealed class CStream_iroh_address_lookup_Item
+{
+    private readonly global::System.Threading.CancellationTokenSource cts = new();
+    private readonly global::System.Collections.Generic.IAsyncEnumerator<global::AWIroh.AddressLookup.Item> e;
+
+    public CStream_iroh_address_lookup_Item(global::System.Collections.Generic.IAsyncEnumerable<global::AWIroh.AddressLookup.Item> s)
+    {
+        e = s.GetAsyncEnumerator(cts.Token);
+    }
+
+    internal unsafe IrohSys.awiroh_CStream_iroh_address_lookup_Item_VTable ToSys()
+    {
+        return new IrohSys.awiroh_CStream_iroh_address_lookup_Item_VTable { user = IrohSys.Callbacks.NewUser(this), drop = &Drop, next = &Next };
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static unsafe void Drop(void* user)
+    {
+        var h = global::System.Runtime.InteropServices.GCHandle.FromIntPtr((nint)user);
+        var s = (CStream_iroh_address_lookup_Item)h.Target!;
+        h.Free();
+        try
+        {
+            s.cts.Cancel();
+            _ = s.e.DisposeAsync();
+        }
+        catch (global::System.Exception x)
+        {
+            IrohSys.Callbacks.Report(x);
+        }
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static unsafe void* Next(void* user, void* reply)
+    {
+        nint r = (nint)reply;
+        try
+        {
+            var s = IrohSys.Callbacks.Get<CStream_iroh_address_lookup_Item>(user);
+            return IrohSys.Callbacks.Async<global::AWIroh.AddressLookup.Item?>(r, true, ct => s.MoveNext(), &Ok);
+        }
+        catch (global::System.Exception x)
+        {
+            IrohSys.Callbacks.Fail(r, true, x);
+            return null;
+        }
+    }
+
+    private async global::System.Threading.Tasks.Task<global::AWIroh.AddressLookup.Item?> MoveNext()
+    {
+        return await e.MoveNextAsync() ? e.Current : null;
+    }
+
+    private static unsafe void Ok(nint reply, global::AWIroh.AddressLookup.Item? v)
+    {
+        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, v is null ? null : v.Release(), null);
+    }
 }
 
