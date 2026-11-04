@@ -671,5 +671,179 @@ public sealed unsafe partial class AddressLookupServices : global::System.IDispo
         return global::AWIroh.RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed.Take(ref __r);
     }
 
+    public static unsafe global::AWIroh.AddressLookup.AddressLookupServices Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_address_lookup_AddressLookupServices_default();
+        IrohSys.CheckPanic();
+        return global::AWIroh.AddressLookup.AddressLookupServices.Take(ref __r);
+    }
+
+    public unsafe global::AWIroh.AddressLookup.AddressLookupServices Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_address_lookup_AddressLookupServices_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.AddressLookup.AddressLookupServices.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// Labels identifying an address lookup service by its provenance string, see <c>Item.Provenance</c>.
+/// </summary>
+public sealed unsafe partial record ServiceLabels
+{
+    /// <summary>
+    /// Provenance string of the service.
+    /// </summary>
+    public required string Service { get; init; }
+
+    internal static global::AWIroh.AddressLookup.ServiceLabels Take(ref IrohSys.iroh_address_lookup_ServiceLabels s)
+    {
+        return new global::AWIroh.AddressLookup.ServiceLabels
+        {
+            Service = IrohSys.ToManagedString(s.service),
+        };
+    }
+
+    internal IrohSys.iroh_address_lookup_ServiceLabels ToSys(IrohSys.Arena a)
+    {
+        var r = new IrohSys.iroh_address_lookup_ServiceLabels
+        {
+            service = a.String(Service),
+        };
+        return r;
+    }
+
+    /// <summary>
+    /// Creates labels for the given service provenance.
+    /// </summary>
+    public static unsafe global::AWIroh.AddressLookup.ServiceLabels New(string @service)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_service = __a.String(@service);
+        var __r = IrohSys.iroh_address_lookup_ServiceLabels_new(&__a_service);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.AddressLookup.ServiceLabels.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_address_lookup_ServiceLabels(&__r);
+        }
+    }
+}
+
+public unsafe partial struct ParseError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        UnexpectedFormat = IrohSys.iroh_address_lookup_ParseError_Tag.UnexpectedFormat,
+        AttrFromString = IrohSys.iroh_address_lookup_ParseError_Tag.AttrFromString,
+        NumLabels = IrohSys.iroh_address_lookup_ParseError_Tag.NumLabels,
+        Utf8 = IrohSys.iroh_address_lookup_ParseError_Tag.Utf8,
+        NotAnIrohRecord = IrohSys.iroh_address_lookup_ParseError_Tag.NotAnIrohRecord,
+        DecodingError = IrohSys.iroh_address_lookup_ParseError_Tag.DecodingError,
+    }
+
+    public struct UnexpectedFormatBody
+    {
+        public string S;
+    }
+
+    public struct AttrFromStringBody
+    {
+        public string Key;
+    }
+
+    public struct NumLabelsBody
+    {
+        public nuint NumLabels;
+    }
+
+    public struct Utf8Body
+    {
+        public string Source;
+    }
+
+    public struct NotAnIrohRecordBody
+    {
+        public string Label;
+    }
+
+    public struct DecodingErrorBody
+    {
+        public global::AWIroh.KeyParsingError Source;
+    }
+
+    public Kind Tag;
+
+    public UnexpectedFormatBody UnexpectedFormat;
+
+    public AttrFromStringBody AttrFromString;
+
+    public NumLabelsBody NumLabels;
+
+    public Utf8Body Utf8;
+
+    public NotAnIrohRecordBody NotAnIrohRecord;
+
+    public DecodingErrorBody DecodingError;
+
+    internal static global::AWIroh.AddressLookup.ParseError Take(ref IrohSys.iroh_address_lookup_ParseError s)
+    {
+        var r = new global::AWIroh.AddressLookup.ParseError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_address_lookup_ParseError_Tag.UnexpectedFormat:
+                r.UnexpectedFormat.S = IrohSys.ToManagedString(s.u.UnexpectedFormat.s);
+                break;
+            case IrohSys.iroh_address_lookup_ParseError_Tag.AttrFromString:
+                r.AttrFromString.Key = IrohSys.ToManagedString(s.u.AttrFromString.key);
+                break;
+            case IrohSys.iroh_address_lookup_ParseError_Tag.NumLabels:
+                r.NumLabels.NumLabels = s.u.NumLabels.num_labels;
+                break;
+            case IrohSys.iroh_address_lookup_ParseError_Tag.Utf8:
+                r.Utf8.Source = IrohSys.ToManagedString(s.u.Utf8.source);
+                break;
+            case IrohSys.iroh_address_lookup_ParseError_Tag.NotAnIrohRecord:
+                r.NotAnIrohRecord.Label = IrohSys.ToManagedString(s.u.NotAnIrohRecord.label);
+                break;
+            case IrohSys.iroh_address_lookup_ParseError_Tag.DecodingError:
+                r.DecodingError.Source = new global::AWIroh.KeyParsingError(s.u.DecodingError.source);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_address_lookup_ParseError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_address_lookup_ParseError { tag = (IrohSys.iroh_address_lookup_ParseError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.UnexpectedFormat:
+                s.u.UnexpectedFormat.s = a.String(UnexpectedFormat.S);
+                break;
+            case Kind.AttrFromString:
+                s.u.AttrFromString.key = a.String(AttrFromString.Key);
+                break;
+            case Kind.NumLabels:
+                s.u.NumLabels.num_labels = NumLabels.NumLabels;
+                break;
+            case Kind.Utf8:
+                s.u.Utf8.source = a.String(Utf8.Source);
+                break;
+            case Kind.NotAnIrohRecord:
+                s.u.NotAnIrohRecord.label = a.String(NotAnIrohRecord.Label);
+                break;
+            case Kind.DecodingError:
+                s.u.DecodingError.source = DecodingError.Source.inner;
+                break;
+        }
+        return s;
+    }
+
 }
 
