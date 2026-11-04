@@ -360,5 +360,87 @@ public sealed unsafe partial class Item : global::System.IDisposable, global::Sy
         return !(left == right);
     }
 
+    public override int GetHashCode()
+    {
+        return 0;
+    }
+}
+
+/// <summary>
+/// Registry for address lookup services for an <see cref="AWIroh.Endpoint.Endpoint"/>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The endpoint will use this registry both for publishing its own <see cref="AWIroh.EndpointInfo.EndpointInfo"/> and for resolving addresses of remote endpoints.
+/// </para>
+/// <para>
+/// See <c>AddressLookup</c> and <c>resolve</c> for details.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class AddressLookupServices : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal AddressLookupServices(IrohSys.iroh_address_lookup_AddressLookupServices* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~AddressLookupServices()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_address_lookup_AddressLookupServices_free((IrohSys.iroh_address_lookup_AddressLookupServices*)h);
+    }
+
+    internal IrohSys.iroh_address_lookup_AddressLookupServices* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(AddressLookupServices));
+            return (IrohSys.iroh_address_lookup_AddressLookupServices*)h;
+        }
+    }
+
+    internal IrohSys.iroh_address_lookup_AddressLookupServices* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This AddressLookupServices is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(AddressLookupServices));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_address_lookup_AddressLookupServices*)h;
+    }
+
+    internal static global::AWIroh.AddressLookup.AddressLookupServices Take(ref IrohSys.iroh_address_lookup_AddressLookupServices* p)
+    {
+        var r = new global::AWIroh.AddressLookup.AddressLookupServices(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.AddressLookup.AddressLookupServices Borrow(IrohSys.iroh_address_lookup_AddressLookupServices* p)
+    {
+        var r = new global::AWIroh.AddressLookup.AddressLookupServices(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
 }
 
