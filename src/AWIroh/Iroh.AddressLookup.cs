@@ -845,5 +845,183 @@ public unsafe partial struct ParseError : global::AWIroh.IIrohError
         return s;
     }
 
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.UnexpectedFormat:
+                return $"Expected format `key=value`, received `{UnexpectedFormat.S}`";
+            case Kind.AttrFromString:
+                return $"Could not convert key to Attr";
+            case Kind.NumLabels:
+                return $"Expected 2 labels, received {NumLabels.NumLabels}";
+            case Kind.Utf8:
+                return $"Could not parse labels";
+            case Kind.NotAnIrohRecord:
+                return $"Record is not an `iroh` record, expected `_iroh`, got `{NotAnIrohRecord.Label}`";
+            case Kind.DecodingError:
+                return DecodingError.Source.ToString()!;
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.Utf8:
+                return new global::AWIroh.IrohException(Utf8.Source);
+            case Kind.DecodingError:
+                return global::AWIroh.IrohException.From(DecodingError.Source);
+        }
+        return null;
+    }
+}
+
+/// <summary>
+/// <c>AddressLookupBuilder</c> errors
+/// </summary>
+public unsafe partial struct AddressLookupBuilderError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        User = IrohSys.iroh_address_lookup_AddressLookupBuilderError_Tag.User,
+        EndpointClosed = IrohSys.iroh_address_lookup_AddressLookupBuilderError_Tag.EndpointClosed,
+    }
+
+    public struct UserBody
+    {
+        public string Provenance;
+
+        public string Source;
+    }
+
+    public struct EndpointClosedBody
+    {
+        public global::AWIroh.Endpoint.EndpointError Source;
+    }
+
+    public Kind Tag;
+
+    public UserBody User;
+
+    public EndpointClosedBody EndpointClosed;
+
+    internal static global::AWIroh.AddressLookup.AddressLookupBuilderError Take(ref IrohSys.iroh_address_lookup_AddressLookupBuilderError s)
+    {
+        var r = new global::AWIroh.AddressLookup.AddressLookupBuilderError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_address_lookup_AddressLookupBuilderError_Tag.User:
+                r.User.Provenance = IrohSys.ToManagedString(s.u.User.provenance);
+                r.User.Source = IrohSys.ToManagedString(s.u.User.source);
+                break;
+            case IrohSys.iroh_address_lookup_AddressLookupBuilderError_Tag.EndpointClosed:
+                r.EndpointClosed.Source = new global::AWIroh.Endpoint.EndpointError(s.u.EndpointClosed.source);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_address_lookup_AddressLookupBuilderError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_address_lookup_AddressLookupBuilderError { tag = (IrohSys.iroh_address_lookup_AddressLookupBuilderError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.User:
+                s.u.User.provenance = a.String(User.Provenance);
+                s.u.User.source = a.String(User.Source);
+                break;
+            case Kind.EndpointClosed:
+                s.u.EndpointClosed.source = EndpointClosed.Source.inner;
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.User:
+                return $"Service '{User.Provenance}' error";
+            case Kind.EndpointClosed:
+                return EndpointClosed.Source.ToString()!;
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.User:
+                return new global::AWIroh.IrohException(User.Source);
+            case Kind.EndpointClosed:
+                return global::AWIroh.IrohException.From(EndpointClosed.Source);
+        }
+        return null;
+    }
+}
+
+/// <summary>
+/// <c>AddressLookup</c> errors
+/// </summary>
+public unsafe partial struct AddressLookupFailed : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        NoServiceConfigured = IrohSys.iroh_address_lookup_AddressLookupFailed_Tag.NoServiceConfigured,
+        NoResults = IrohSys.iroh_address_lookup_AddressLookupFailed_Tag.NoResults,
+    }
+
+    public struct NoResultsBody
+    {
+        public global::AWIroh.AddressLookup.Error[] Errors;
+    }
+
+    public Kind Tag;
+
+    public NoResultsBody NoResults;
+
+    internal static global::AWIroh.AddressLookup.AddressLookupFailed Take(ref IrohSys.iroh_address_lookup_AddressLookupFailed s)
+    {
+        var r = new global::AWIroh.AddressLookup.AddressLookupFailed { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_address_lookup_AddressLookupFailed_Tag.NoResults:
+                r.NoResults.Errors = IrohSys.Take_awiroh_Vec_iroh_address_lookup_Error_ptr(ref s.u.NoResults.errors);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_address_lookup_AddressLookupFailed ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_address_lookup_AddressLookupFailed { tag = (IrohSys.iroh_address_lookup_AddressLookupFailed_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.NoResults:
+                s.u.NoResults.errors = IrohSys.ToSys_awiroh_Vec_iroh_address_lookup_Error_ptr(NoResults.Errors, a);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.NoServiceConfigured:
+                return $"No address lookup configured";
+            case Kind.NoResults:
+                return $"All address lookup services failed or produced no results";
+            default:
+                return Tag.ToString();
+        }
+    }
+
 }
 
