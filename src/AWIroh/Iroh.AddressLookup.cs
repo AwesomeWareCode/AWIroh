@@ -442,5 +442,234 @@ public sealed unsafe partial class AddressLookupServices : global::System.IDispo
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Sets the address filter applied before publishing to any service.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// When set, all address data is filtered once before being distributed to the individual address lookup services. This ensures consistent filtering regardless of how many services are configured.
+    /// </para>
+    /// </remarks>
+    public unsafe void SetAddrFilter(global::AWIroh.EndpointInfo.AddrFilter @filter)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_address_lookup_AddressLookupServices_set_addr_filter(Ptr, @filter.Release());
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Adds an <c>AddressLookup</c> service.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// If there is historical Address Lookup data, it will be published immediately on this service.
+    /// </para>
+    /// </remarks>
+    public unsafe void Add(global::AWIroh.AddressLookup.AddressLookupAdapter @service)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_service = @service.ToSys();
+        IrohSys.iroh_address_lookup_AddressLookupServices_add_AddressLookupAdapter(Ptr, &__a_service);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Adds an <c>AddressLookup</c> service.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// If there is historical Address Lookup data, it will be published immediately on this service.
+    /// </para>
+    /// </remarks>
+    public unsafe void Add(global::AWIroh.AddressLookup.Dns.DnsAddressLookup @service)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_address_lookup_AddressLookupServices_add_DnsAddressLookup(Ptr, @service.Release());
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Adds an <c>AddressLookup</c> service.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// If there is historical Address Lookup data, it will be published immediately on this service.
+    /// </para>
+    /// </remarks>
+    public unsafe void Add(global::AWIroh.AddressLookup.Memory.MemoryLookup @service)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_address_lookup_AddressLookupServices_add_MemoryLookup(Ptr, @service.Release());
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Adds an <c>AddressLookup</c> service.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// If there is historical Address Lookup data, it will be published immediately on this service.
+    /// </para>
+    /// </remarks>
+    public unsafe void Add(global::AWIroh.AddressLookup.Pkarr.PkarrPublisher @service)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_address_lookup_AddressLookupServices_add_PkarrPublisher(Ptr, @service.Release());
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Adds an <c>AddressLookup</c> service.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// If there is historical Address Lookup data, it will be published immediately on this service.
+    /// </para>
+    /// </remarks>
+    public unsafe void Add(global::AWIroh.AddressLookup.Pkarr.PkarrResolver @service)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_address_lookup_AddressLookupServices_add_PkarrResolver(Ptr, @service.Release());
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Adds an already <c>Box</c>ed <c>AddressLookup</c> service.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// If there is historical Address Lookup data, it will be published immediately on this service.
+    /// </para>
+    /// </remarks>
+    public unsafe void AddBoxed(global::AWIroh.AddressLookup.AddressLookupAdapter @service)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_service = @service.ToSys();
+        IrohSys.iroh_address_lookup_AddressLookupServices_add_boxed_AddressLookupAdapter(Ptr, &__a_service);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Adds an already <c>Box</c>ed <c>AddressLookup</c> service.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// If there is historical Address Lookup data, it will be published immediately on this service.
+    /// </para>
+    /// </remarks>
+    public unsafe void AddBoxed(global::AWIroh.AddressLookup.Dns.DnsAddressLookup @service)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_address_lookup_AddressLookupServices_add_boxed_DnsAddressLookup(Ptr, @service.Release());
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Adds an already <c>Box</c>ed <c>AddressLookup</c> service.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// If there is historical Address Lookup data, it will be published immediately on this service.
+    /// </para>
+    /// </remarks>
+    public unsafe void AddBoxed(global::AWIroh.AddressLookup.Memory.MemoryLookup @service)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_address_lookup_AddressLookupServices_add_boxed_MemoryLookup(Ptr, @service.Release());
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Adds an already <c>Box</c>ed <c>AddressLookup</c> service.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// If there is historical Address Lookup data, it will be published immediately on this service.
+    /// </para>
+    /// </remarks>
+    public unsafe void AddBoxed(global::AWIroh.AddressLookup.Pkarr.PkarrPublisher @service)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_address_lookup_AddressLookupServices_add_boxed_PkarrPublisher(Ptr, @service.Release());
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Adds an already <c>Box</c>ed <c>AddressLookup</c> service.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// If there is historical Address Lookup data, it will be published immediately on this service.
+    /// </para>
+    /// </remarks>
+    public unsafe void AddBoxed(global::AWIroh.AddressLookup.Pkarr.PkarrResolver @service)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_address_lookup_AddressLookupServices_add_boxed_PkarrResolver(Ptr, @service.Release());
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Are there any services configured?
+    /// </summary>
+    public unsafe bool IsEmpty()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_address_lookup_AddressLookupServices_is_empty(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Returns the number of services configured.
+    /// </summary>
+    public unsafe nuint Len()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_address_lookup_AddressLookupServices_len(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Removes all configured services.
+    /// </summary>
+    public unsafe void Clear()
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_address_lookup_AddressLookupServices_clear(Ptr);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Resolves the addressing information for an <c>EndpointId</c> across all configured services.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// All services are queried concurrently and their results are merged into a single stream. Each <see cref="AWIroh.AddressLookup.Item"/> is yielded as <c>Ok(Ok(item))</c> as soon as it is produced, allowing the caller to act on the first usable address while slower services are still working.
+    /// </para>
+    /// <para>
+    /// Errors from individual services are yielded inline as <c>Ok(Err(error))</c> and do not terminate the stream: a single failing service must not hide results from others still in flight. Inline errors are also buffered; if all services finish without yielding any <see cref="AWIroh.AddressLookup.Item"/>, the stream ends with a single <c>AddressLookupFailed.NoResults</c> carrying the buffered errors. If at least one <see cref="AWIroh.AddressLookup.Item"/> was yielded, buffered errors are discarded and the stream ends with <c>None</c>.
+    /// </para>
+    /// <para>
+    /// If no services are configured, the stream yields a single <c>AddressLookupFailed.NoServiceConfigured</c> error and then ends.
+    /// </para>
+    /// <para>
+    /// Dropping the returned stream signals all underlying services to stop any pending work, as documented on <c>AddressLookup.Resolve</c>.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Collections.Generic.IAsyncEnumerable<global::AWIroh.AddressLookup.Item> Resolve(global::AWIroh.PublicKey @endpoint_id)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_address_lookup_AddressLookupServices_resolve(Ptr, @endpoint_id.inner);
+        IrohSys.CheckPanic();
+        return global::AWIroh.RStream_awiroh_Result_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr_iroh_address_lookup_AddressLookupFailed.Take(ref __r);
+    }
+
 }
 
