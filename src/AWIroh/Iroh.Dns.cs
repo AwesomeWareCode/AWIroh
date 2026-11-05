@@ -357,5 +357,186 @@ public sealed unsafe partial class NameserverConfig : global::System.IDisposable
         global::System.GC.SuppressFinalize(this);
     }
 
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_dns_NameserverConfig_free((IrohSys.iroh_dns_NameserverConfig*)h);
+    }
+
+    internal IrohSys.iroh_dns_NameserverConfig* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(NameserverConfig));
+            return (IrohSys.iroh_dns_NameserverConfig*)h;
+        }
+    }
+
+    internal IrohSys.iroh_dns_NameserverConfig* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This NameserverConfig is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(NameserverConfig));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_dns_NameserverConfig*)h;
+    }
+
+    internal static global::AWIroh.Dns.NameserverConfig Take(ref IrohSys.iroh_dns_NameserverConfig* p)
+    {
+        var r = new global::AWIroh.Dns.NameserverConfig(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Dns.NameserverConfig Borrow(IrohSys.iroh_dns_NameserverConfig* p)
+    {
+        var r = new global::AWIroh.Dns.NameserverConfig(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Creates a new nameserver config for DNS over UDP (Do53).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This nameserver will be using DNS over UDP on port 53, see <c>WithPort</c> to further customise this nameserver.
+    /// </para>
+    /// </remarks>
+    public static unsafe global::AWIroh.Dns.NameserverConfig Udp(global::System.Net.IPAddress @addr)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_dns_NameserverConfig_udp(IrohSys.FromIPAddress(@addr));
+        IrohSys.CheckPanic();
+        return global::AWIroh.Dns.NameserverConfig.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Creates a new nameserver config for DNS over TCP (Do53).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This nameserver will be using DNS over TCP on port 53, see <c>WithPort</c> to further customise this nameserver.
+    /// </para>
+    /// </remarks>
+    public static unsafe global::AWIroh.Dns.NameserverConfig Tcp(global::System.Net.IPAddress @addr)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_dns_NameserverConfig_tcp(IrohSys.FromIPAddress(@addr));
+        IrohSys.CheckPanic();
+        return global::AWIroh.Dns.NameserverConfig.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Creates a new nameserver config for DNS over TLS (DoT).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This nameserver will be using DNS over TLS on port 853, see <c>WithPort</c> and <c>WithTlsServerName</c> to further customise this nameserver.
+    /// </para>
+    /// </remarks>
+    public static unsafe global::AWIroh.Dns.NameserverConfig Tls(global::System.Net.IPAddress @addr)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_dns_NameserverConfig_tls(IrohSys.FromIPAddress(@addr));
+        IrohSys.CheckPanic();
+        return global::AWIroh.Dns.NameserverConfig.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Creates a new nameserver config for DNS over HTTPS (DoH).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This nameserver will be using DNS over HTTPS on port 443, see <c>WithPort</c> and <c>WithTlsServerName</c> to further customise this nameserver.
+    /// </para>
+    /// </remarks>
+    public static unsafe global::AWIroh.Dns.NameserverConfig Https(global::System.Net.IPAddress @addr)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_dns_NameserverConfig_https(IrohSys.FromIPAddress(@addr));
+        IrohSys.CheckPanic();
+        return global::AWIroh.Dns.NameserverConfig.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Sets the port for the nameserver.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>Returns</b>
+    /// </para>
+    /// <para>
+    /// A new instance is returned, this struct is essentially a builder for itself.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Dns.NameserverConfig WithPort(ushort @port)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_dns_NameserverConfig_with_port(Release(), @port);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Dns.NameserverConfig.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Sets the TLS server name for the nameserver.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Nameservers are always connected to via IP address. However for the protocols running over TLS (DoT &amp; DoH), the server certificate may use a server name rather than IP address. When enabled the TLS <c>ClientHello</c> will use this server name in the SNI.
+    /// </para>
+    /// <para>
+    /// <b>Returns</b>
+    /// </para>
+    /// <para>
+    /// A new instance is returned, this struct is essentially a builder for itself.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Dns.NameserverConfig WithTlsServerName(string @server_name)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_server_name = __a.String(@server_name);
+        var __r = IrohSys.iroh_dns_NameserverConfig_with_tls_server_name(Release(), &__a_server_name);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Dns.NameserverConfig.Take(ref __r);
+    }
+
+    public unsafe global::AWIroh.Dns.NameserverConfig Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_dns_NameserverConfig_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Dns.NameserverConfig.Take(ref __r);
+    }
+
+    public bool Equals(global::AWIroh.Dns.NameserverConfig? other)
+    {
+        return other is not null && EqualsCore(other);
+    }
+
+    private unsafe bool EqualsCore(global::AWIroh.Dns.NameserverConfig @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_dns_NameserverConfig_eq(Ptr, __a.Keep(@other).Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is global::AWIroh.Dns.NameserverConfig other && Equals(other);
+    }
+
 }
 
