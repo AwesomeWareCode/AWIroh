@@ -1023,5 +1023,159 @@ public unsafe partial struct AddressLookupFailed : global::AWIroh.IIrohError
         }
     }
 
+    public readonly global::System.Exception? ToInnerException()
+    {
+        return null;
+    }
+}
+
+/// <summary>
+/// AddressLookup system for <see cref="AWIroh.Endpoint.Endpoint"/>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// This trait defines publishing and resolving addressing information for a <c>EndpointId</c>. This enables connecting to other endpoints with only knowing the <c>EndpointId</c>, by using this <c>AddressLookup</c> system to look up the actual addressing information.  It is common for implementations to require each endpoint to publish their own information before it can be looked up by other endpoints.
+/// </para>
+/// <para>
+/// The published addressing information can include both a <see cref="AWIroh.RelayUrl"/> and/or direct addresses. See <see cref="AWIroh.EndpointInfo.EndpointData"/> for details.
+/// </para>
+/// <para>
+/// To allow for Address Lookup, the <see cref="AWIroh.Endpoint.Endpoint"/> will call <c>publish</c> whenever Address Lookup information changes. If an Address Lookup mechanism requires a periodic refresh, it should start its own task.
+/// </para>
+/// </remarks>
+public interface AddressLookup
+{
+    /// <summary>
+    /// Publishes the given <see cref="AWIroh.EndpointInfo.EndpointData"/> to the Address Lookup mechanism.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This is fire and forget, since the <see cref="AWIroh.Endpoint.Endpoint"/> can not wait for successful publishing. If publishing is async, the implementation should start its own task.
+    /// </para>
+    /// <para>
+    /// This will be called from a tokio task, so it is safe to spawn new tasks. These tasks will be run on the runtime of the <see cref="AWIroh.Endpoint.Endpoint"/>.
+    /// </para>
+    /// </remarks>
+    void Publish(global::AWIroh.EndpointInfo.EndpointData @data) => global::AWIroh.AddressLookup.AddressLookupAdapter.DefaultPublish(@data);
+
+    /// <summary>
+    /// Resolves the <see cref="AWIroh.AddressLookup.Item"/> for the given <c>EndpointId</c>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Once the returned <c>BoxStream</c> is dropped, the service should stop any pending work.
+    /// </para>
+    /// </remarks>
+    global::System.Collections.Generic.IAsyncEnumerable<global::AWIroh.AddressLookup.Item>? Resolve(global::AWIroh.PublicKey @endpoint_id) => global::AWIroh.AddressLookup.AddressLookupAdapter.DefaultResolve(@endpoint_id);
+}
+
+public sealed unsafe class AddressLookupAdapter
+{
+    public AddressLookupAdapter(global::AWIroh.AddressLookup.AddressLookup implementation)
+    {
+        Implementation = implementation ?? throw new global::System.ArgumentNullException(nameof(implementation));
+    }
+
+    public global::AWIroh.AddressLookup.AddressLookup Implementation { get; }
+
+    internal IrohSys.iroh_address_lookup_AddressLookup_VTable ToSys()
+    {
+        return new IrohSys.iroh_address_lookup_AddressLookup_VTable
+        {
+            user = IrohSys.Callbacks.NewUser(Implementation),
+            drop = &IrohSys.Callbacks.Drop,
+            publish = &Cb_Publish,
+            resolve = &Cb_Resolve,
+        };
+    }
+
+    public static unsafe void DefaultPublish(global::AWIroh.EndpointInfo.EndpointData @_data)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_address_lookup_AddressLookup_default_publish(__a.Keep(@_data).Ptr);
+        IrohSys.CheckPanic();
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_Publish(void* user, IrohSys.iroh_endpoint_info_EndpointData** data, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.AddressLookup.AddressLookup>(user);
+            ref var __data_raw = ref *data;
+            var __data = global::AWIroh.EndpointInfo.EndpointData.Take(ref __data_raw);
+            return IrohSys.Callbacks.Sync(__reply, false, () => __impl.Publish(__data));
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    public static unsafe global::System.Collections.Generic.IAsyncEnumerable<global::AWIroh.AddressLookup.Item>? DefaultResolve(global::AWIroh.PublicKey @_endpoint_id)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_address_lookup_AddressLookup_default_resolve(@_endpoint_id.inner);
+        IrohSys.CheckPanic();
+        return (__r == null ? null : global::AWIroh.RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr.Take(ref __r));
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_Resolve(void* user, IrohSys.iroh_PublicKey* endpoint_id, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.AddressLookup.AddressLookup>(user);
+            ref var __endpoint_id_raw = ref *endpoint_id;
+            var __endpoint_id = new global::AWIroh.PublicKey(__endpoint_id_raw);
+            return IrohSys.Callbacks.Sync<global::System.Collections.Generic.IAsyncEnumerable<global::AWIroh.AddressLookup.Item>?>(__reply, false, () => __impl.Resolve(__endpoint_id), &Ok_Resolve);
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    private static void Ok_Resolve(nint reply, global::System.Collections.Generic.IAsyncEnumerable<global::AWIroh.AddressLookup.Item>? v)
+    {
+        if (v is null)
+        {
+            IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, null, null);
+            return;
+        }
+        var __vt = new global::AWIroh.CStream_iroh_address_lookup_Item(v).ToSys();
+        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, &__vt, null);
+    }
+}
+
+/// <summary>
+/// Trait for structs that can be converted into <c>AddressLookup</c>s.
+/// </summary>
+/// <remarks>
+/// <para>
+/// This trait is implemented on builders for Address Lookup's. Any type that implements this trait can be added as a Address Lookup in <see cref="AWIroh.Endpoint.Builder">Builder::address_lookup</see>.
+/// </para>
+/// <para>
+/// Any type that implements <c>AddressLookup</c> also implements <c>AddressLookupBuilder</c>.
+/// </para>
+/// <para>
+/// Iroh uses this trait to allow configuring the set of address lookup services on the endpoint builder, while also providing them access to information about the endpoint to <c>AddressLookupBuilder.IntoAddressLookup</c>.
+/// </para>
+/// </remarks>
+public interface AddressLookupBuilder
+{
+    /// <summary>
+    /// Turns this builder into a ready-to-use <c>AddressLookup</c>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// If an error is returned, building the endpoint will fail with this error.
+    /// </para>
+    /// </remarks>
+    global::AWIroh.AddressLookup.AddressLookup IntoAddressLookup(global::AWIroh.Endpoint.Endpoint @endpoint);
 }
 
