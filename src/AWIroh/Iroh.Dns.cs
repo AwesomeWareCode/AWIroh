@@ -538,5 +538,103 @@ public sealed unsafe partial class NameserverConfig : global::System.IDisposable
         return obj is global::AWIroh.Dns.NameserverConfig other && Equals(other);
     }
 
+    public static bool operator ==(global::AWIroh.Dns.NameserverConfig? left, global::AWIroh.Dns.NameserverConfig? right)
+    {
+        return left is null ? right is null : right is not null && left.Equals(right);
+    }
+
+    public static bool operator !=(global::AWIroh.Dns.NameserverConfig? left, global::AWIroh.Dns.NameserverConfig? right)
+    {
+        return !(left == right);
+    }
+
+    public override int GetHashCode()
+    {
+        return 0;
+    }
+}
+
+/// <summary>
+/// The DNS resolver used throughout <c>iroh</c>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// By default, we use a built-in resolver that reads the system's DNS configuration. The nameservers can be customized by constructing the resolver with <c>builder</c>. Alternatively, you can create a fully custom DNS resolver by implementing the <c>Resolver</c> trait and creating the resolver with <c>custom</c>.
+/// </para>
+/// <para>
+/// <b>Usage on Android</b>
+/// </para>
+/// <para>
+/// The system-defaults reader uses JNI through <see href="https://docs.rs/ndk-context">ndk_context</see>, which must be initialized with a <c>JavaVM</c> and <c>Application</c> context before the resolver is constructed. Glue crates like ndk-glue and android-activity do this before <c>main</c>. Apps that don't use either should call <c>install_android_jni_context</c> once at startup, see docs there for details.
+/// </para>
+/// <para>
+/// If <c>ndk_context</c> is not initialized, fetching the system config on Android will fail and the resolver will use the fallback nameservers instead, subject to the configured <see cref="AWIroh.Dns.FallbackMode"/>. Due to how things are implemented in <c>ndk_context</c>, detecting the failure relies on unwinding a panic. If your app uses <c>panic = "abort"</c> in its compilation profile, this doesn't work, so in that case your app will panic if no JNI context is initialized. Therefore, either make sure that the JNI context is installed, or don't use <c>panic = "abort"</c>.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class DnsResolver : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal DnsResolver(IrohSys.iroh_dns_DnsResolver* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~DnsResolver()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_dns_DnsResolver_free((IrohSys.iroh_dns_DnsResolver*)h);
+    }
+
+    internal IrohSys.iroh_dns_DnsResolver* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(DnsResolver));
+            return (IrohSys.iroh_dns_DnsResolver*)h;
+        }
+    }
+
+    internal IrohSys.iroh_dns_DnsResolver* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This DnsResolver is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(DnsResolver));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_dns_DnsResolver*)h;
+    }
+
+    internal static global::AWIroh.Dns.DnsResolver Take(ref IrohSys.iroh_dns_DnsResolver* p)
+    {
+        var r = new global::AWIroh.Dns.DnsResolver(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Dns.DnsResolver Borrow(IrohSys.iroh_dns_DnsResolver* p)
+    {
+        var r = new global::AWIroh.Dns.DnsResolver(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
 }
 
