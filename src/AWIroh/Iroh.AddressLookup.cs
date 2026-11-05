@@ -1179,3 +1179,46 @@ public interface AddressLookupBuilder
     global::AWIroh.AddressLookup.AddressLookup IntoAddressLookup(global::AWIroh.Endpoint.Endpoint @endpoint);
 }
 
+public sealed unsafe class AddressLookupBuilderAdapter
+{
+    public AddressLookupBuilderAdapter(global::AWIroh.AddressLookup.AddressLookupBuilder implementation)
+    {
+        Implementation = implementation ?? throw new global::System.ArgumentNullException(nameof(implementation));
+    }
+
+    public global::AWIroh.AddressLookup.AddressLookupBuilder Implementation { get; }
+
+    internal IrohSys.iroh_address_lookup_AddressLookupBuilder_VTable ToSys()
+    {
+        return new IrohSys.iroh_address_lookup_AddressLookupBuilder_VTable
+        {
+            user = IrohSys.Callbacks.NewUser(Implementation),
+            drop = &IrohSys.Callbacks.Drop,
+            into_address_lookup = &Cb_IntoAddressLookup,
+        };
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_IntoAddressLookup(void* user, IrohSys.iroh_endpoint_Endpoint** endpoint, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.AddressLookup.AddressLookupBuilder>(user);
+            ref var __endpoint_raw = ref *endpoint;
+            var __endpoint = global::AWIroh.Endpoint.Endpoint.Take(ref __endpoint_raw);
+            return IrohSys.Callbacks.Sync<global::AWIroh.AddressLookup.AddressLookup>(__reply, true, () => __impl.IntoAddressLookup(__endpoint), &Ok_IntoAddressLookup);
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, true, __e);
+            return null;
+        }
+    }
+
+    private static void Ok_IntoAddressLookup(nint reply, global::AWIroh.AddressLookup.AddressLookup v)
+    {
+        var __vt = new global::AWIroh.AddressLookup.AddressLookupAdapter(v).ToSys();
+        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, &__vt, null);
+    }
+}
