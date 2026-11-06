@@ -942,5 +942,156 @@ public sealed unsafe partial class DnsResolver : global::System.IDisposable
         return __op.Task;
     }
 
+    public unsafe global::AWIroh.Dns.DnsResolver Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_dns_DnsResolver_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Dns.DnsResolver.Take(ref __r);
+    }
+
+    public static unsafe global::AWIroh.Dns.DnsResolver Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_dns_DnsResolver_default();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Dns.DnsResolver.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// Record data for a TXT record.
+/// </summary>
+/// <remarks>
+/// <para>
+/// This contains a list of character strings, as defined in <see href="https://datatracker.ietf.org/doc/html/rfc1035#section-3.3.14">RFC 1035 Section 3.3.14</see>.
+/// </para>
+/// <para>
+/// <see cref="AWIroh.Dns.TxtRecordData"/> implements <c>fmt.Display</c>, so you can call <c>ToString.ToString</c> to convert the record data into a string. This will parse each character string with <c>String.FromUtf8Lossy</c> and then concatenate all strings without a separator.
+/// </para>
+/// <para>
+/// If you want to process each character string individually, use <c>iter</c>.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class TxtRecordData : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal TxtRecordData(IrohSys.iroh_dns_TxtRecordData* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~TxtRecordData()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_dns_TxtRecordData_free((IrohSys.iroh_dns_TxtRecordData*)h);
+    }
+
+    internal IrohSys.iroh_dns_TxtRecordData* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(TxtRecordData));
+            return (IrohSys.iroh_dns_TxtRecordData*)h;
+        }
+    }
+
+    internal IrohSys.iroh_dns_TxtRecordData* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This TxtRecordData is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(TxtRecordData));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_dns_TxtRecordData*)h;
+    }
+
+    internal static global::AWIroh.Dns.TxtRecordData Take(ref IrohSys.iroh_dns_TxtRecordData* p)
+    {
+        var r = new global::AWIroh.Dns.TxtRecordData(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Dns.TxtRecordData Borrow(IrohSys.iroh_dns_TxtRecordData* p)
+    {
+        var r = new global::AWIroh.Dns.TxtRecordData(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Returns an iterator over the character strings contained in this TXT record.
+    /// </summary>
+    public unsafe byte[][] Iter()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_dns_TxtRecordData_iter(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_awiroh_Vec_byte(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_awiroh_Vec_byte(&__r);
+        }
+    }
+
+    public unsafe global::AWIroh.Dns.TxtRecordData Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_dns_TxtRecordData_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Dns.TxtRecordData.Take(ref __r);
+    }
+
+    public override unsafe string ToString()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_dns_TxtRecordData_to_string(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+
+    public static unsafe global::AWIroh.Dns.TxtRecordData From(byte[][] @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_value = IrohSys.ToSys_awiroh_Vec_awiroh_Vec_byte(@value, __a);
+        var __r = IrohSys.iroh_dns_TxtRecordData_from_0(&__a_value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Dns.TxtRecordData.Take(ref __r);
+    }
+
 }
 
