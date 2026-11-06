@@ -636,5 +636,311 @@ public sealed unsafe partial class DnsResolver : global::System.IDisposable
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Creates a new DNS resolver with sensible cross-platform defaults.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Reads the host system's DNS configuration, with the default public resolvers behind it as a fallback tier. Those are queried only when the system configuration cannot be read, which happens on some Android versions, or when its nameservers do not answer.
+    /// </para>
+    /// </remarks>
+    public static unsafe global::AWIroh.Dns.DnsResolver New()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_dns_DnsResolver_new();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Dns.DnsResolver.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Creates a new DNS resolver configured with a single UDP DNS nameserver.
+    /// </summary>
+    public static unsafe global::AWIroh.Dns.DnsResolver WithNameserver(global::System.Net.IPEndPoint @nameserver)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_dns_DnsResolver_with_nameserver(IrohSys.FromIPEndPoint(@nameserver));
+        IrohSys.CheckPanic();
+        return global::AWIroh.Dns.DnsResolver.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Creates a builder to construct a DNS resolver with custom options.
+    /// </summary>
+    public static unsafe global::AWIroh.Dns.Builder Builder()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_dns_DnsResolver_builder();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Dns.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Creates a new <see cref="AWIroh.Dns.DnsResolver"/> from a struct that implements <c>Resolver</c>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// If you need more customization for DNS resolving than the <see cref="AWIroh.Endpoint.Builder"/> allows, you can implement the <c>Resolver</c> trait on a struct and implement DNS resolution however you see fit.
+    /// </para>
+    /// </remarks>
+    public static unsafe global::AWIroh.Dns.DnsResolver Custom(global::AWIroh.Dns.ResolverAdapter @resolver)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_resolver = @resolver.ToSys();
+        var __r = IrohSys.iroh_dns_DnsResolver_custom_ResolverAdapter(&__a_resolver);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Dns.DnsResolver.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Removes all entries from the cache.
+    /// </summary>
+    public unsafe void ClearCache()
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_dns_DnsResolver_clear_cache(Ptr);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Replaces the inner resolver with a freshly-built one.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Call this on a major host network change to pick up the new system DNS configuration and rebind sockets. The swap is atomic and non-blocking; in-flight lookups retry against the new resolver. See <c>Resolver.Reset</c>.
+    /// </para>
+    /// </remarks>
+    public unsafe void Reset()
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_dns_DnsResolver_reset(Ptr);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Looks up a TXT record.
+    /// </summary>
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.Dns.TxtRecordData[]> LookupTxt(string @host, global::System.TimeSpan @timeout, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Dns.TxtRecordData[]>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Vec_iroh_dns_TxtRecordData_ptr_iroh_dns_DnsError*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Vec_iroh_dns_TxtRecordData_ptr_iroh_dns_DnsError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        var __a_host = __a.String(@host);
+        __op.Start(IrohSys.iroh_dns_DnsResolver_lookup_txt(Ptr, &__a_host, IrohSys.FromTimeSpan(@timeout), &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Performs an IPv4 lookup with a timeout.
+    /// </summary>
+    public unsafe global::System.Threading.Tasks.Task<global::System.Net.IPAddress[]> LookupIpv4(string @host, global::System.TimeSpan @timeout, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::System.Net.IPAddress[]>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Vec_std_net_IpAddr_iroh_dns_DnsError*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Vec_std_net_IpAddr_iroh_dns_DnsError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        var __a_host = __a.String(@host);
+        __op.Start(IrohSys.iroh_dns_DnsResolver_lookup_ipv4(Ptr, &__a_host, IrohSys.FromTimeSpan(@timeout), &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Performs an IPv6 lookup with a timeout.
+    /// </summary>
+    public unsafe global::System.Threading.Tasks.Task<global::System.Net.IPAddress[]> LookupIpv6(string @host, global::System.TimeSpan @timeout, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::System.Net.IPAddress[]>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Vec_std_net_IpAddr_iroh_dns_DnsError*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Vec_std_net_IpAddr_iroh_dns_DnsError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        var __a_host = __a.String(@host);
+        __op.Start(IrohSys.iroh_dns_DnsResolver_lookup_ipv6(Ptr, &__a_host, IrohSys.FromTimeSpan(@timeout), &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Resolves IPv4 and IPv6 in parallel with a timeout.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <c>LookupIpStrategy::Ipv4AndIpv6</c> will wait for ipv6 resolution timeout, even if it is not usable on the stack, so we manually query both lookups concurrently and time them out individually.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<global::System.Net.IPAddress[]> LookupIpv4Ipv6(string @host, global::System.TimeSpan @timeout, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::System.Net.IPAddress[]>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Vec_std_net_IpAddr_iroh_dns_DnsError*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Vec_std_net_IpAddr_iroh_dns_DnsError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        var __a_host = __a.String(@host);
+        __op.Start(IrohSys.iroh_dns_DnsResolver_lookup_ipv4_ipv6(Ptr, &__a_host, IrohSys.FromTimeSpan(@timeout), &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Resolves a hostname from a URL to an IP address.
+    /// </summary>
+    public unsafe global::System.Threading.Tasks.Task<global::System.Net.IPAddress> ResolveHost(string @url, bool @prefer_ipv6, global::System.TimeSpan @timeout, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::System.Net.IPAddress>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_std_net_IpAddr_iroh_dns_DnsError*)__r;
+            return IrohSys.Take_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        var __a_url = __a.String(@url);
+        __op.Start(IrohSys.iroh_dns_DnsResolver_resolve_host(Ptr, &__a_url, @prefer_ipv6, IrohSys.FromTimeSpan(@timeout), &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Resolves a hostname from a URL to its IP addresses, streamed as they resolve.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// IPv4 and IPv6 are looked up concurrently and each address is yielded as soon as its lookup completes, so a caller can start dialing without waiting for both families.
+    /// </para>
+    /// <para>
+    /// A lookup failure is swallowed as long as the other family yields an address. Only if both lookups fail does the stream yield a single <see cref="AWIroh.Dns.DnsError"/>.
+    /// </para>
+    /// <para>
+    /// The stream ends once both lookups have finished and every address or the error have been yielded.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Collections.Generic.IAsyncEnumerable<global::System.Net.IPAddress> ResolveHostAll(string @url, global::System.TimeSpan @timeout)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_url = __a.String(@url);
+        var __r = IrohSys.iroh_dns_DnsResolver_resolve_host_all(Ptr, &__a_url, IrohSys.FromTimeSpan(@timeout));
+        IrohSys.CheckPanic();
+        return global::AWIroh.RStream_awiroh_Result_std_net_IpAddr_iroh_dns_DnsError.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Performs an IPv4 lookup with a timeout in a staggered fashion.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// From the moment this function is called, each lookup is scheduled after the delays in <c>delays_ms</c> with the first call being done immediately. <c>[200ms, 300ms]</c> results in calls at T+0ms, T+200ms and T+300ms. The <c>timeout</c> is applied to each call individually. The result of the first successful call is returned, or a summary of all errors otherwise.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<global::System.Net.IPAddress[]> LookupIpv4Staggered(string @host, global::System.TimeSpan @timeout, ulong[] @delays_ms, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::System.Net.IPAddress[]>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Vec_std_net_IpAddr_iroh_dns_StaggeredError_ptr*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Vec_std_net_IpAddr_iroh_dns_StaggeredError_ptr(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        var __a_host = __a.String(@host);
+        var __a_delays_ms = IrohSys.ToSys_awiroh_Vec_ulong(@delays_ms, __a);
+        __op.Start(IrohSys.iroh_dns_DnsResolver_lookup_ipv4_staggered(Ptr, &__a_host, IrohSys.FromTimeSpan(@timeout), &__a_delays_ms, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Performs an IPv6 lookup with a timeout in a staggered fashion.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// From the moment this function is called, each lookup is scheduled after the delays in <c>delays_ms</c> with the first call being done immediately. <c>[200ms, 300ms]</c> results in calls at T+0ms, T+200ms and T+300ms. The <c>timeout</c> is applied to each call individually. The result of the first successful call is returned, or a summary of all errors otherwise.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<global::System.Net.IPAddress[]> LookupIpv6Staggered(string @host, global::System.TimeSpan @timeout, ulong[] @delays_ms, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::System.Net.IPAddress[]>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Vec_std_net_IpAddr_iroh_dns_StaggeredError_ptr*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Vec_std_net_IpAddr_iroh_dns_StaggeredError_ptr(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        var __a_host = __a.String(@host);
+        var __a_delays_ms = IrohSys.ToSys_awiroh_Vec_ulong(@delays_ms, __a);
+        __op.Start(IrohSys.iroh_dns_DnsResolver_lookup_ipv6_staggered(Ptr, &__a_host, IrohSys.FromTimeSpan(@timeout), &__a_delays_ms, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Races an IPv4 and IPv6 lookup with a timeout in a staggered fashion.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// From the moment this function is called, each lookup is scheduled after the delays in <c>delays_ms</c> with the first call being done immediately. <c>[200ms, 300ms]</c> results in calls at T+0ms, T+200ms and T+300ms. The <c>timeout</c> is applied as stated in <c>LookupIpv4Ipv6</c>. The result of the first successful call is returned, or a summary of all errors otherwise.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<global::System.Net.IPAddress[]> LookupIpv4Ipv6Staggered(string @host, global::System.TimeSpan @timeout, ulong[] @delays_ms, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::System.Net.IPAddress[]>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Vec_std_net_IpAddr_iroh_dns_StaggeredError_ptr*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Vec_std_net_IpAddr_iroh_dns_StaggeredError_ptr(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        var __a_host = __a.String(@host);
+        var __a_delays_ms = IrohSys.ToSys_awiroh_Vec_ulong(@delays_ms, __a);
+        __op.Start(IrohSys.iroh_dns_DnsResolver_lookup_ipv4_ipv6_staggered(Ptr, &__a_host, IrohSys.FromTimeSpan(@timeout), &__a_delays_ms, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Looks up endpoint info by <c>EndpointId</c> and origin domain name.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// To lookup endpoints that published their endpoint info to the DNS servers run by n0, pass <c>N0_DNS_ENDPOINT_ORIGIN_PROD</c> as <c>origin</c>.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.EndpointInfo.EndpointInfo> LookupEndpointById(global::AWIroh.PublicKey @endpoint_id, string @origin, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.EndpointInfo.EndpointInfo>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_iroh_endpoint_info_EndpointInfo_iroh_dns_LookupError*)__r;
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_info_EndpointInfo_iroh_dns_LookupError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        var __a_origin = __a.String(@origin);
+        __op.Start(IrohSys.iroh_dns_DnsResolver_lookup_endpoint_by_id(Ptr, @endpoint_id.inner, &__a_origin, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Looks up endpoint info by DNS name.
+    /// </summary>
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.EndpointInfo.EndpointInfo> LookupEndpointByDomainName(string @name, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.EndpointInfo.EndpointInfo>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_iroh_endpoint_info_EndpointInfo_iroh_dns_LookupError*)__r;
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_info_EndpointInfo_iroh_dns_LookupError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        var __a_name = __a.String(@name);
+        __op.Start(IrohSys.iroh_dns_DnsResolver_lookup_endpoint_by_domain_name(Ptr, &__a_name, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
 }
 
