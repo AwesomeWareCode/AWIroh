@@ -1267,5 +1267,153 @@ public unsafe partial struct DnsError : global::AWIroh.IIrohError
 
     public Kind Tag;
 
+    public ResolveBothBody ResolveBoth;
+
+    /// <summary>
+    /// A resolution failure not covered by another variant.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Downcast the source (see the type-level docs) to recover the specific cause.
+    /// </para>
+    /// </remarks>
+    public ResolveBody Resolve;
+
+    internal static global::AWIroh.Dns.DnsError Take(ref IrohSys.iroh_dns_DnsError s)
+    {
+        var r = new global::AWIroh.Dns.DnsError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_dns_DnsError_Tag.ResolveBoth:
+                r.ResolveBoth.Ipv4 = new global::System.Runtime.CompilerServices.StrongBox<global::AWIroh.Dns.DnsError>(global::AWIroh.Dns.DnsError.Take(ref (*s.u.ResolveBoth.ipv4)));
+                r.ResolveBoth.Ipv6 = new global::System.Runtime.CompilerServices.StrongBox<global::AWIroh.Dns.DnsError>(global::AWIroh.Dns.DnsError.Take(ref (*s.u.ResolveBoth.ipv6)));
+                break;
+            case IrohSys.iroh_dns_DnsError_Tag.Resolve:
+                r.Resolve.Source = IrohSys.ToManagedString(s.u.Resolve.source);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_dns_DnsError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_dns_DnsError { tag = (IrohSys.iroh_dns_DnsError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.ResolveBoth:
+                s.u.ResolveBoth.ipv4 = a.Box(ResolveBoth.Ipv4.Value.ToSys(a));
+                s.u.ResolveBoth.ipv6 = a.Box(ResolveBoth.Ipv6.Value.ToSys(a));
+                break;
+            case Kind.Resolve:
+                s.u.Resolve.source = a.String(Resolve.Source);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.Timeout:
+                return $"Request timed out";
+            case Kind.NoResponse:
+                return $"No response";
+            case Kind.ResolveBoth:
+                return $"Resolve failed, IPv4: {ResolveBoth.Ipv4.Value}, IPv6: {ResolveBoth.Ipv6.Value}";
+            case Kind.MissingHost:
+                return $"Missing host";
+            case Kind.Resolve:
+                return $"Failed to resolve";
+            case Kind.InvalidResponse:
+                return $"Invalid DNS response: not a query for _iroh.z32encodedpubkey";
+            case Kind.NxDomain:
+                return $"Domain name does not exist (NXDOMAIN)";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.Resolve:
+                return new global::AWIroh.IrohException(Resolve.Source);
+        }
+        return null;
+    }
+}
+
+/// <summary>
+/// Potential errors related to DNS endpoint address lookups.
+/// </summary>
+public unsafe partial struct LookupError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        ParseError = IrohSys.iroh_dns_LookupError_Tag.ParseError,
+        LookupFailed = IrohSys.iroh_dns_LookupError_Tag.LookupFailed,
+    }
+
+    public struct ParseErrorBody
+    {
+        public global::AWIroh.AddressLookup.ParseError Source;
+    }
+
+    public struct LookupFailedBody
+    {
+        public global::AWIroh.Dns.DnsError Source;
+    }
+
+    public Kind Tag;
+
+    public ParseErrorBody ParseError;
+
+    public LookupFailedBody LookupFailed;
+
+    internal static global::AWIroh.Dns.LookupError Take(ref IrohSys.iroh_dns_LookupError s)
+    {
+        var r = new global::AWIroh.Dns.LookupError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_dns_LookupError_Tag.ParseError:
+                r.ParseError.Source = global::AWIroh.AddressLookup.ParseError.Take(ref s.u.ParseError.source);
+                break;
+            case IrohSys.iroh_dns_LookupError_Tag.LookupFailed:
+                r.LookupFailed.Source = global::AWIroh.Dns.DnsError.Take(ref s.u.LookupFailed.source);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_dns_LookupError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_dns_LookupError { tag = (IrohSys.iroh_dns_LookupError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.ParseError:
+                s.u.ParseError.source = ParseError.Source.ToSys(a);
+                break;
+            case Kind.LookupFailed:
+                s.u.LookupFailed.source = LookupFailed.Source.ToSys(a);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.ParseError:
+                return $"Malformed txt from lookup";
+            case Kind.LookupFailed:
+                return $"Failed to resolve TXT record";
+            default:
+                return Tag.ToString();
+        }
+    }
+
 }
 
