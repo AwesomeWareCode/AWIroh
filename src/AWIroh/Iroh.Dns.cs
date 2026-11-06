@@ -1415,5 +1415,188 @@ public unsafe partial struct LookupError : global::AWIroh.IIrohError
         }
     }
 
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.ParseError:
+                return global::AWIroh.IrohException.From(ParseError.Source);
+            case Kind.LookupFailed:
+                return global::AWIroh.IrohException.From(LookupFailed.Source);
+        }
+        return null;
+    }
 }
 
+/// <summary>
+/// Trait for DNS resolvers used in iroh.
+/// </summary>
+public interface Resolver
+{
+    /// <summary>
+    /// Looks up an IPv4 address.
+    /// </summary>
+    global::System.Threading.Tasks.Task<global::System.Net.IPAddress[]> LookupIpv4(string @host, global::System.Threading.CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Looks up an IPv6 address.
+    /// </summary>
+    global::System.Threading.Tasks.Task<global::System.Net.IPAddress[]> LookupIpv6(string @host, global::System.Threading.CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Looks up TXT records.
+    /// </summary>
+    global::System.Threading.Tasks.Task<global::AWIroh.Dns.TxtRecordData[]> LookupTxt(string @host, global::System.Threading.CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Clears the internal cache.
+    /// </summary>
+    void ClearCache();
+
+    /// <summary>
+    /// Returns a freshly-built resolver to replace <c>self</c> after a network change.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The returned resolver replaces the previous one inside <see cref="AWIroh.Dns.DnsResolver"/> via an atomic swap. Build a new instance with re-bound sockets and re-read nameserver configuration rather than mutating in place. Must not perform IO: defer DNS queries and socket binds until the new resolver is first used. May be called concurrently, in which case all but one allocated replacement is dropped unused.
+    /// </para>
+    /// </remarks>
+    global::AWIroh.Dns.Resolver Reset();
+}
+
+public sealed unsafe class ResolverAdapter
+{
+    public ResolverAdapter(global::AWIroh.Dns.Resolver implementation)
+    {
+        Implementation = implementation ?? throw new global::System.ArgumentNullException(nameof(implementation));
+    }
+
+    public global::AWIroh.Dns.Resolver Implementation { get; }
+
+    internal IrohSys.iroh_dns_Resolver_VTable ToSys()
+    {
+        return new IrohSys.iroh_dns_Resolver_VTable
+        {
+            user = IrohSys.Callbacks.NewUser(Implementation),
+            drop = &IrohSys.Callbacks.Drop,
+            lookup_ipv4 = &Cb_LookupIpv4,
+            lookup_ipv6 = &Cb_LookupIpv6,
+            lookup_txt = &Cb_LookupTxt,
+            clear_cache = &Cb_ClearCache,
+            reset = &Cb_Reset,
+        };
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_LookupIpv4(void* user, IrohSys.awiroh_String* host, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Dns.Resolver>(user);
+            ref var __host_raw = ref *host;
+            var __host = IrohSys.ToManagedString(__host_raw);
+            return IrohSys.Callbacks.Async<global::System.Net.IPAddress[]>(__reply, true, __ct => __impl.LookupIpv4(__host, __ct), &Ok_LookupIpv4);
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, true, __e);
+            return null;
+        }
+    }
+
+    private static void Ok_LookupIpv4(nint reply, global::System.Net.IPAddress[] v)
+    {
+        using var __a = new IrohSys.Arena();
+        var __raw = IrohSys.ToSys_awiroh_Vec_std_net_IpAddr(v, __a);
+        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, &__raw, null);
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_LookupIpv6(void* user, IrohSys.awiroh_String* host, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Dns.Resolver>(user);
+            ref var __host_raw = ref *host;
+            var __host = IrohSys.ToManagedString(__host_raw);
+            return IrohSys.Callbacks.Async<global::System.Net.IPAddress[]>(__reply, true, __ct => __impl.LookupIpv6(__host, __ct), &Ok_LookupIpv6);
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, true, __e);
+            return null;
+        }
+    }
+
+    private static void Ok_LookupIpv6(nint reply, global::System.Net.IPAddress[] v)
+    {
+        using var __a = new IrohSys.Arena();
+        var __raw = IrohSys.ToSys_awiroh_Vec_std_net_IpAddr(v, __a);
+        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, &__raw, null);
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_LookupTxt(void* user, IrohSys.awiroh_String* host, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Dns.Resolver>(user);
+            ref var __host_raw = ref *host;
+            var __host = IrohSys.ToManagedString(__host_raw);
+            return IrohSys.Callbacks.Async<global::AWIroh.Dns.TxtRecordData[]>(__reply, true, __ct => __impl.LookupTxt(__host, __ct), &Ok_LookupTxt);
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, true, __e);
+            return null;
+        }
+    }
+
+    private static void Ok_LookupTxt(nint reply, global::AWIroh.Dns.TxtRecordData[] v)
+    {
+        using var __a = new IrohSys.Arena();
+        var __raw = IrohSys.ToSys_awiroh_Vec_iroh_dns_TxtRecordData_ptr(v, __a);
+        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, &__raw, null);
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_ClearCache(void* user, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Dns.Resolver>(user);
+            return IrohSys.Callbacks.Sync(__reply, false, () => __impl.ClearCache());
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_Reset(void* user, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Dns.Resolver>(user);
+            return IrohSys.Callbacks.Sync<global::AWIroh.Dns.Resolver>(__reply, false, () => __impl.Reset(), &Ok_Reset);
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    private static void Ok_Reset(nint reply, global::AWIroh.Dns.Resolver v)
+    {
+        var __vt = new global::AWIroh.Dns.ResolverAdapter(v).ToSys();
+        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, &__vt, null);
+    }
+}
