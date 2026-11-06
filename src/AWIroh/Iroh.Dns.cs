@@ -1093,5 +1093,179 @@ public sealed unsafe partial class TxtRecordData : global::System.IDisposable
         return global::AWIroh.Dns.TxtRecordData.Take(ref __r);
     }
 
+    public static unsafe global::AWIroh.Dns.TxtRecordData From(string[] @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_value = IrohSys.ToSys_awiroh_Vec_awiroh_String(@value, __a);
+        var __r = IrohSys.iroh_dns_TxtRecordData_from_1(&__a_value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Dns.TxtRecordData.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// How the resolver uses its fallback nameservers relative to the primary ones.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The *primary* nameservers come from the system DNS configuration and the nameservers added on the <see cref="AWIroh.Endpoint.Builder"/>. The *fallback* nameservers default to a set of public resolvers, which <c>Builder.FallbackNameserverConfigs</c> can override. Select the mode with <c>Builder.WithFallbackMode</c>.
+/// </para>
+/// </remarks>
+public enum FallbackMode : uint
+{
+    /// <summary>
+    /// Never queries the fallback nameservers.
+    /// </summary>
+    Never = IrohSys.iroh_dns_FallbackMode.Never,
+    /// <summary>
+    /// Races the fallback nameservers alongside the primary ones from the start.
+    /// </summary>
+    Eager = IrohSys.iroh_dns_FallbackMode.Eager,
+    /// <summary>
+    /// Uses the fallback nameservers only when the system configuration is empty.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A system configuration counts as empty when it yields no nameservers, whether because it could not be read or because it listed none. One that did yield nameservers is never supplemented: if those fail at query time the lookup fails rather than escalating. Without <c>Builder.WithSystemDefaults</c> there is no configuration at all, which also counts as empty, so this behaves like <c>Eager</c> then.
+    /// </para>
+    /// </remarks>
+    IfSystemEmpty = IrohSys.iroh_dns_FallbackMode.IfSystemEmpty,
+    /// <summary>
+    /// Keeps the fallback nameservers as a lower-priority tier.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// They are queried only once every primary nameserver has failed or timed out. This is the default.
+    /// </para>
+    /// </remarks>
+    Deferred = IrohSys.iroh_dns_FallbackMode.Deferred,
+}
+
+public static unsafe partial class FallbackModeImpl
+{
+    public static unsafe global::AWIroh.Dns.FallbackMode Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_dns_FallbackMode_default();
+        IrohSys.CheckPanic();
+        return (global::AWIroh.Dns.FallbackMode)__r;
+    }
+}
+
+/// <summary>
+/// Protocols over which DNS records can be resolved.
+/// </summary>
+public enum DnsProtocol : uint
+{
+    /// <summary>
+    /// DNS over UDP
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This is the classic DNS protocol and supported by most DNS servers.
+    /// </para>
+    /// </remarks>
+    Udp = IrohSys.iroh_dns_DnsProtocol.Udp,
+    /// <summary>
+    /// DNS over TCP
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This is specified in the original DNS RFCs, but is not supported by all DNS servers.
+    /// </para>
+    /// </remarks>
+    Tcp = IrohSys.iroh_dns_DnsProtocol.Tcp,
+    /// <summary>
+    /// DNS over TLS
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Performs DNS lookups over TLS-encrypted TCP connections, as defined in <see href="https://www.rfc-editor.org/rfc/rfc7858.html">RFC 7858</see>.
+    /// </para>
+    /// </remarks>
+    Tls = IrohSys.iroh_dns_DnsProtocol.Tls,
+    /// <summary>
+    /// DNS over HTTPS
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Performs DNS lookups over HTTPS, as defined in <see href="https://www.rfc-editor.org/rfc/rfc8484.html">RFC 8484</see>.
+    /// </para>
+    /// </remarks>
+    Https = IrohSys.iroh_dns_DnsProtocol.Https,
+}
+
+public static unsafe partial class DnsProtocolImpl
+{
+    public static unsafe global::AWIroh.Dns.DnsProtocol Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_dns_DnsProtocol_default();
+        IrohSys.CheckPanic();
+        return (global::AWIroh.Dns.DnsProtocol)__r;
+    }
+}
+
+/// <summary>
+/// Potential errors related to DNS operations.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Distinct, matchable causes have their own variant, such as <c>NxDomain</c> (a nameserver reported the name does not exist, unlike a transient transport or timeout failure). Any other cause is reported as <c>Resolve</c>, whose <c>AnyError</c> source carries the underlying error.
+/// </para>
+/// <para>
+/// The resolver backing this crate is an implementation detail and its error types are not part of the public API. If you depend on <c>n0-dns-resolver</c> directly and need the exact reason, downcast a <c>Resolve</c> source:
+/// </para>
+/// <code>
+/// if let DnsError::Resolve { source, .. } = &amp;err {
+///     if let Some(inner) = source.downcast_ref::&lt;n0_dns_resolver::Error&gt;() {
+///         // match on `inner` for the specific failure
+///     }
+/// }
+/// </code>
+/// </remarks>
+public unsafe partial struct DnsError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        Timeout = IrohSys.iroh_dns_DnsError_Tag.Timeout,
+        NoResponse = IrohSys.iroh_dns_DnsError_Tag.NoResponse,
+        ResolveBoth = IrohSys.iroh_dns_DnsError_Tag.ResolveBoth,
+        MissingHost = IrohSys.iroh_dns_DnsError_Tag.MissingHost,
+        /// <summary>
+        /// A resolution failure not covered by another variant.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Downcast the source (see the type-level docs) to recover the specific cause.
+        /// </para>
+        /// </remarks>
+        Resolve = IrohSys.iroh_dns_DnsError_Tag.Resolve,
+        InvalidResponse = IrohSys.iroh_dns_DnsError_Tag.InvalidResponse,
+        /// <summary>
+        /// The domain name does not exist (NXDOMAIN).
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// A nameserver authoritatively reported that the name does not exist, as opposed to a transient transport or timeout failure, so retrying will not make the lookup succeed.
+        /// </para>
+        /// </remarks>
+        NxDomain = IrohSys.iroh_dns_DnsError_Tag.NxDomain,
+    }
+
+    public struct ResolveBothBody
+    {
+        public global::System.Runtime.CompilerServices.StrongBox<global::AWIroh.Dns.DnsError> Ipv4;
+
+        public global::System.Runtime.CompilerServices.StrongBox<global::AWIroh.Dns.DnsError> Ipv6;
+    }
+
+    public struct ResolveBody
+    {
+        public string Source;
+    }
+
+    public Kind Tag;
+
 }
 
