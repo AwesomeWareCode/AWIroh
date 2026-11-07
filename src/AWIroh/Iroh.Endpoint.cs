@@ -898,5 +898,142 @@ public sealed unsafe partial class TransportAddrInfo : global::System.IDisposabl
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Returns the <see cref="AWIroh.TransportAddr"/>.
+    /// </summary>
+    public unsafe global::AWIroh.TransportAddr Addr()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_TransportAddrInfo_addr(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.TransportAddr.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_TransportAddr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Converts into <see cref="AWIroh.TransportAddr"/>.
+    /// </summary>
+    public unsafe global::AWIroh.TransportAddr IntoAddr()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_TransportAddrInfo_into_addr(Release());
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.TransportAddr.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_TransportAddr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns information how this address is used.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.TransportAddrUsage Usage()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_TransportAddrInfo_usage(Ptr);
+        IrohSys.CheckPanic();
+        return (global::AWIroh.Endpoint.TransportAddrUsage)__r;
+    }
+
+    public unsafe global::AWIroh.Endpoint.TransportAddrInfo Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_TransportAddrInfo_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.TransportAddrInfo.Take(ref __r);
+    }
+
+    public static unsafe global::AWIroh.Endpoint.TransportAddrInfo From(global::AWIroh.Endpoint.TransportAddrInfo @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_TransportAddrInfo_from_0(@value.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.TransportAddrInfo.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// Options when configuring binding an IP socket.
+/// </summary>
+public sealed unsafe partial class BindOpts : global::System.IDisposable, global::System.IEquatable<global::AWIroh.Endpoint.BindOpts>
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal BindOpts(IrohSys.iroh_endpoint_BindOpts* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~BindOpts()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_BindOpts_free((IrohSys.iroh_endpoint_BindOpts*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_BindOpts* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(BindOpts));
+            return (IrohSys.iroh_endpoint_BindOpts*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_BindOpts* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This BindOpts is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(BindOpts));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_BindOpts*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.BindOpts Take(ref IrohSys.iroh_endpoint_BindOpts* p)
+    {
+        var r = new global::AWIroh.Endpoint.BindOpts(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.BindOpts Borrow(IrohSys.iroh_endpoint_BindOpts* p)
+    {
+        var r = new global::AWIroh.Endpoint.BindOpts(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
 }
 
