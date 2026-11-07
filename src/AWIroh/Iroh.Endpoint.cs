@@ -474,5 +474,161 @@ public sealed unsafe partial class PathListIter : global::System.IDisposable
     private nint handle;
     private bool borrowed;
 
+    internal PathListIter(IrohSys.iroh_endpoint_PathListIter* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~PathListIter()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_PathListIter_free((IrohSys.iroh_endpoint_PathListIter*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_PathListIter* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(PathListIter));
+            return (IrohSys.iroh_endpoint_PathListIter*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_PathListIter* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This PathListIter is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(PathListIter));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_PathListIter*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.PathListIter Take(ref IrohSys.iroh_endpoint_PathListIter* p)
+    {
+        var r = new global::AWIroh.Endpoint.PathListIter(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.PathListIter Borrow(IrohSys.iroh_endpoint_PathListIter* p)
+    {
+        var r = new global::AWIroh.Endpoint.PathListIter(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    public unsafe global::AWIroh.Endpoint.Path? Next()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_PathListIter_next(Ptr);
+        IrohSys.CheckPanic();
+        return (__r == null ? null : global::AWIroh.Endpoint.Path.Take(ref __r));
+    }
+}
+
+/// <summary>
+/// A stream of <see cref="AWIroh.Endpoint.PathList"/> snapshots for a connection.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Returned by <c>Connection::paths_stream</c>. Yields a snapshot taken at creation, then one whenever the open paths or the selected path change. Ends once the connection closes and keeps returning <c>None</c> after that.
+/// </para>
+/// <para>
+/// After a wait method returns, the next poll yields its snapshot again.
+/// </para>
+/// <para>
+/// <b>Cancel safety</b>
+/// </para>
+/// <para>
+/// The wait methods are cancel safe. If one is used in <c>tokio::select!</c> and another branch completes first, no snapshot is lost: the next poll of the stream yields the last snapshot the method checked, and calling it again checks the current paths before waiting.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class PathListStream : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal PathListStream(IrohSys.iroh_endpoint_PathListStream* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~PathListStream()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_PathListStream_free((IrohSys.iroh_endpoint_PathListStream*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_PathListStream* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(PathListStream));
+            return (IrohSys.iroh_endpoint_PathListStream*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_PathListStream* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This PathListStream is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(PathListStream));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_PathListStream*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.PathListStream Take(ref IrohSys.iroh_endpoint_PathListStream* p)
+    {
+        var r = new global::AWIroh.Endpoint.PathListStream(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.PathListStream Borrow(IrohSys.iroh_endpoint_PathListStream* p)
+    {
+        var r = new global::AWIroh.Endpoint.PathListStream(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
 }
 
