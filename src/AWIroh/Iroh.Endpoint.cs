@@ -630,5 +630,127 @@ public sealed unsafe partial class PathListStream : global::System.IDisposable
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Waits until the path with <c>id</c> is closed and returns the snapshot without it.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Checks the current paths first. Returns <c>None</c> if the stream ends first.
+    /// </para>
+    /// <para>
+    /// If the path is already closed, it immediately returns the current snapshot.
+    /// </para>
+    /// <para>
+    /// <b>Cancel safety</b>
+    /// </para>
+    /// <para>
+    /// This method is cancel safe. See <c>PathListStream</c>.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.PathList?> WaitClosed(global::AWIroh.Endpoint.PathId @id, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.PathList?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.iroh_endpoint_PathList**)__r;
+            return (__v == null ? null : global::AWIroh.Endpoint.PathList.Take(ref __v));
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_PathListStream_wait_closed(Ptr, @id.inner, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.PathList?> Next(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.PathList?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.iroh_endpoint_PathList**)__r;
+            return (__v == null ? null : global::AWIroh.Endpoint.PathList.Take(ref __v));
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_PathListStream_next(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+}
+
+/// <summary>
+/// Information about a remote endpoint.
+/// </summary>
+/// <remarks>
+/// <para>
+/// This information is a snapshot in time, i.e. it is not updating and may already be outdated by the time you are reading this. Updated information can only be retrieved by calling <c>Endpoint::remote_info</c> again.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class RemoteInfo : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal RemoteInfo(IrohSys.iroh_endpoint_RemoteInfo* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~RemoteInfo()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_RemoteInfo_free((IrohSys.iroh_endpoint_RemoteInfo*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_RemoteInfo* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(RemoteInfo));
+            return (IrohSys.iroh_endpoint_RemoteInfo*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_RemoteInfo* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This RemoteInfo is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(RemoteInfo));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_RemoteInfo*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.RemoteInfo Take(ref IrohSys.iroh_endpoint_RemoteInfo* p)
+    {
+        var r = new global::AWIroh.Endpoint.RemoteInfo(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.RemoteInfo Borrow(IrohSys.iroh_endpoint_RemoteInfo* p)
+    {
+        var r = new global::AWIroh.Endpoint.RemoteInfo(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
 }
 
