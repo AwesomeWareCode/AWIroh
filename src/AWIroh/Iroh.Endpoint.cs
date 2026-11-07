@@ -296,5 +296,183 @@ public sealed unsafe partial class PathEventStream : global::System.IDisposable
         return (IrohSys.iroh_endpoint_PathEventStream*)h;
     }
 
+    internal static global::AWIroh.Endpoint.PathEventStream Take(ref IrohSys.iroh_endpoint_PathEventStream* p)
+    {
+        var r = new global::AWIroh.Endpoint.PathEventStream(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.PathEventStream Borrow(IrohSys.iroh_endpoint_PathEventStream* p)
+    {
+        var r = new global::AWIroh.Endpoint.PathEventStream(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.PathEvent?> Next(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.PathEvent?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Option_iroh_endpoint_PathEvent*)__r;
+            return IrohSys.Take_awiroh_Option_iroh_endpoint_PathEvent(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_PathEventStream_next(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+}
+
+/// <summary>
+/// A borrowed snapshot of a connection's currently-open paths.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Returned by <c>Connection::paths</c>. The list is captured at call time and does not reflect later changes. Closed paths are not retained; to track per-path totals over the connection's lifetime, accumulate from <c>PathEvent.Closed</c>.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class PathList : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal PathList(IrohSys.iroh_endpoint_PathList* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~PathList()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_PathList_free((IrohSys.iroh_endpoint_PathList*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_PathList* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(PathList));
+            return (IrohSys.iroh_endpoint_PathList*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_PathList* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This PathList is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(PathList));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_PathList*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.PathList Take(ref IrohSys.iroh_endpoint_PathList* p)
+    {
+        var r = new global::AWIroh.Endpoint.PathList(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.PathList Borrow(IrohSys.iroh_endpoint_PathList* p)
+    {
+        var r = new global::AWIroh.Endpoint.PathList(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Returns the number of open paths.
+    /// </summary>
+    public unsafe nuint Len()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_PathList_len(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Returns <c>true</c> if no paths are open.
+    /// </summary>
+    public unsafe bool IsEmpty()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_PathList_is_empty(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Returns an iterator over the open paths.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.PathListIter Iter()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_PathList_iter(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.PathListIter.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Returns the path with the given <see cref="AWIroh.Endpoint.PathId"/>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Returns <c>None</c> if no open path with that id is present in this snapshot.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Path? Get(global::AWIroh.Endpoint.PathId @id)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_PathList_get(Ptr, @id.inner);
+        IrohSys.CheckPanic();
+        return (__r == null ? null : global::AWIroh.Endpoint.Path.Take(ref __r));
+    }
+
+    public unsafe global::AWIroh.Endpoint.PathList Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_PathList_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.PathList.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// An iterator over the open paths in a <see cref="AWIroh.Endpoint.PathList"/> snapshot.
+/// </summary>
+public sealed unsafe partial class PathListIter : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
 }
 
