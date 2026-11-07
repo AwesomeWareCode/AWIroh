@@ -752,5 +752,151 @@ public sealed unsafe partial class RemoteInfo : global::System.IDisposable
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Returns the remote's endpoint id.
+    /// </summary>
+    public unsafe global::AWIroh.PublicKey Id()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RemoteInfo_id(Ptr);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.PublicKey(__r);
+    }
+
+    /// <summary>
+    /// Returns an iterator over known all addresses for this remote.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Note that this may include outdated or unusable addresses.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.TransportAddrInfo[] Addrs()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RemoteInfo_addrs(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_iroh_endpoint_TransportAddrInfo_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_iroh_endpoint_TransportAddrInfo_ptr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Converts into an iterator over known all addresses for this remote.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Note that this may include outdated or unusable addresses. You can use <c>TransportAddrInfo.Usage</c> to filter for addresses that are actively used.
+    /// </para>
+    /// <para>
+    /// You can use this to construct an <see cref="AWIroh.EndpointAddr"/> for this remote:
+    /// </para>
+    /// <code>
+    /// let info = endpoint.remote_info(remote_id).await.unwrap();
+    /// let addr = EndpointAddr::from_parts(info.id(), info.into_addrs().map(|addr| addr.into_addr()));
+    /// </code>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.TransportAddrInfo[] IntoAddrs()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RemoteInfo_into_addrs(Release());
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_iroh_endpoint_TransportAddrInfo_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_iroh_endpoint_TransportAddrInfo_ptr(&__r);
+        }
+    }
+
+    public unsafe global::AWIroh.Endpoint.RemoteInfo Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RemoteInfo_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.RemoteInfo.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// Address of a remote with some metadata
+/// </summary>
+public sealed unsafe partial class TransportAddrInfo : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal TransportAddrInfo(IrohSys.iroh_endpoint_TransportAddrInfo* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~TransportAddrInfo()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_TransportAddrInfo_free((IrohSys.iroh_endpoint_TransportAddrInfo*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_TransportAddrInfo* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(TransportAddrInfo));
+            return (IrohSys.iroh_endpoint_TransportAddrInfo*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_TransportAddrInfo* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This TransportAddrInfo is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(TransportAddrInfo));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_TransportAddrInfo*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.TransportAddrInfo Take(ref IrohSys.iroh_endpoint_TransportAddrInfo* p)
+    {
+        var r = new global::AWIroh.Endpoint.TransportAddrInfo(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.TransportAddrInfo Borrow(IrohSys.iroh_endpoint_TransportAddrInfo* p)
+    {
+        var r = new global::AWIroh.Endpoint.TransportAddrInfo(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
 }
 
