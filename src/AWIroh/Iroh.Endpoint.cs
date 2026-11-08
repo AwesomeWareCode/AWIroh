@@ -1215,5 +1215,174 @@ public sealed unsafe partial class Accept : global::System.IDisposable
         global::System.GC.SuppressFinalize(this);
     }
 
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_Accept_free((IrohSys.iroh_endpoint_Accept*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_Accept* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(Accept));
+            return (IrohSys.iroh_endpoint_Accept*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_Accept* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This Accept is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(Accept));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_Accept*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.Accept Take(ref IrohSys.iroh_endpoint_Accept* p)
+    {
+        var r = new global::AWIroh.Endpoint.Accept(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.Accept Borrow(IrohSys.iroh_endpoint_Accept* p)
+    {
+        var r = new global::AWIroh.Endpoint.Accept(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+}
+
+/// <summary>
+/// In-progress connection attempt future
+/// </summary>
+public sealed unsafe partial class Accepting : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal Accepting(IrohSys.iroh_endpoint_Accepting* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~Accepting()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_Accepting_free((IrohSys.iroh_endpoint_Accepting*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_Accepting* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(Accepting));
+            return (IrohSys.iroh_endpoint_Accepting*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_Accepting* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This Accepting is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(Accepting));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_Accepting*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.Accepting Take(ref IrohSys.iroh_endpoint_Accepting* p)
+    {
+        var r = new global::AWIroh.Endpoint.Accepting(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.Accepting Borrow(IrohSys.iroh_endpoint_Accepting* p)
+    {
+        var r = new global::AWIroh.Endpoint.Accepting(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Returns the remote address of this connection.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.IncomingAddr RemoteAddr()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Accepting_remote_addr(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.Endpoint.IncomingAddr.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_endpoint_IncomingAddr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Extracts the ALPN protocol from the peer's handshake data.
+    /// </summary>
+    public unsafe global::System.Threading.Tasks.Task<byte[]> Alpn(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<byte[]>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Vec_byte_iroh_endpoint_AlpnError*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Vec_byte_iroh_endpoint_AlpnError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_Accepting_alpn(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.Connection> Await(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.Connection>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_iroh_endpoint_Connection_ptr_iroh_endpoint_ConnectingError*)__r;
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_Connection_ptr_iroh_endpoint_ConnectingError(ref __v);
+        }, cancellationToken);
+        __op.Start(IrohSys.iroh_endpoint_Accepting_await(Release(), &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
 }
 
