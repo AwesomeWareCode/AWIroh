@@ -1035,5 +1035,185 @@ public sealed unsafe partial class BindOpts : global::System.IDisposable, global
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Sets the network prefix length of the subnet this interface is in.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The subnets of bound sockets are used to route outgoing datagrams not belonging to an existing traffic flow to the socket they should be sent on. Subnets are ordered from longest prefix length to shortest prefix length and the first subnet which contains the destination IP address will be chosen. If no subnet matches but there is a bound socket marked with <c>SetIsDefaultRoute</c> then this socket will be used. In this case it is assumed the attached subnet has a gateway router to forward the datagram.
+    /// </para>
+    /// <para>
+    /// Defaults to <c>0</c>, which means *all* IP addresses will belong to the subnet of this socket's address. If multiple sockets of the same address family (IPv4 or IPv6) are bound with such a <c>/0</c> prefix the socket which will be chosen is undefined.
+    /// </para>
+    /// <para>
+    /// For IPv4 sockets the maximum prefix is <c>32</c>. For IPv6 the maximum prefix is <c>128</c>.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.BindOpts SetPrefixLen(byte @prefix_len)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_BindOpts_set_prefix_len(Release(), @prefix_len);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.BindOpts.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Returns the <c>prefix_len</c>, see <c>SetPrefixLen</c>.
+    /// </summary>
+    public unsafe byte PrefixLen()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_BindOpts_prefix_len(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Sets whether bind errors are fatal for this socket.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// If <c>false</c> and this socket fails to bind, the error will be silently ignored and the endpoint will still be created.
+    /// </para>
+    /// <para>
+    /// Defaults to <c>true</c>.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.BindOpts SetIsRequired(bool @is_required)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_BindOpts_set_is_required(Release(), @is_required);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.BindOpts.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Returns the value set by <c>SetIsRequired</c>.
+    /// </summary>
+    public unsafe bool IsRequired()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_BindOpts_is_required(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Sets whether this is a default route.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The default route is used for outgoing datagrams not belonging to an existing traffic flow, which does not fit in any subnet of the bound sockets. It is assumed this subnet has a gateway router to route such packets.
+    /// </para>
+    /// <para>
+    /// See <c>SetPrefixLen</c> for details on how this routing works.
+    /// </para>
+    /// <para>
+    /// If not set explicitly, then <c>IsDefaultRoute</c> will return <c>true</c> if the prefix length is set to <c>0</c> (the default) and <c>false</c> otherwise.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.BindOpts SetIsDefaultRoute(bool @is_default_route)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_BindOpts_set_is_default_route(Release(), @is_default_route);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.BindOpts.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Returns whether this is a default route.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// If <c>SetIsDefaultRoute</c> has been called then that value is returned. Otherwise, returns <c>true</c> if the <c>prefix_len</c> is <c>0</c> and <c>false</c> otherwise.
+    /// </para>
+    /// </remarks>
+    public unsafe bool IsDefaultRoute()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_BindOpts_is_default_route(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public unsafe global::AWIroh.Endpoint.BindOpts Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_BindOpts_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.BindOpts.Take(ref __r);
+    }
+
+    public bool Equals(global::AWIroh.Endpoint.BindOpts? other)
+    {
+        return other is not null && EqualsCore(other);
+    }
+
+    private unsafe bool EqualsCore(global::AWIroh.Endpoint.BindOpts @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_BindOpts_eq(Ptr, __a.Keep(@other).Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public static unsafe global::AWIroh.Endpoint.BindOpts Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_BindOpts_default();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.BindOpts.Take(ref __r);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is global::AWIroh.Endpoint.BindOpts other && Equals(other);
+    }
+
+    public static bool operator ==(global::AWIroh.Endpoint.BindOpts? left, global::AWIroh.Endpoint.BindOpts? right)
+    {
+        return left is null ? right is null : right is not null && left.Equals(right);
+    }
+
+    public static bool operator !=(global::AWIroh.Endpoint.BindOpts? left, global::AWIroh.Endpoint.BindOpts? right)
+    {
+        return !(left == right);
+    }
+
+    public override int GetHashCode()
+    {
+        return 0;
+    }
+}
+
+/// <summary>
+/// Future produced by <c>Endpoint.Accept</c>.
+/// </summary>
+public sealed unsafe partial class Accept : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal Accept(IrohSys.iroh_endpoint_Accept* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~Accept()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
 }
 
