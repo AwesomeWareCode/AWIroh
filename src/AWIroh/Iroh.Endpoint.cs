@@ -1384,5 +1384,187 @@ public sealed unsafe partial class Accepting : global::System.IDisposable
         return __op.Task;
     }
 
+    public global::System.Runtime.CompilerServices.TaskAwaiter<global::AWIroh.Endpoint.Connection> GetAwaiter()
+    {
+        return Await().GetAwaiter();
+    }
+}
+
+/// <summary>
+/// An outgoing connection in progress.
+/// </summary>
+/// <remarks>
+/// <para>
+/// This future resolves to a <see cref="AWIroh.Endpoint.Connection"/> once the handshake completes.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class Connecting : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal Connecting(IrohSys.iroh_endpoint_Connecting* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~Connecting()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_Connecting_free((IrohSys.iroh_endpoint_Connecting*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_Connecting* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(Connecting));
+            return (IrohSys.iroh_endpoint_Connecting*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_Connecting* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This Connecting is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(Connecting));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_Connecting*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.Connecting Take(ref IrohSys.iroh_endpoint_Connecting* p)
+    {
+        var r = new global::AWIroh.Endpoint.Connecting(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.Connecting Borrow(IrohSys.iroh_endpoint_Connecting* p)
+    {
+        var r = new global::AWIroh.Endpoint.Connecting(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Extracts the ALPN protocol from the peer's handshake data.
+    /// </summary>
+    public unsafe global::System.Threading.Tasks.Task<byte[]> Alpn(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<byte[]>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Vec_byte_iroh_endpoint_AlpnError*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Vec_byte_iroh_endpoint_AlpnError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_Connecting_alpn(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Returns the <c>EndpointId</c> of the endpoint that this connection attempt tries to connect to.
+    /// </summary>
+    public unsafe global::AWIroh.PublicKey RemoteId()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Connecting_remote_id(Ptr);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.PublicKey(__r);
+    }
+
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.Connection> Await(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.Connection>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_iroh_endpoint_Connection_ptr_iroh_endpoint_ConnectingError*)__r;
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_Connection_ptr_iroh_endpoint_ConnectingError(ref __v);
+        }, cancellationToken);
+        __op.Start(IrohSys.iroh_endpoint_Connecting_await(Release(), &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    public global::System.Runtime.CompilerServices.TaskAwaiter<global::AWIroh.Endpoint.Connection> GetAwaiter()
+    {
+        return Await().GetAwaiter();
+    }
+}
+
+/// <summary>
+/// A QUIC connection.
+/// </summary>
+/// <remarks>
+/// <para>
+/// If all references to a connection (including every clone of the Connection handle, streams of incoming streams, and the various stream types) have been dropped, then the connection will be automatically closed with an error_code of 0 and an empty reason. You can also close the connection explicitly by calling <c>Connection.Close</c>.
+/// </para>
+/// <para>
+/// Closing the connection immediately abandons efforts to deliver data to the peer. Upon receiving CONNECTION_CLOSE the peer may drop any stream data not yet delivered to the application. <c>Connection.Close</c> describes in more detail how to gracefully close a connection without losing application data.
+/// </para>
+/// <para>
+/// May be cloned to obtain another handle to the same connection.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class Connection : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal Connection(IrohSys.iroh_endpoint_Connection* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~Connection()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_Connection_free((IrohSys.iroh_endpoint_Connection*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_Connection* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(Connection));
+            return (IrohSys.iroh_endpoint_Connection*)h;
+        }
+    }
+
 }
 
