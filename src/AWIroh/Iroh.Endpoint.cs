@@ -1566,5 +1566,31 @@ public sealed unsafe partial class Connection : global::System.IDisposable
         }
     }
 
+    internal IrohSys.iroh_endpoint_Connection* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This Connection is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(Connection));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_Connection*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.Connection Take(ref IrohSys.iroh_endpoint_Connection* p)
+    {
+        var r = new global::AWIroh.Endpoint.Connection(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.Connection Borrow(IrohSys.iroh_endpoint_Connection* p)
+    {
+        var r = new global::AWIroh.Endpoint.Connection(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
 }
 
