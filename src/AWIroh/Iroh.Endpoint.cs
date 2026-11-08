@@ -1592,5 +1592,587 @@ public sealed unsafe partial class Connection : global::System.IDisposable
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Initiates a new outgoing unidirectional stream.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A unidirectional stream can only transmit data from the endpoint which opens the stream, the endpoint accepting the stream can not send any data back on the same stream.
+    /// </para>
+    /// <para>
+    /// <b>QUIC streams</b>
+    /// </para>
+    /// <para>
+    /// QUIC can multiplex many streams onto a single connection. Streams can be short or long lived and may be opened and closed without incurring any extra cost. The data sent in each stream is delivered strictly ordered, yet multiple streams will be transmitted interleaved and packet loss on one stream will not delay other streams. Thus streams do not suffer head-of-line blocking.
+    /// </para>
+    /// <para>
+    /// <b>Opening streams</b>
+    /// </para>
+    /// <para>
+    /// Both peers of a connection can open streams at any time. Opening a new stream does not incur any extra overhead compared to sending data on an existing stream. However only once some data has been transmitted on the stream, will the peer become aware of the newly opened stream.
+    /// </para>
+    /// <para>
+    /// <b>Accepting streams</b>
+    /// </para>
+    /// <para>
+    /// Each stream needs to be *accepted* by the peer, using either <c>AcceptUni</c> or <c>AcceptBi</c> depending on the stream type. Repeated accept call will yield a new stream whenever the peer opens a new stream.
+    /// </para>
+    /// <para>
+    /// Note that opening a stream is not sufficient for the accept call to yield a new stream. Data must be sent on a stream before the respective accept call at the peer will yield a <see cref="AWIroh.Endpoint.RecvStream"/>.
+    /// </para>
+    /// <para>
+    /// <b>Stream priorities</b>
+    /// </para>
+    /// <para>
+    /// Streams can have different priorities set using <c>SendStream::set_priority</c>. Data of streams with a higher priority will be transmitted to the peer before data from streams with a lower priority.
+    /// </para>
+    /// <para>
+    /// <b>Stream limits</b>
+    /// </para>
+    /// <para>
+    /// The number of streams which can be open concurrently defaults to <c>QuicTransportConfigBuilder::max_concurrent_uni_streams</c> and <c>QuicTransportConfigBuilder::max_concurrent_bidi_streams</c>. While the connection is open these limits can be changed using <c>SetMaxConcurrentUniStreams</c> and <c>SetMaxConcurrentBiStreams</c>.
+    /// </para>
+    /// <para>
+    /// Each stream has a *receive window* of a maximum number of bytes that may be in-flight before the sender is blocked from transmitting more. This is configured in <c>QuicTransportConfigBuilder::stream_receive_window</c>. There is also a <c>QuicTransportConfigBuilder::receive_window</c> which applies to all streams combined and can be changed during a connection using <c>SetReceiveWindow</c>.
+    /// </para>
+    /// <para>
+    /// The protocol limits the total number of streams during the lifetime of a connection to 2**62, this limit applies to the sum of uni- and bi-directional streams. For most practical purposes this is essentially unlimited.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.SendStream> OpenUni(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.SendStream>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_iroh_endpoint_SendStream_ptr_iroh_endpoint_ConnectionError*)__r;
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_SendStream_ptr_iroh_endpoint_ConnectionError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_Connection_open_uni(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Initiates a new outgoing bidirectional stream.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Bidirectional streams allows both peers to send as well as receive data. They act as a pair of related unidirectional streams.
+    /// </para>
+    /// <para>
+    /// See <c>OpenUni</c> for a detailed description of how streams work.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<(global::AWIroh.Endpoint.SendStream, global::AWIroh.Endpoint.RecvStream)> OpenBi(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<(global::AWIroh.Endpoint.SendStream, global::AWIroh.Endpoint.RecvStream)>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Tuple2_iroh_endpoint_SendStream_ptr_iroh_endpoint_RecvStream_ptr_iroh_endpoint_ConnectionError*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Tuple2_iroh_endpoint_SendStream_ptr_iroh_endpoint_RecvStream_ptr_iroh_endpoint_ConnectionError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_Connection_open_bi(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Accepts the next incoming uni-directional stream.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// See <c>OpenUni</c> for a detailed description of how streams work.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.RecvStream> AcceptUni(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.RecvStream>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_iroh_endpoint_RecvStream_ptr_iroh_endpoint_ConnectionError*)__r;
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_RecvStream_ptr_iroh_endpoint_ConnectionError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_Connection_accept_uni(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Accepts the next incoming bidirectional stream.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// See <c>OpenUni</c> for a detailed description of how streams work.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<(global::AWIroh.Endpoint.SendStream, global::AWIroh.Endpoint.RecvStream)> AcceptBi(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<(global::AWIroh.Endpoint.SendStream, global::AWIroh.Endpoint.RecvStream)>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Tuple2_iroh_endpoint_SendStream_ptr_iroh_endpoint_RecvStream_ptr_iroh_endpoint_ConnectionError*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Tuple2_iroh_endpoint_SendStream_ptr_iroh_endpoint_RecvStream_ptr_iroh_endpoint_ConnectionError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_Connection_accept_bi(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Receives an application datagram.
+    /// </summary>
+    public unsafe global::System.Threading.Tasks.Task<byte[]> ReadDatagram(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<byte[]>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Vec_byte_iroh_endpoint_ConnectionError*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Vec_byte_iroh_endpoint_ConnectionError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_Connection_read_datagram(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Waits for the connection to be closed for any reason.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Despite the return type's name, closed connections are often not an error condition at the application layer. Cases that might be routine include <c>ConnectionError.LocallyClosed</c> and <c>ConnectionError.ApplicationClosed</c>.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.ConnectionError> Closed(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.ConnectionError>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.iroh_endpoint_ConnectionError*)__r;
+            return global::AWIroh.Endpoint.ConnectionError.Take(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_Connection_closed(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// If the connection is closed, the reason why.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Returns <c>None</c> if the connection is still open.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.ConnectionError? CloseReason()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Connection_close_reason(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Option_iroh_endpoint_ConnectionError(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Option_iroh_endpoint_ConnectionError(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Closes the connection immediately.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Pending operations will fail immediately with <c>ConnectionError.LocallyClosed</c>. No more data is sent to the peer and the peer may drop buffered data upon receiving the CONNECTION_CLOSE frame.
+    /// </para>
+    /// <para>
+    /// <c>error_code</c> and <c>reason</c> are not interpreted, and are provided directly to the peer.
+    /// </para>
+    /// <para>
+    /// <c>reason</c> will be truncated to fit in a single packet with overhead; to improve odds that it is preserved in full, it should be kept under 1KiB.
+    /// </para>
+    /// <para>
+    /// <b>Gracefully closing a connection</b>
+    /// </para>
+    /// <para>
+    /// Only the peer last receiving application data can be certain that all data is delivered. The only reliable action it can then take is to close the connection, potentially with a custom error code. The delivery of the final CONNECTION_CLOSE frame is very likely if both endpoints stay online long enough, calling <c>Endpoint.Close</c> will wait to provide sufficient time. Otherwise, the remote peer will time out the connection, provided that the idle timeout is not disabled.
+    /// </para>
+    /// <para>
+    /// The sending side can not guarantee all stream data is delivered to the remote application. It only knows the data is delivered to the QUIC stack of the remote endpoint. Once the local side sends a CONNECTION_CLOSE frame in response to calling <c>close</c> the remote endpoint may drop any data it received but is as yet undelivered to the application, including data that was acknowledged as received to the local endpoint.
+    /// </para>
+    /// </remarks>
+    public unsafe void Close(global::AWIroh.Endpoint.VarInt @error_code, global::System.ReadOnlySpan<byte> @reason)
+    {
+        using var __a = new IrohSys.Arena();
+        fixed (byte* __a_reason = @reason)
+        {
+            IrohSys.iroh_endpoint_Connection_close(Ptr, @error_code.inner, __a_reason, (nuint)@reason.Length);
+            IrohSys.CheckPanic();
+        }
+    }
+
+    /// <summary>
+    /// Transmits <c>data</c> as an unreliable, unordered application datagram.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Application datagrams are a low-level primitive. They may be lost or delivered out of order, and <c>data</c> must both fit inside a single QUIC packet and be smaller than the maximum dictated by the peer.
+    /// </para>
+    /// </remarks>
+    public unsafe void SendDatagram(byte[] @data)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_data = IrohSys.ToSys_awiroh_Vec_byte(@data, __a);
+        var __r = IrohSys.iroh_endpoint_Connection_send_datagram(Ptr, &__a_data);
+        IrohSys.CheckPanic();
+        try
+        {
+            IrohSys.Take_awiroh_Result_awiroh_Unit_iroh_endpoint_SendDatagramError(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_awiroh_Unit_iroh_endpoint_SendDatagramError(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Transmits many unreliable, unordered application datagrams in a single call.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This is the batch analogue of <c>send_datagram()</c>: it queues the whole batch under one lock hold and wakes the driver once, reducing the per-datagram overhead of calling <c>send_datagram()</c> repeatedly. Like <c>send_datagram()</c>, older queued datagrams may be dropped to make room.
+    /// </para>
+    /// <para>
+    /// Returns the number of datagrams queued. The batch is rejected with <c>SendDatagramError.TooLarge</c> if any datagram exceeds the maximum datagram size.
+    /// </para>
+    /// </remarks>
+    public unsafe nuint SendManyDatagrams(byte[][] @datagrams)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_datagrams = IrohSys.ToSys_awiroh_Vec_awiroh_Vec_byte(@datagrams, __a);
+        var __r = IrohSys.iroh_endpoint_Connection_send_many_datagrams(Ptr, &__a_datagrams);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_nuint_iroh_endpoint_SendDatagramError(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_nuint_iroh_endpoint_SendDatagramError(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Transmits <c>data</c> as an unreliable, unordered application datagram
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Unlike <c>send_datagram()</c>, this method will wait for buffer space during congestion conditions, which effectively prioritizes old datagrams over new datagrams.
+    /// </para>
+    /// <para>
+    /// See <c>send_datagram()</c> for details.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task SendDatagramWait(byte[] @data, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<object?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Unit_iroh_endpoint_SendDatagramError*)__r;
+            IrohSys.Take_awiroh_Result_awiroh_Unit_iroh_endpoint_SendDatagramError(ref __v);
+            return null;
+        }, cancellationToken);
+        __op.Keep(this);
+        var __a_data = IrohSys.ToSys_awiroh_Vec_byte(@data, __a);
+        __op.Start(IrohSys.iroh_endpoint_Connection_send_datagram_wait(Ptr, &__a_data, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Computes the maximum size of datagrams that may be passed to <c>send_datagram</c>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Returns <c>None</c> if datagrams are unsupported by the peer or disabled locally.
+    /// </para>
+    /// <para>
+    /// This may change over the lifetime of a connection according to variation in the path MTU estimate. The peer can also enforce an arbitrarily small fixed limit, but if the peer's limit is large this is guaranteed to be a little over a kilobyte at minimum.
+    /// </para>
+    /// <para>
+    /// Not necessarily the maximum size of received datagrams.
+    /// </para>
+    /// </remarks>
+    public unsafe nuint? MaxDatagramSize()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Connection_max_datagram_size(Ptr);
+        IrohSys.CheckPanic();
+        return IrohSys.Take_awiroh_Option_nuint(ref __r);
+    }
+
+    /// <summary>
+    /// Bytes available in the outgoing datagram buffer.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// When greater than zero, calling <c>send_datagram</c> with a datagram of at most this size is guaranteed not to cause older datagrams to be dropped.
+    /// </para>
+    /// </remarks>
+    public unsafe nuint DatagramSendBufferSpace()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Connection_datagram_send_buffer_space(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Current best estimate of this connection's latency (round-trip-time).
+    /// </summary>
+    public unsafe global::System.TimeSpan? Rtt(global::AWIroh.Endpoint.PathId @path_id)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Connection_rtt(Ptr, @path_id.inner);
+        IrohSys.CheckPanic();
+        return IrohSys.Take_awiroh_Option_std_time_Duration(ref __r);
+    }
+
+    /// <summary>
+    /// Returns connection statistics.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.ConnectionStats Stats()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Connection_stats(Ptr);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.ConnectionStats(__r);
+    }
+
+    /// <summary>
+    /// Current state of the congestion control algorithm, for debugging purposes.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.DynController? CongestionState(global::AWIroh.Endpoint.PathId @path_id)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Connection_congestion_state(Ptr, @path_id.inner);
+        IrohSys.CheckPanic();
+        return (__r == null ? null : global::AWIroh.Endpoint.DynController.Take(ref __r));
+    }
+
+    /// <summary>
+    /// A stable identifier for this connection.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Peer addresses and connection IDs can change, but this value will remain fixed for the lifetime of the connection.
+    /// </para>
+    /// </remarks>
+    public unsafe nuint StableId()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Connection_stable_id(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Derives keying material from this connection's TLS session secrets.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// When both peers call this method with the same <c>label</c> and <c>context</c> arguments and <c>output</c> buffers of equal length, they will get the same sequence of bytes in <c>output</c>. These bytes are cryptographically strong and pseudorandom, and are suitable for use as keying material.
+    /// </para>
+    /// <para>
+    /// See <see href="https://tools.ietf.org/html/rfc5705">RFC5705</see> for more information.
+    /// </para>
+    /// </remarks>
+    public unsafe void ExportKeyingMaterial(global::System.Span<byte> @output, global::System.ReadOnlySpan<byte> @label, global::System.ReadOnlySpan<byte> @context)
+    {
+        using var __a = new IrohSys.Arena();
+        fixed (byte* __a_output = @output)
+        fixed (byte* __a_label = @label)
+        fixed (byte* __a_context = @context)
+        {
+            var __r = IrohSys.iroh_endpoint_Connection_export_keying_material(Ptr, __a_output, (nuint)@output.Length, __a_label, (nuint)@label.Length, __a_context, (nuint)@context.Length);
+            IrohSys.CheckPanic();
+            try
+            {
+                IrohSys.Take_awiroh_Result_awiroh_Unit_iroh_endpoint_ExportKeyingMaterialError_ptr(ref __r);
+            }
+            finally
+            {
+                IrohSys.awiroh_drop_awiroh_Result_awiroh_Unit_iroh_endpoint_ExportKeyingMaterialError_ptr(&__r);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Modifies the number of unidirectional streams that may be concurrently opened.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// No streams may be opened by the peer unless fewer than <c>count</c> are already open. Large <c>count</c>s increase both minimum and worst-case memory consumption.
+    /// </para>
+    /// </remarks>
+    public unsafe void SetMaxConcurrentUniStreams(global::AWIroh.Endpoint.VarInt @count)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Connection_set_max_concurrent_uni_streams(Ptr, @count.inner);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Sets the connection-level flow control receive window.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// See <c>QuicTransportConfigBuilder::receive_window</c>.
+    /// </para>
+    /// </remarks>
+    public unsafe void SetReceiveWindow(global::AWIroh.Endpoint.VarInt @receive_window)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Connection_set_receive_window(Ptr, @receive_window.inner);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Modifies the number of bidirectional streams that may be concurrently opened.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// No streams may be opened by the peer unless fewer than <c>count</c> are already open. Large <c>count</c>s increase both minimum and worst-case memory consumption.
+    /// </para>
+    /// </remarks>
+    public unsafe void SetMaxConcurrentBiStreams(global::AWIroh.Endpoint.VarInt @count)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Connection_set_max_concurrent_bi_streams(Ptr, @count.inner);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Extracts the ALPN protocol from the peer's handshake data.
+    /// </summary>
+    public unsafe byte[] Alpn()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Connection_alpn(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_byte(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_byte(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns the <c>EndpointId</c> from the peer's TLS certificate.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The <see cref="AWIroh.PublicKey"/> of an endpoint is also known as an <c>EndpointId</c>.  This <see cref="AWIroh.PublicKey"/> is included in the TLS certificate presented during the handshake when connecting. This function allows you to get the <c>EndpointId</c> of the remote endpoint of this connection.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.PublicKey RemoteId()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Connection_remote_id(Ptr);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.PublicKey(__r);
+    }
+
+    /// <summary>
+    /// Returns the currently open network paths for this connection.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A connection typically has one path via the relay server and, once holepunching succeeds, a direct path. The returned <see cref="AWIroh.Endpoint.PathList"/> is a snapshot taken at call time: it does not reflect later changes, and it does not include paths that have already closed.
+    /// </para>
+    /// <para>
+    /// To observe changes over time, see <c>Connection.PathsStream</c> for a stream of <see cref="AWIroh.Endpoint.PathList"/> snapshots and <c>Connection.PathEvents</c> for individual <see cref="AWIroh.Endpoint.PathEvent"/>s.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.PathList Paths()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Connection_paths(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.PathList.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Returns a stream of <see cref="AWIroh.Endpoint.PathList"/> snapshots for this connection.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Yields a snapshot taken at creation, then a fresh one whenever the open paths or the selected path change. Ends when the connection closes.
+    /// </para>
+    /// <para>
+    /// The stream borrows this <see cref="AWIroh.Endpoint.Connection"/>. To consume it from a spawned task, move a <see cref="AWIroh.Endpoint.Connection"/> clone into the task and call this method inside.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.PathListStream PathsStream()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Connection_paths_stream(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.PathListStream.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Returns a stream of <see cref="AWIroh.Endpoint.PathEvent"/>s for this connection.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Each event reports one of: a path opened, a path closed (with final per-path statistics), the selected transmission path changed, or the consumer fell behind. The stream ends when the connection closes. It does not borrow this <see cref="AWIroh.Endpoint.Connection"/> and may be moved into a spawned task.
+    /// </para>
+    /// <para>
+    /// If the consumer does not poll fast enough, the stream yields a single <c>PathEvent::Lagged</c>; the current state of the open paths and the selected path remains recoverable via <c>Connection.Paths</c>.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.PathEventStream PathEvents()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Connection_path_events(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.PathEventStream.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Returns the side of the connection (client or server).
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.Side Side()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Connection_side(Ptr);
+        IrohSys.CheckPanic();
+        return (global::AWIroh.Endpoint.Side)__r;
+    }
+
+    /// <summary>
+    /// Returns a <see cref="AWIroh.Endpoint.WeakConnectionHandle"/> for this connection.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A <see cref="AWIroh.Endpoint.WeakConnectionHandle"/> does not keep the connection alive. It can be used to wait for the connection to be closed via <c>WeakConnectionHandle.Closed</c> and to attempt to upgrade back to a strong <see cref="AWIroh.Endpoint.Connection"/> via <c>WeakConnectionHandle.Upgrade</c>.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.WeakConnectionHandle WeakHandle()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Connection_weak_handle(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.WeakConnectionHandle.Take(ref __r);
+    }
+
 }
 
