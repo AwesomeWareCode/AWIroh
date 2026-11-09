@@ -2962,5 +2962,190 @@ public sealed unsafe partial class AckFrequencyConfig : global::System.IDisposab
             IrohSys.iroh_endpoint_AckFrequencyConfig_free((IrohSys.iroh_endpoint_AckFrequencyConfig*)h);
     }
 
+    internal IrohSys.iroh_endpoint_AckFrequencyConfig* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(AckFrequencyConfig));
+            return (IrohSys.iroh_endpoint_AckFrequencyConfig*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_AckFrequencyConfig* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This AckFrequencyConfig is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(AckFrequencyConfig));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_AckFrequencyConfig*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.AckFrequencyConfig Take(ref IrohSys.iroh_endpoint_AckFrequencyConfig* p)
+    {
+        var r = new global::AWIroh.Endpoint.AckFrequencyConfig(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.AckFrequencyConfig Borrow(IrohSys.iroh_endpoint_AckFrequencyConfig* p)
+    {
+        var r = new global::AWIroh.Endpoint.AckFrequencyConfig(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// The ack-eliciting threshold we will request the peer to use
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This threshold represents the number of ack-eliciting packets an endpoint may receive without immediately sending an ACK.
+    /// </para>
+    /// <para>
+    /// The remote peer should send at least one ACK frame when more than this number of ack-eliciting packets have been received. A value of 0 results in a receiver immediately acknowledging every ack-eliciting packet.
+    /// </para>
+    /// <para>
+    /// Defaults to 1, which sends ACK frames for every other ack-eliciting packet.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.AckFrequencyConfig AckElicitingThreshold(global::AWIroh.Endpoint.VarInt @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_AckFrequencyConfig_ack_eliciting_threshold(Ptr, @value.inner);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.AckFrequencyConfig.Take(ref __r);
+    }
+
+    /// <summary>
+    /// The <c>max_ack_delay</c> we will request the peer to use
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This parameter represents the maximum amount of time that an endpoint waits before sending an ACK when the ack-eliciting threshold hasn't been reached.
+    /// </para>
+    /// <para>
+    /// The effective <c>max_ack_delay</c> will be clamped to be at least the peer's <c>min_ack_delay</c> transport parameter, and at most the greater of the current path RTT or 25ms.
+    /// </para>
+    /// <para>
+    /// Defaults to <c>None</c>, in which case the peer's original <c>max_ack_delay</c> will be used, as obtained from its transport parameters.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.AckFrequencyConfig MaxAckDelay(global::System.TimeSpan? @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_AckFrequencyConfig_max_ack_delay(Ptr, IrohSys.ToSys_awiroh_Option_std_time_Duration(@value, __a));
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.AckFrequencyConfig.Take(ref __r);
+    }
+
+    /// <summary>
+    /// The reordering threshold we will request the peer to use
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This threshold represents the amount of out-of-order packets that will trigger an endpoint to send an ACK, without waiting for <c>ack_eliciting_threshold</c> to be exceeded or for <c>max_ack_delay</c> to be elapsed.
+    /// </para>
+    /// <para>
+    /// A value of 0 indicates out-of-order packets do not elicit an immediate ACK. A value of 1 immediately acknowledges any packets that are received out of order (this is also the behavior when the extension is disabled).
+    /// </para>
+    /// <para>
+    /// It is recommended to set this value to <c>TransportConfig.PacketThreshold</c> minus one. Since the default value for <c>TransportConfig.PacketThreshold</c> is 3, this value defaults to 2.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.AckFrequencyConfig ReorderingThreshold(global::AWIroh.Endpoint.VarInt @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_AckFrequencyConfig_reordering_threshold(Ptr, @value.inner);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.AckFrequencyConfig.Take(ref __r);
+    }
+
+    public unsafe global::AWIroh.Endpoint.AckFrequencyConfig Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_AckFrequencyConfig_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.AckFrequencyConfig.Take(ref __r);
+    }
+
+    public static unsafe global::AWIroh.Endpoint.AckFrequencyConfig Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_AckFrequencyConfig_default();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.AckFrequencyConfig.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// Error indicating that a stream has not been opened or has already been finished or reset
+/// </summary>
+public sealed unsafe partial class ClosedStream : global::System.IDisposable, global::System.IEquatable<global::AWIroh.Endpoint.ClosedStream>
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal ClosedStream(IrohSys.iroh_endpoint_ClosedStream* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~ClosedStream()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_ClosedStream_free((IrohSys.iroh_endpoint_ClosedStream*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_ClosedStream* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(ClosedStream));
+            return (IrohSys.iroh_endpoint_ClosedStream*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_ClosedStream* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This ClosedStream is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(ClosedStream));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_ClosedStream*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.ClosedStream Take(ref IrohSys.iroh_endpoint_ClosedStream* p)
+    {
+        var r = new global::AWIroh.Endpoint.ClosedStream(p);
+        p = null;
+        return r;
+    }
+
 }
 
