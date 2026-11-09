@@ -2251,5 +2251,183 @@ public sealed unsafe partial class Incoming : global::System.IDisposable
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Attempts to accept this incoming connection (an error may still occur).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Errors occurring here are likely not caused by the application or remote.  The QUIC connection listens on a normal UDP socket and any reachable network endpoint can send datagrams to it, solicited or not.  Even if the first few bytes look like a QUIC packet, it might not even be a QUIC packet that is being received.
+    /// </para>
+    /// <para>
+    /// Thus it is common to simply log the errors here and accept them as something which can happen.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Accepting Accept()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Incoming_accept(Release());
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_Accepting_ptr_iroh_endpoint_ConnectionError(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_endpoint_Accepting_ptr_iroh_endpoint_ConnectionError(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Accepts this incoming connection using a custom configuration.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Use the <c>Endpoint::create_server_config_builder</c> method to create a <see cref="AWIroh.Endpoint.ServerConfigBuilder"/> to customize a <see cref="AWIroh.Endpoint.ServerConfig"/>.
+    /// </para>
+    /// <para>
+    /// See <c>accept()</c> for more details.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Accepting AcceptWith(global::AWIroh.Endpoint.ServerConfig @server_config)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Incoming_accept_with(Release(), __a.Keep(@server_config).Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_Accepting_ptr_iroh_endpoint_ConnectionError(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_endpoint_Accepting_ptr_iroh_endpoint_ConnectionError(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Rejects this incoming connection attempt.
+    /// </summary>
+    public unsafe void Refuse()
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Incoming_refuse(Release());
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Responds with a retry packet.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This requires the client to retry with address validation.
+    /// </para>
+    /// <para>
+    /// Errors if <c>remote_address_validated()</c> is true.
+    /// </para>
+    /// </remarks>
+    public unsafe void Retry()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Incoming_retry(Release());
+        IrohSys.CheckPanic();
+        try
+        {
+            IrohSys.Take_awiroh_Result_awiroh_Unit_iroh_endpoint_RetryError_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_awiroh_Unit_iroh_endpoint_RetryError_ptr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Ignores this incoming connection attempt, not sending any packet in response.
+    /// </summary>
+    public unsafe void Ignore()
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Incoming_ignore(Release());
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Returns the local address that received this incoming connection.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.LocalTransportAddr LocalAddr()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Incoming_local_addr(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.Endpoint.LocalTransportAddr.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_endpoint_LocalTransportAddr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns the remote address of this incoming connection.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.IncomingAddr RemoteAddr()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Incoming_remote_addr(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.Endpoint.IncomingAddr.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_endpoint_IncomingAddr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Whether the socket address that is initiating this connection has been validated.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This means that the sender of the initial packet has proved that they can receive traffic sent to <c>self.remote_addr()</c>.
+    /// </para>
+    /// </remarks>
+    public unsafe bool RemoteAddrValidated()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Incoming_remote_addr_validated(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.Connection> Await(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.Connection>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_iroh_endpoint_Connection_ptr_iroh_endpoint_ConnectingError*)__r;
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_Connection_ptr_iroh_endpoint_ConnectingError(ref __v);
+        }, cancellationToken);
+        __op.Start(IrohSys.iroh_endpoint_Incoming_await(Release(), &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    public global::System.Runtime.CompilerServices.TaskAwaiter<global::AWIroh.Endpoint.Connection> GetAwaiter()
+    {
+        return Await().GetAwaiter();
+    }
+}
+
+public sealed unsafe partial class RemoteEndpointIdError : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
 }
 
