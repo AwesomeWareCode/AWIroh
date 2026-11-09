@@ -2605,5 +2605,183 @@ public sealed unsafe partial class RetryError : global::System.IDisposable
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Get the <see cref="AWIroh.Endpoint.Incoming"/>
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.Incoming IntoIncoming()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RetryError_into_incoming(Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Incoming.Take(ref __r);
+    }
+
+    public static unsafe global::AWIroh.Endpoint.RetryError From(global::AWIroh.Endpoint.RetryError @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RetryError_from_0(@value.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.RetryError.Take(ref __r);
+    }
+
+    public override unsafe string ToString()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RetryError_to_string(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+}
+
+/// <summary>
+/// A weak handle to a <see cref="AWIroh.Endpoint.Connection"/>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A <see cref="AWIroh.Endpoint.WeakConnectionHandle"/> does not keep the connection alive: holding one will not prevent the connection from being closed when the last <see cref="AWIroh.Endpoint.Connection"/> handle is dropped.
+/// </para>
+/// <para>
+/// Use <c>upgrade</c> to obtain a strong <see cref="AWIroh.Endpoint.Connection"/>, and <c>closed</c> to wait for the connection to be closed without keeping it alive.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class WeakConnectionHandle : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal WeakConnectionHandle(IrohSys.iroh_endpoint_WeakConnectionHandle* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~WeakConnectionHandle()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_WeakConnectionHandle_free((IrohSys.iroh_endpoint_WeakConnectionHandle*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_WeakConnectionHandle* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(WeakConnectionHandle));
+            return (IrohSys.iroh_endpoint_WeakConnectionHandle*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_WeakConnectionHandle* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This WeakConnectionHandle is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(WeakConnectionHandle));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_WeakConnectionHandle*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.WeakConnectionHandle Take(ref IrohSys.iroh_endpoint_WeakConnectionHandle* p)
+    {
+        var r = new global::AWIroh.Endpoint.WeakConnectionHandle(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.WeakConnectionHandle Borrow(IrohSys.iroh_endpoint_WeakConnectionHandle* p)
+    {
+        var r = new global::AWIroh.Endpoint.WeakConnectionHandle(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Attempts to upgrade this weak handle to a strong <see cref="AWIroh.Endpoint.Connection"/>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Returns <c>None</c> if the connection has already been dropped.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Connection? Upgrade()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_WeakConnectionHandle_upgrade(Ptr);
+        IrohSys.CheckPanic();
+        return (__r == null ? null : global::AWIroh.Endpoint.Connection.Take(ref __r));
+    }
+
+    /// <summary>
+    /// Returns a future that resolves once the connection has been closed.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// If no strong references to the <see cref="AWIroh.Endpoint.Connection"/> exist at the time this is called, the future resolves to <c>None</c>. If at least one strong reference still exists at the time of this call, the returned future is guaranteed to receive the close event with the close reason and final connection statistics, even if all strong references are dropped before the future is awaited.
+    /// </para>
+    /// <para>
+    /// The future does not keep the connection alive.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.Closed?> Closed(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.Closed?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Option_iroh_endpoint_Closed*)__r;
+            return IrohSys.Take_awiroh_Option_iroh_endpoint_Closed(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_WeakConnectionHandle_closed(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    public unsafe global::AWIroh.Endpoint.WeakConnectionHandle Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_WeakConnectionHandle_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.WeakConnectionHandle.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// Future produced by <c>Connection.AcceptBi</c>
+/// </summary>
+public sealed unsafe partial class AcceptBi : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
 }
 
