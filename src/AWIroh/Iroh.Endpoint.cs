@@ -2783,5 +2783,184 @@ public sealed unsafe partial class AcceptBi : global::System.IDisposable
     private nint handle;
     private bool borrowed;
 
+    internal AcceptBi(IrohSys.iroh_endpoint_AcceptBi* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~AcceptBi()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_AcceptBi_free((IrohSys.iroh_endpoint_AcceptBi*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_AcceptBi* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(AcceptBi));
+            return (IrohSys.iroh_endpoint_AcceptBi*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_AcceptBi* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This AcceptBi is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(AcceptBi));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_AcceptBi*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.AcceptBi Take(ref IrohSys.iroh_endpoint_AcceptBi* p)
+    {
+        var r = new global::AWIroh.Endpoint.AcceptBi(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.AcceptBi Borrow(IrohSys.iroh_endpoint_AcceptBi* p)
+    {
+        var r = new global::AWIroh.Endpoint.AcceptBi(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+}
+
+/// <summary>
+/// Future produced by <c>Connection.AcceptUni</c>
+/// </summary>
+public sealed unsafe partial class AcceptUni : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal AcceptUni(IrohSys.iroh_endpoint_AcceptUni* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~AcceptUni()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_AcceptUni_free((IrohSys.iroh_endpoint_AcceptUni*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_AcceptUni* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(AcceptUni));
+            return (IrohSys.iroh_endpoint_AcceptUni*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_AcceptUni* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This AcceptUni is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(AcceptUni));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_AcceptUni*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.AcceptUni Take(ref IrohSys.iroh_endpoint_AcceptUni* p)
+    {
+        var r = new global::AWIroh.Endpoint.AcceptUni(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.AcceptUni Borrow(IrohSys.iroh_endpoint_AcceptUni* p)
+    {
+        var r = new global::AWIroh.Endpoint.AcceptUni(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+}
+
+/// <summary>
+/// Parameters for controlling the peer's acknowledgement frequency
+/// </summary>
+/// <remarks>
+/// <para>
+/// The parameters provided in this config will be sent to the peer at the beginning of the connection, so it can take them into account when sending acknowledgements (see each parameter's description for details on how it influences acknowledgement frequency).
+/// </para>
+/// <para>
+/// noq's implementation follows the fourth draft of the <see href="https://datatracker.ietf.org/doc/html/draft-ietf-quic-ack-frequency-04">QUIC Acknowledgement Frequency extension</see>. The defaults produce behavior slightly different than the behavior without this extension, because they change the way reordered packets are handled (see <c>AckFrequencyConfig.ReorderingThreshold</c> for details).
+/// </para>
+/// </remarks>
+public sealed unsafe partial class AckFrequencyConfig : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal AckFrequencyConfig(IrohSys.iroh_endpoint_AckFrequencyConfig* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~AckFrequencyConfig()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_AckFrequencyConfig_free((IrohSys.iroh_endpoint_AckFrequencyConfig*)h);
+    }
+
 }
 
