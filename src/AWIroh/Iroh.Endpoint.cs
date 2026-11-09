@@ -2174,5 +2174,82 @@ public sealed unsafe partial class Connection : global::System.IDisposable
         return global::AWIroh.Endpoint.WeakConnectionHandle.Take(ref __r);
     }
 
+    public unsafe global::AWIroh.Endpoint.Connection Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Connection_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Connection.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// An incoming connection for which the server has not yet begun its parts of the handshake.
+/// </summary>
+public sealed unsafe partial class Incoming : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal Incoming(IrohSys.iroh_endpoint_Incoming* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~Incoming()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_Incoming_free((IrohSys.iroh_endpoint_Incoming*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_Incoming* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(Incoming));
+            return (IrohSys.iroh_endpoint_Incoming*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_Incoming* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This Incoming is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(Incoming));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_Incoming*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.Incoming Take(ref IrohSys.iroh_endpoint_Incoming* p)
+    {
+        var r = new global::AWIroh.Endpoint.Incoming(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.Incoming Borrow(IrohSys.iroh_endpoint_Incoming* p)
+    {
+        var r = new global::AWIroh.Endpoint.Incoming(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
 }
 
