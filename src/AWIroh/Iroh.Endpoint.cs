@@ -2429,5 +2429,181 @@ public sealed unsafe partial class RemoteEndpointIdError : global::System.IDispo
     private nint handle;
     private bool borrowed;
 
+    internal RemoteEndpointIdError(IrohSys.iroh_endpoint_RemoteEndpointIdError* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~RemoteEndpointIdError()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_RemoteEndpointIdError_free((IrohSys.iroh_endpoint_RemoteEndpointIdError*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_RemoteEndpointIdError* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(RemoteEndpointIdError));
+            return (IrohSys.iroh_endpoint_RemoteEndpointIdError*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_RemoteEndpointIdError* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This RemoteEndpointIdError is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(RemoteEndpointIdError));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_RemoteEndpointIdError*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.RemoteEndpointIdError Take(ref IrohSys.iroh_endpoint_RemoteEndpointIdError* p)
+    {
+        var r = new global::AWIroh.Endpoint.RemoteEndpointIdError(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.RemoteEndpointIdError Borrow(IrohSys.iroh_endpoint_RemoteEndpointIdError* p)
+    {
+        var r = new global::AWIroh.Endpoint.RemoteEndpointIdError(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Creates a new <see cref="AWIroh.Endpoint.RemoteEndpointIdError"/> error.
+    /// </summary>
+    public static unsafe global::AWIroh.Endpoint.RemoteEndpointIdError New()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RemoteEndpointIdError_new();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.RemoteEndpointIdError.Take(ref __r);
+    }
+
+    public static unsafe global::AWIroh.Endpoint.RemoteEndpointIdError From(global::AWIroh.Endpoint.RemoteEndpointIdError @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RemoteEndpointIdError_from_0(@value.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.RemoteEndpointIdError.Take(ref __r);
+    }
+
+    public unsafe global::AWIroh.Endpoint.RemoteEndpointIdError Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RemoteEndpointIdError_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.RemoteEndpointIdError.Take(ref __r);
+    }
+
+    public override unsafe string ToString()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RemoteEndpointIdError_to_string(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+}
+
+/// <summary>
+/// Error for attempting to retry an <see cref="AWIroh.Endpoint.Incoming"/> which already bears a token from a previous retry
+/// </summary>
+public sealed unsafe partial class RetryError : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal RetryError(IrohSys.iroh_endpoint_RetryError* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~RetryError()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_RetryError_free((IrohSys.iroh_endpoint_RetryError*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_RetryError* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(RetryError));
+            return (IrohSys.iroh_endpoint_RetryError*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_RetryError* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This RetryError is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(RetryError));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_RetryError*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.RetryError Take(ref IrohSys.iroh_endpoint_RetryError* p)
+    {
+        var r = new global::AWIroh.Endpoint.RetryError(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.RetryError Borrow(IrohSys.iroh_endpoint_RetryError* p)
+    {
+        var r = new global::AWIroh.Endpoint.RetryError(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
 }
 
