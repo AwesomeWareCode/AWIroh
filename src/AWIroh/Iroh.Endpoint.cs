@@ -3511,5 +3511,180 @@ public sealed unsafe partial class MtuDiscoveryConfig : global::System.IDisposab
     private nint handle;
     private bool borrowed;
 
+    internal MtuDiscoveryConfig(IrohSys.iroh_endpoint_MtuDiscoveryConfig* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~MtuDiscoveryConfig()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_MtuDiscoveryConfig_free((IrohSys.iroh_endpoint_MtuDiscoveryConfig*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_MtuDiscoveryConfig* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(MtuDiscoveryConfig));
+            return (IrohSys.iroh_endpoint_MtuDiscoveryConfig*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_MtuDiscoveryConfig* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This MtuDiscoveryConfig is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(MtuDiscoveryConfig));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_MtuDiscoveryConfig*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.MtuDiscoveryConfig Take(ref IrohSys.iroh_endpoint_MtuDiscoveryConfig* p)
+    {
+        var r = new global::AWIroh.Endpoint.MtuDiscoveryConfig(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.MtuDiscoveryConfig Borrow(IrohSys.iroh_endpoint_MtuDiscoveryConfig* p)
+    {
+        var r = new global::AWIroh.Endpoint.MtuDiscoveryConfig(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Specifies the time to wait after completing MTU discovery before starting a new MTU discovery run.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Defaults to 600 seconds, as recommended by <see href="https://www.rfc-editor.org/rfc/rfc8899">RFC 8899</see>.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.MtuDiscoveryConfig Interval(global::System.TimeSpan @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_MtuDiscoveryConfig_interval(Ptr, IrohSys.FromTimeSpan(@value));
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.MtuDiscoveryConfig.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Specifies the upper bound to the max UDP payload size that MTU discovery will search for.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Defaults to 1452, to stay within Ethernet's MTU when using IPv4 and IPv6. The highest allowed value is 65527, which corresponds to the maximum permitted UDP payload on IPv6.
+    /// </para>
+    /// <para>
+    /// It is safe to use an arbitrarily high upper bound, regardless of the network path's MTU. The only drawback is that MTU discovery might take more time to finish.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.MtuDiscoveryConfig UpperBound(ushort @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_MtuDiscoveryConfig_upper_bound(Ptr, @value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.MtuDiscoveryConfig.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Specifies the amount of time that MTU discovery should wait after a black hole was detected before running again. Defaults to one minute.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Black hole detection can be spuriously triggered in case of congestion, so it makes sense to try MTU discovery again after a short period of time.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.MtuDiscoveryConfig BlackHoleCooldown(global::System.TimeSpan @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_MtuDiscoveryConfig_black_hole_cooldown(Ptr, IrohSys.FromTimeSpan(@value));
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.MtuDiscoveryConfig.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Specifies the minimum MTU change to stop the MTU discovery phase. Defaults to 20.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.MtuDiscoveryConfig MinimumChange(ushort @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_MtuDiscoveryConfig_minimum_change(Ptr, @value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.MtuDiscoveryConfig.Take(ref __r);
+    }
+
+    public unsafe global::AWIroh.Endpoint.MtuDiscoveryConfig Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_MtuDiscoveryConfig_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.MtuDiscoveryConfig.Take(ref __r);
+    }
+
+    public static unsafe global::AWIroh.Endpoint.MtuDiscoveryConfig Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_MtuDiscoveryConfig_default();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.MtuDiscoveryConfig.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// Future produced by <c>Connection.OpenBi</c>
+/// </summary>
+public sealed unsafe partial class OpenBi : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal OpenBi(IrohSys.iroh_endpoint_OpenBi* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~OpenBi()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_OpenBi_free((IrohSys.iroh_endpoint_OpenBi*)h);
+    }
+
 }
 
