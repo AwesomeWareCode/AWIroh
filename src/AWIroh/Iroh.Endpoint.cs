@@ -4595,5 +4595,186 @@ public sealed unsafe partial class QuicTransportConfigBuilder : global::System.I
         return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
     }
 
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// Future produced by <c>Connection.ReadDatagram</c>
+/// </summary>
+public sealed unsafe partial class ReadDatagram : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal ReadDatagram(IrohSys.iroh_endpoint_ReadDatagram* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~ReadDatagram()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_ReadDatagram_free((IrohSys.iroh_endpoint_ReadDatagram*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_ReadDatagram* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(ReadDatagram));
+            return (IrohSys.iroh_endpoint_ReadDatagram*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_ReadDatagram* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This ReadDatagram is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(ReadDatagram));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_ReadDatagram*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.ReadDatagram Take(ref IrohSys.iroh_endpoint_ReadDatagram* p)
+    {
+        var r = new global::AWIroh.Endpoint.ReadDatagram(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.ReadDatagram Borrow(IrohSys.iroh_endpoint_ReadDatagram* p)
+    {
+        var r = new global::AWIroh.Endpoint.ReadDatagram(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+}
+
+/// <summary>
+/// Future returned from <c>SendStream.Stopped</c>.
+/// </summary>
+public sealed unsafe partial class Stopped : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal Stopped(IrohSys.iroh_endpoint_Stopped* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~Stopped()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_Stopped_free((IrohSys.iroh_endpoint_Stopped*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_Stopped* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(Stopped));
+            return (IrohSys.iroh_endpoint_Stopped*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_Stopped* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This Stopped is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(Stopped));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_Stopped*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.Stopped Take(ref IrohSys.iroh_endpoint_Stopped* p)
+    {
+        var r = new global::AWIroh.Endpoint.Stopped(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.Stopped Borrow(IrohSys.iroh_endpoint_Stopped* p)
+    {
+        var r = new global::AWIroh.Endpoint.Stopped(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+}
+
+/// <summary>
+/// Future produced by <c>Connection.ReadManyDatagrams</c>
+/// </summary>
+public sealed unsafe partial class ReadManyDatagrams : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal ReadManyDatagrams(IrohSys.iroh_endpoint_ReadManyDatagrams* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~ReadManyDatagrams()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
 }
 
