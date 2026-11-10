@@ -4007,5 +4007,593 @@ public sealed unsafe partial class QuicTransportConfigBuilder : global::System.I
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Builds a <see cref="AWIroh.Endpoint.QuicTransportConfig"/> from the builder.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfig Build()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_build(Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfig.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Maximum number of incoming bidirectional streams that may be open concurrently.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Must be nonzero for the peer to open any bidirectional streams.
+    /// </para>
+    /// <para>
+    /// Worst-case memory use is directly proportional to <c>max_concurrent_bidi_streams * stream_receive_window</c>, with an upper bound proportional to <c>receive_window</c>.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder MaxConcurrentBidiStreams(global::AWIroh.Endpoint.VarInt @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_max_concurrent_bidi_streams(Release(), @value.inner);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Variant of <c>max_concurrent_bidi_streams</c> affecting unidirectional streams.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder MaxConcurrentUniStreams(global::AWIroh.Endpoint.VarInt @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_max_concurrent_uni_streams(Release(), @value.inner);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Maximum duration of inactivity to accept before timing out the connection.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The true idle timeout is the minimum of this and the peer's own max idle timeout. <c>None</c> represents an infinite timeout. Defaults to 30 seconds.
+    /// </para>
+    /// <para>
+    /// **WARNING**: If a peer or its network path malfunctions or acts maliciously, an infinite idle timeout can result in permanently hung futures!
+    /// </para>
+    /// <code>
+    /// let mut builder = QuicTransportConfig::builder()
+    ///     // Set the idle timeout as `VarInt`-encoded milliseconds
+    ///     .max_idle_timeout(Some(VarInt::from_u32(10_000).into()));
+    ///
+    /// // Set the idle timeout as a `Duration`
+    /// builder = builder.max_idle_timeout(Some(Duration::from_secs(10).try_into()?));
+    ///
+    /// let _cfg = builder.build();
+    ///
+    /// </code>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder MaxIdleTimeout(global::AWIroh.Endpoint.IdleTimeout? @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_max_idle_timeout(Release(), IrohSys.ToSys_awiroh_Option_iroh_endpoint_IdleTimeout(@value, __a));
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Maximum number of bytes the peer may transmit without acknowledgement on any one stream before becoming blocked.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This should be set to at least the expected connection latency multiplied by the maximum desired throughput. Setting this smaller than <c>receive_window</c> helps ensure that a single stream doesn't monopolize receive buffers, which may otherwise occur if the application chooses not to read from a large stream for a time while still requiring data on other streams.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder StreamReceiveWindow(global::AWIroh.Endpoint.VarInt @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_stream_receive_window(Release(), @value.inner);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Maximum number of bytes the peer may transmit across all streams of a connection before becoming blocked.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This should be set to at least the expected connection latency multiplied by the maximum desired throughput. Larger values can be useful to allow maximum throughput within a stream while another is blocked.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder ReceiveWindow(global::AWIroh.Endpoint.VarInt @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_receive_window(Release(), @value.inner);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Maximum number of bytes to transmit to a peer without acknowledgment.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Provides an upper bound on memory when communicating with peers that issue large amounts of flow control credit. Endpoints that wish to handle large numbers of connections robustly should take care to set this low enough to guarantee memory exhaustion does not occur if every connection uses the entire window.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder SendWindow(ulong @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_send_window(Release(), @value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Whether to implement fair queuing for send streams having the same priority.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// When enabled, connections schedule data from outgoing streams having the same priority in a round-robin fashion. When disabled, streams are scheduled in the order they are written to.
+    /// </para>
+    /// <para>
+    /// Note that this only affects streams with the same priority. Higher priority streams always take precedence over lower priority streams.
+    /// </para>
+    /// <para>
+    /// Disabling fairness can reduce fragmentation and protocol overhead for workloads that use many small streams.
+    /// </para>
+    /// </remarks>
+    [global::System.Obsolete("Send fairness is now always enabled. Neither enabling nor disabling it has an effect.")]
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder SendFairness(bool @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_send_fairness(Release(), @value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Maximum reordering in packet number space before FACK style loss detection considers a packet lost. Should not be less than 3, per RFC5681.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder PacketThreshold(uint @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_packet_threshold(Release(), @value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Maximum reordering in time space before time based loss detection considers a packet lost, as a factor of RTT.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder TimeThreshold(float @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_time_threshold(Release(), @value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// The RTT used before an RTT sample is taken.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder InitialRtt(global::System.TimeSpan @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_initial_rtt(Release(), IrohSys.FromTimeSpan(@value));
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// The initial value to be used as the maximum UDP payload size before running MTU discovery (see <c>QuicTransportConfigBuilder.MtuDiscoveryConfig</c>).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Must be at least 1200, which is the default, and known to be safe for typical internet applications. Larger values are more efficient, but increase the risk of packet loss due to exceeding the network path's IP MTU. If the provided value is higher than what the network path actually supports, packet loss will eventually trigger black hole detection and bring it down to <c>QuicTransportConfigBuilder.MinMtu</c>.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder InitialMtu(ushort @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_initial_mtu(Release(), @value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// The maximum UDP payload size guaranteed to be supported by the network.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Must be at least 1200, which is the default, and lower than or equal to <c>QuicTransportConfigBuilder.InitialMtu</c>.
+    /// </para>
+    /// <para>
+    /// Real-world MTUs can vary according to ISP, VPN, and properties of intermediate network links outside of either endpoint's control. Extreme care should be used when raising this value outside of private networks where these factors are fully controlled. If the provided value is higher than what the network path actually supports, the result will be unpredictable and catastrophic packet loss, without a possibility of repair. Prefer <c>QuicTransportConfigBuilder.InitialMtu</c> together with <c>QuicTransportConfigBuilder.MtuDiscoveryConfig</c> to set a maximum UDP payload size that robustly adapts to the network.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder MinMtu(ushort @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_min_mtu(Release(), @value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Specifies the MTU discovery config (see <see cref="AWIroh.Endpoint.MtuDiscoveryConfig"/> for details).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Enabled by default.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder MtuDiscoveryConfig(global::AWIroh.Endpoint.MtuDiscoveryConfig? @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_mtu_discovery_config(Release(), (@value == null ? null : __a.Keep(@value).Ptr));
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Pad UDP datagrams carrying application data to current maximum UDP payload size.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Disabled by default. UDP datagrams containing loss probes are exempt from padding.
+    /// </para>
+    /// <para>
+    /// Enabling this helps mitigate traffic analysis by network observers, but it increases bandwidth usage. Without this mitigation precise plain text size of application datagrams as well as the total size of stream write bursts can be inferred by observers under certain conditions. This analysis requires either an uncongested connection or application datagrams too large to be coalesced.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder PadToMtu(bool @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_pad_to_mtu(Release(), @value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Specifies the ACK frequency config (see <see cref="AWIroh.Endpoint.AckFrequencyConfig"/> for details).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The provided configuration will be ignored if the peer does not support the acknowledgement frequency QUIC extension.
+    /// </para>
+    /// <para>
+    /// Defaults to <c>None</c>, which disables controlling the peer's acknowledgement frequency. Even if set to <c>None</c>, the local side still supports the acknowledgement frequency QUIC extension and may use it in other ways.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder AckFrequencyConfig(global::AWIroh.Endpoint.AckFrequencyConfig? @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_ack_frequency_config(Release(), (@value == null ? null : __a.Keep(@value).Ptr));
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Number of consecutive PTOs after which network is considered to be experiencing persistent congestion.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder PersistentCongestionThreshold(uint @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_persistent_congestion_threshold(Release(), @value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Period of inactivity before sending a keep-alive packet.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Keep-alive packets prevent an inactive but otherwise healthy connection from timing out. They are important to keep NAT bindings alive and firewalls open.
+    /// </para>
+    /// <para>
+    /// The default is 5s, please be careful when modifying this as it may affect connection stability. Must be set lower than the idle_timeout of both peers to be effective.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder KeepAliveInterval(global::System.TimeSpan @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_keep_alive_interval(Release(), IrohSys.FromTimeSpan(@value));
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Maximum quantity of out-of-order crypto layer data to buffer.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder CryptoBufferSize(nuint @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_crypto_buffer_size(Release(), @value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Whether the implementation is permitted to set the spin bit on this connection.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This allows passive observers to easily judge the round trip time of a connection, which can be useful for network administration but sacrifices a small amount of privacy.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder AllowSpin(bool @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_allow_spin(Release(), @value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Maximum number of incoming application datagram bytes to buffer, or None to disable incoming datagrams.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The peer is forbidden to send single datagrams larger than this size. If the aggregate size of all datagrams that have been received from the peer but not consumed by the application exceeds this value, old datagrams are dropped until it is no longer exceeded.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder DatagramReceiveBufferSize(nuint? @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_datagram_receive_buffer_size(Release(), IrohSys.ToSys_awiroh_Option_nuint(@value, __a));
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Maximum number of outgoing application datagram bytes to buffer.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// While datagrams are sent ASAP, it is possible for an application to generate data faster than the link, or even the underlying hardware, can transmit them. This limits the amount of memory that may be consumed in that case. When the send buffer is full and a new datagram is sent, older datagrams are dropped until sufficient space is available.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder DatagramSendBufferSize(nuint @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_datagram_send_buffer_size(Release(), @value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// How to construct new <c>congestion::Controller</c>s.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Typically the refcounted configuration of a <c>congestion::Controller</c>, e.g. a <c>congestion::NewRenoConfig</c>.
+    /// </para>
+    /// <para>
+    /// <b>Example</b>
+    /// </para>
+    /// <code>
+    /// let config = QuicTransportConfig::builder()
+    ///     .congestion_controller_factory(Arc::new(congestion::NewRenoConfig::default()))
+    ///     .build();
+    /// </code>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder CongestionControllerFactory(global::AWIroh.Endpoint.ControllerFactoryAdapter @factory)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_factory = @factory.ToSys();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_congestion_controller_factory_ControllerFactoryAdapter(Release(), &__a_factory);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// How to construct new <c>congestion::Controller</c>s.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Typically the refcounted configuration of a <c>congestion::Controller</c>, e.g. a <c>congestion::NewRenoConfig</c>.
+    /// </para>
+    /// <para>
+    /// <b>Example</b>
+    /// </para>
+    /// <code>
+    /// let config = QuicTransportConfig::builder()
+    ///     .congestion_controller_factory(Arc::new(congestion::NewRenoConfig::default()))
+    ///     .build();
+    /// </code>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder CongestionControllerFactory(global::AWIroh.Endpoint.CubicConfig @factory)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_congestion_controller_factory_CubicConfig(Release(), @factory.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// How to construct new <c>congestion::Controller</c>s.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Typically the refcounted configuration of a <c>congestion::Controller</c>, e.g. a <c>congestion::NewRenoConfig</c>.
+    /// </para>
+    /// <para>
+    /// <b>Example</b>
+    /// </para>
+    /// <code>
+    /// let config = QuicTransportConfig::builder()
+    ///     .congestion_controller_factory(Arc::new(congestion::NewRenoConfig::default()))
+    ///     .build();
+    /// </code>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder CongestionControllerFactory(global::AWIroh.Endpoint.NewRenoConfig @factory)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_congestion_controller_factory_NewRenoConfig(Release(), @factory.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// How to construct new <c>congestion::Controller</c>s.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Typically the refcounted configuration of a <c>congestion::Controller</c>, e.g. a <c>congestion::NewRenoConfig</c>.
+    /// </para>
+    /// <para>
+    /// <b>Example</b>
+    /// </para>
+    /// <code>
+    /// let config = QuicTransportConfig::builder()
+    ///     .congestion_controller_factory(Arc::new(congestion::NewRenoConfig::default()))
+    ///     .build();
+    /// </code>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder CongestionControllerFactory(global::AWIroh.Endpoint.Bbr3Config @factory)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_congestion_controller_factory_Bbr3Config(Release(), @factory.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Whether to use "Generic Segmentation Offload" to accelerate transmits, when supported by the environment.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Defaults to <c>true</c>.
+    /// </para>
+    /// <para>
+    /// GSO dramatically reduces CPU consumption when sending large numbers of packets with the same headers, such as when transmitting bulk data on a connection. However, it is not supported by all network interface drivers or packet inspection tools. <c>noq-udp</c> will attempt to disable GSO automatically when unavailable, but this can lead to spurious packet loss at startup, temporarily degrading performance.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder EnableSegmentationOffload(bool @enabled)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_enable_segmentation_offload(Release(), @enabled);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Whether to send observed address reports to peers.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This will aid peers in inferring their reachable address, which in most NATd networks will not be easily available to them.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder SendObservedAddressReports(bool @enabled)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_send_observed_address_reports(Release(), @enabled);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Whether to receive observed address reports from other peers.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Peers with the address discovery extension enabled that are willing to provide observed address reports will do so if this transport parameter is set. In general, observed address reports cannot be trusted. This, however, can aid the current endpoint in inferring its reachable address, which in most NATd networks will not be easily available.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder ReceiveObservedAddressReports(bool @enabled)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_receive_observed_address_reports(Release(), @enabled);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Enables the Multipath Extension for QUIC.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Setting this to any nonzero value will enable the Multipath Extension for QUIC, <see href="https://datatracker.ietf.org/doc/draft-ietf-quic-multipath/"/>.
+    /// </para>
+    /// <para>
+    /// The value provided specifies the number maximum number of paths this endpoint may open concurrently when multipath is negotiated. For any path to be opened, the remote must enable multipath as well.
+    /// </para>
+    /// <para>
+    /// Note: this method will ignore values less than the recommended 13 and will log a warning.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder MaxConcurrentMultipathPaths(uint @max_concurrent)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_max_concurrent_multipath_paths(Release(), @max_concurrent);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Sets a default per-path maximum idle timeout.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// If the path is idle for this long the path will be abandoned. Bear in mind this will interact with the <c>QuicTransportConfigBuilder.MaxIdleTimeout</c>, if the last path is abandoned the entire connection will be closed.
+    /// </para>
+    /// <para>
+    /// Note: values higher than <c>PATH_MAX_IDLE_TIMEOUT</c> (15 seconds) are clamped and a warning is logged.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder DefaultPathMaxIdleTimeout(global::System.TimeSpan @timeout)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_default_path_max_idle_timeout(Release(), IrohSys.FromTimeSpan(@timeout));
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Sets a default per-path keep alive interval.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Note that this does not interact with the connection-wide <c>QuicTransportConfigBuilder.KeepAliveInterval</c>.  This setting will keep this path active, <c>QuicTransportConfigBuilder.KeepAliveInterval</c> will keep the connection active, with no control over which path is used for this.
+    /// </para>
+    /// <para>
+    /// Note: this method will ignore values higher than the recommended 5 seconds and will log a warning.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder DefaultPathKeepAliveInterval(global::System.TimeSpan @interval)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_default_path_keep_alive_interval(Release(), IrohSys.FromTimeSpan(@interval));
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Sets the maximum number of nat traversal addresses this endpoint allows the remote to advertise.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Setting this to any nonzero value will enable Iroh's holepunching, loosely based in the Nat Traversal Extension for QUIC, see <see href="https://www.ietf.org/archive/id/draft-seemann-quic-nat-traversal-02.html"/>
+    /// </para>
+    /// <para>
+    /// This implementation expects the multipath extension to be enabled as well. If not yet enabled via <c>MaxConcurrentMultipathPaths</c>, a default value of 8 will be used.
+    /// </para>
+    /// <para>
+    /// Note: this method will ignore values less than the recommended 8 and will log a warning.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder MaxRemoteNatTraversalAddresses(byte @max_addresses)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfigBuilder_max_remote_nat_traversal_addresses(Release(), @max_addresses);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
 }
 
