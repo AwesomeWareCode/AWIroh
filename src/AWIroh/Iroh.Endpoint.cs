@@ -3147,5 +3147,188 @@ public sealed unsafe partial class ClosedStream : global::System.IDisposable, gl
         return r;
     }
 
+    internal static global::AWIroh.Endpoint.ClosedStream Borrow(IrohSys.iroh_endpoint_ClosedStream* p)
+    {
+        var r = new global::AWIroh.Endpoint.ClosedStream(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    public static unsafe global::AWIroh.Endpoint.ClosedStream Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ClosedStream_default();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ClosedStream.Take(ref __r);
+    }
+
+    public override unsafe string ToString()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ClosedStream_to_string(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+
+    public unsafe global::AWIroh.Endpoint.ClosedStream Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ClosedStream_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ClosedStream.Take(ref __r);
+    }
+
+    public bool Equals(global::AWIroh.Endpoint.ClosedStream? other)
+    {
+        return other is not null && EqualsCore(other);
+    }
+
+    private unsafe bool EqualsCore(global::AWIroh.Endpoint.ClosedStream @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ClosedStream_eq(Ptr, __a.Keep(@other).Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public static unsafe global::AWIroh.Endpoint.ClosedStream From(global::AWIroh.Endpoint.ClosedStream @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ClosedStream_from_0(@value.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ClosedStream.Take(ref __r);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is global::AWIroh.Endpoint.ClosedStream other && Equals(other);
+    }
+
+    public static bool operator ==(global::AWIroh.Endpoint.ClosedStream? left, global::AWIroh.Endpoint.ClosedStream? right)
+    {
+        return left is null ? right is null : right is not null && left.Equals(right);
+    }
+
+    public static bool operator !=(global::AWIroh.Endpoint.ClosedStream? left, global::AWIroh.Endpoint.ClosedStream? right)
+    {
+        return !(left == right);
+    }
+
+    public override int GetHashCode()
+    {
+        return 0;
+    }
+}
+
+/// <summary>
+/// Generic crypto errors
+/// </summary>
+public sealed unsafe partial class CryptoError : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal CryptoError(IrohSys.iroh_endpoint_CryptoError* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~CryptoError()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_CryptoError_free((IrohSys.iroh_endpoint_CryptoError*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_CryptoError* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(CryptoError));
+            return (IrohSys.iroh_endpoint_CryptoError*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_CryptoError* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This CryptoError is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(CryptoError));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_CryptoError*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.CryptoError Take(ref IrohSys.iroh_endpoint_CryptoError* p)
+    {
+        var r = new global::AWIroh.Endpoint.CryptoError(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.CryptoError Borrow(IrohSys.iroh_endpoint_CryptoError* p)
+    {
+        var r = new global::AWIroh.Endpoint.CryptoError(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+}
+
+/// <summary>
+/// Error returned by <c>Session.ExportKeyingMaterial</c>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// This error occurs if the requested output length is too large.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class ExportKeyingMaterialError : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal ExportKeyingMaterialError(IrohSys.iroh_endpoint_ExportKeyingMaterialError* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~ExportKeyingMaterialError()
+    {
+        Free();
+    }
+
 }
 
