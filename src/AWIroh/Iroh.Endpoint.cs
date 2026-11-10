@@ -3330,5 +3330,186 @@ public sealed unsafe partial class ExportKeyingMaterialError : global::System.ID
         Free();
     }
 
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_ExportKeyingMaterialError_free((IrohSys.iroh_endpoint_ExportKeyingMaterialError*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_ExportKeyingMaterialError* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(ExportKeyingMaterialError));
+            return (IrohSys.iroh_endpoint_ExportKeyingMaterialError*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_ExportKeyingMaterialError* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This ExportKeyingMaterialError is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(ExportKeyingMaterialError));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_ExportKeyingMaterialError*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.ExportKeyingMaterialError Take(ref IrohSys.iroh_endpoint_ExportKeyingMaterialError* p)
+    {
+        var r = new global::AWIroh.Endpoint.ExportKeyingMaterialError(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.ExportKeyingMaterialError Borrow(IrohSys.iroh_endpoint_ExportKeyingMaterialError* p)
+    {
+        var r = new global::AWIroh.Endpoint.ExportKeyingMaterialError(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+}
+
+/// <summary>
+/// Iterator over ALPN protocol names from a TLS ClientHello
+/// </summary>
+/// <remarks>
+/// <para>
+/// Yields protocol names as <c>Bytes</c> slices. On the common fast path (single CRYPTO frame), the only allocation is the payload clone for decryption.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class IncomingAlpns : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal IncomingAlpns(IrohSys.iroh_endpoint_IncomingAlpns* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~IncomingAlpns()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_IncomingAlpns_free((IrohSys.iroh_endpoint_IncomingAlpns*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_IncomingAlpns* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(IncomingAlpns));
+            return (IrohSys.iroh_endpoint_IncomingAlpns*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_IncomingAlpns* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This IncomingAlpns is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(IncomingAlpns));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_IncomingAlpns*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.IncomingAlpns Take(ref IrohSys.iroh_endpoint_IncomingAlpns* p)
+    {
+        var r = new global::AWIroh.Endpoint.IncomingAlpns(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.IncomingAlpns Borrow(IrohSys.iroh_endpoint_IncomingAlpns* p)
+    {
+        var r = new global::AWIroh.Endpoint.IncomingAlpns(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+}
+
+/// <summary>
+/// Parameters governing MTU discovery.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>The why of MTU discovery</b>
+/// </para>
+/// <para>
+/// By design, QUIC ensures during the handshake that the network path between the client and the server is able to transmit unfragmented UDP packets with a body of 1200 bytes. In other words, once the connection is established, we know that the network path's maximum transmission unit (MTU) is of at least 1200 bytes (plus IP and UDP headers). Because of this, a QUIC endpoint can split outgoing data in packets of 1200 bytes, with confidence that the network will be able to deliver them (if the endpoint were to send bigger packets, they could prove too big and end up being dropped).
+/// </para>
+/// <para>
+/// There is, however, a significant overhead associated to sending a packet. If the same information can be sent in fewer packets, that results in higher throughput. The amount of packets that need to be sent is inversely proportional to the MTU: the higher the MTU, the bigger the packets that can be sent, and the fewer packets that are needed to transmit a given amount of bytes.
+/// </para>
+/// <para>
+/// Most networks have an MTU higher than 1200. Through MTU discovery, endpoints can detect the path's MTU and, if it turns out to be higher, start sending bigger packets.
+/// </para>
+/// <para>
+/// <b>MTU discovery internals</b>
+/// </para>
+/// <para>
+/// noq implements MTU discovery through DPLPMTUD (Datagram Packetization Layer Path MTU Discovery), described in <see href="https://www.rfc-editor.org/rfc/rfc9000.html#section-14.3">section 14.3 of RFC 9000</see>. This method consists of sending QUIC packets padded to a particular size (called PMTU probes), and waiting to see if the remote peer responds with an ACK. If an ACK is received, that means the probe arrived at the remote peer, which in turn means that the network path's MTU is of at least the packet's size. If the probe is lost, it is sent another 2 times before concluding that the MTU is lower than the packet's size.
+/// </para>
+/// <para>
+/// MTU discovery runs on a schedule (e.g. every 600 seconds) specified through <c>MtuDiscoveryConfig.Interval</c>. The first run happens right after the handshake, and subsequent discoveries are scheduled to run when the interval has elapsed, starting from the last time when MTU discovery completed.
+/// </para>
+/// <para>
+/// Since the search space for MTUs is quite big (the smallest possible MTU is 1200, and the highest is 65527), noq performs a binary search to keep the number of probes as low as possible. The lower bound of the search is equal to <c>TransportConfig.InitialMtu</c> in the initial MTU discovery run, and is equal to the currently discovered MTU in subsequent runs. The upper bound is determined by the minimum of <c>MtuDiscoveryConfig.UpperBound</c> and the <c>max_udp_payload_size</c> transport parameter received from the peer during the handshake.
+/// </para>
+/// <para>
+/// <b>Black hole detection</b>
+/// </para>
+/// <para>
+/// If, at some point, the network path no longer accepts packets of the detected size, packet loss will eventually trigger black hole detection and reset the detected MTU to 1200. In that case, MTU discovery will be triggered after <c>MtuDiscoveryConfig.BlackHoleCooldown</c> (ignoring the timer that was set based on <c>MtuDiscoveryConfig.Interval</c>).
+/// </para>
+/// <para>
+/// <b>Interaction between peers</b>
+/// </para>
+/// <para>
+/// There is no guarantee that the MTU on the path between A and B is the same as the MTU of the path between B and A. Therefore, each peer in the connection needs to run MTU discovery independently in order to discover the path's MTU.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class MtuDiscoveryConfig : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
 }
 
