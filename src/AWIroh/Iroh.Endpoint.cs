@@ -3869,5 +3869,143 @@ public sealed unsafe partial class QuicTransportConfig : global::System.IDisposa
             IrohSys.iroh_endpoint_QuicTransportConfig_free((IrohSys.iroh_endpoint_QuicTransportConfig*)h);
     }
 
+    internal IrohSys.iroh_endpoint_QuicTransportConfig* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(QuicTransportConfig));
+            return (IrohSys.iroh_endpoint_QuicTransportConfig*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_QuicTransportConfig* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This QuicTransportConfig is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(QuicTransportConfig));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_QuicTransportConfig*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.QuicTransportConfig Take(ref IrohSys.iroh_endpoint_QuicTransportConfig* p)
+    {
+        var r = new global::AWIroh.Endpoint.QuicTransportConfig(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.QuicTransportConfig Borrow(IrohSys.iroh_endpoint_QuicTransportConfig* p)
+    {
+        var r = new global::AWIroh.Endpoint.QuicTransportConfig(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Returns a default <see cref="AWIroh.Endpoint.QuicTransportConfigBuilder"/> that allows customizing a <see cref="AWIroh.Endpoint.QuicTransportConfig"/>.
+    /// </summary>
+    public static unsafe global::AWIroh.Endpoint.QuicTransportConfigBuilder Builder()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfig_builder();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfigBuilder.Take(ref __r);
+    }
+
+    public unsafe global::AWIroh.Endpoint.QuicTransportConfig Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfig_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfig.Take(ref __r);
+    }
+
+    public static unsafe global::AWIroh.Endpoint.QuicTransportConfig Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicTransportConfig_default();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.QuicTransportConfig.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// Builder for a <see cref="AWIroh.Endpoint.QuicTransportConfig"/>.
+/// </summary>
+public sealed unsafe partial class QuicTransportConfigBuilder : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal QuicTransportConfigBuilder(IrohSys.iroh_endpoint_QuicTransportConfigBuilder* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~QuicTransportConfigBuilder()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_QuicTransportConfigBuilder_free((IrohSys.iroh_endpoint_QuicTransportConfigBuilder*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_QuicTransportConfigBuilder* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(QuicTransportConfigBuilder));
+            return (IrohSys.iroh_endpoint_QuicTransportConfigBuilder*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_QuicTransportConfigBuilder* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This QuicTransportConfigBuilder is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(QuicTransportConfigBuilder));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_QuicTransportConfigBuilder*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.QuicTransportConfigBuilder Take(ref IrohSys.iroh_endpoint_QuicTransportConfigBuilder* p)
+    {
+        var r = new global::AWIroh.Endpoint.QuicTransportConfigBuilder(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.QuicTransportConfigBuilder Borrow(IrohSys.iroh_endpoint_QuicTransportConfigBuilder* p)
+    {
+        var r = new global::AWIroh.Endpoint.QuicTransportConfigBuilder(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
 }
 
