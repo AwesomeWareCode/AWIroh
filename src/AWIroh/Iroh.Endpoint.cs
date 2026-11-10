@@ -3686,5 +3686,188 @@ public sealed unsafe partial class OpenBi : global::System.IDisposable
             IrohSys.iroh_endpoint_OpenBi_free((IrohSys.iroh_endpoint_OpenBi*)h);
     }
 
+    internal IrohSys.iroh_endpoint_OpenBi* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(OpenBi));
+            return (IrohSys.iroh_endpoint_OpenBi*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_OpenBi* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This OpenBi is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(OpenBi));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_OpenBi*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.OpenBi Take(ref IrohSys.iroh_endpoint_OpenBi* p)
+    {
+        var r = new global::AWIroh.Endpoint.OpenBi(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.OpenBi Borrow(IrohSys.iroh_endpoint_OpenBi* p)
+    {
+        var r = new global::AWIroh.Endpoint.OpenBi(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+}
+
+/// <summary>
+/// Future produced by <c>Connection.OpenUni</c>
+/// </summary>
+public sealed unsafe partial class OpenUni : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal OpenUni(IrohSys.iroh_endpoint_OpenUni* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~OpenUni()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_OpenUni_free((IrohSys.iroh_endpoint_OpenUni*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_OpenUni* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(OpenUni));
+            return (IrohSys.iroh_endpoint_OpenUni*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_OpenUni* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This OpenUni is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(OpenUni));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_OpenUni*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.OpenUni Take(ref IrohSys.iroh_endpoint_OpenUni* p)
+    {
+        var r = new global::AWIroh.Endpoint.OpenUni(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.OpenUni Borrow(IrohSys.iroh_endpoint_OpenUni* p)
+    {
+        var r = new global::AWIroh.Endpoint.OpenUni(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+}
+
+/// <summary>
+/// Parameters governing the core QUIC state machine
+/// </summary>
+/// <remarks>
+/// <para>
+/// Default values should be suitable for most internet applications. Applications protocols which forbid remotely-initiated streams should set <c>max_concurrent_bidi_streams</c> and <c>max_concurrent_uni_streams</c> to zero.
+/// </para>
+/// <para>
+/// In some cases, performance or resource requirements can be improved by tuning these values to suit a particular application and/or network connection. In particular, data window sizes can be tuned for a particular expected round trip time, link capacity, and memory availability. Tuning for higher bandwidths and latencies increases worst-case memory consumption, but does not impair performance at lower bandwidths and latencies. The default configuration is tuned for a 100Mbps link with a 100ms round trip time.
+/// </para>
+/// <para>
+/// Use the <see cref="AWIroh.Endpoint.QuicTransportConfigBuilder"/> to customize these tunable fields.
+/// </para>
+/// <para>
+/// In iroh, the config has some specific default values that make iroh's holepunching work well with QUIC multipath. Adjusting those settings may cause suboptimal usage.
+/// </para>
+/// <para>
+/// Look at the following methods for more details:
+/// </para>
+/// <list type="bullet">
+/// <item><description><c>QuicTransportConfigBuilder.DefaultPathKeepAliveInterval</c></description></item>
+/// <item><description><c>QuicTransportConfigBuilder.DefaultPathMaxIdleTimeout</c></description></item>
+/// <item><description><c>QuicTransportConfigBuilder.MaxConcurrentMultipathPaths</c></description></item>
+/// <item><description><c>QuicTransportConfigBuilder.MaxRemoteNatTraversalAddresses</c></description></item>
+/// </list>
+/// <para>
+/// <b>Examples</b>
+/// </para>
+/// <code>
+/// use std::time::Duration;
+///
+/// use iroh::endpoint::QuicTransportConfig;
+///
+/// let _cfg = QuicTransportConfig::builder()
+///     .send_observed_address_reports(true)
+///     .build();
+/// </code>
+/// </remarks>
+public sealed unsafe partial class QuicTransportConfig : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal QuicTransportConfig(IrohSys.iroh_endpoint_QuicTransportConfig* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~QuicTransportConfig()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_QuicTransportConfig_free((IrohSys.iroh_endpoint_QuicTransportConfig*)h);
+    }
+
 }
 
