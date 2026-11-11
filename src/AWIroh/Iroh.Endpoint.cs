@@ -5416,5 +5416,276 @@ public sealed unsafe partial class SendStream : global::System.IDisposable
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Write a buffer into this stream, returning how many bytes were written
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Unless this method errors, it waits until some amount of <c>buf</c> can be written into this stream, and then writes as much as it can without waiting again. Due to congestion and flow control, this may be shorter than <c>buf.len()</c>. On success this yields the length of the prefix that was written.
+    /// </para>
+    /// <para>
+    /// <b>Cancel safety</b>
+    /// </para>
+    /// <para>
+    /// This method is cancellation safe. If this does not resolve, no bytes were written.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<nuint> Write(global::System.ReadOnlyMemory<byte> @buf, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<nuint>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_nuint_iroh_endpoint_WriteError*)__r;
+            return IrohSys.Take_awiroh_Result_nuint_iroh_endpoint_WriteError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        byte* __a_buf = __op.Pin(@buf);
+        __op.Start(IrohSys.iroh_endpoint_SendStream_write(Ptr, __a_buf, (nuint)@buf.Length, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Write a buffer into this stream in its entirety
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This method repeatedly calls <c>write</c> until all bytes are written, or an error occurs.
+    /// </para>
+    /// <para>
+    /// <b>Cancel safety</b>
+    /// </para>
+    /// <para>
+    /// This method is *not* cancellation safe. Even if this does not resolve, some prefix of <c>buf</c> may have been written when previously polled.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task WriteAll(global::System.ReadOnlyMemory<byte> @buf, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<object?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Unit_iroh_endpoint_WriteError*)__r;
+            IrohSys.Take_awiroh_Result_awiroh_Unit_iroh_endpoint_WriteError(ref __v);
+            return null;
+        }, cancellationToken);
+        __op.Keep(this);
+        byte* __a_buf = __op.Pin(@buf);
+        __op.Start(IrohSys.iroh_endpoint_SendStream_write_all(Ptr, __a_buf, (nuint)@buf.Length, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Writes a single <c>Bytes</c> into this stream in its entirety.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Bytes to write are provided to this method as a single cheaply cloneable chunk. This method repeatedly calls <c>write_many_chunks</c> until all bytes are written, or an error occurs.
+    /// </para>
+    /// <para>
+    /// <b>Cancel safety</b>
+    /// </para>
+    /// <para>
+    /// This method is *not* cancellation safe. Even if this does not resolve, some bytes may have been written when previously polled.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task WriteChunk(byte[] @buf, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<object?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Unit_iroh_endpoint_WriteError*)__r;
+            IrohSys.Take_awiroh_Result_awiroh_Unit_iroh_endpoint_WriteError(ref __v);
+            return null;
+        }, cancellationToken);
+        __op.Keep(this);
+        var __a_buf = IrohSys.ToSys_awiroh_Vec_byte(@buf, __a);
+        __op.Start(IrohSys.iroh_endpoint_SendStream_write_chunk(Ptr, &__a_buf, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Notify the peer that no more data will ever be written to this stream
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// It is an error to write to a <see cref="AWIroh.Endpoint.SendStream"/> after <c>finish()</c>ing it. <c>reset()</c> may still be called after <c>finish</c> to abandon transmission of any stream data that might still be buffered.
+    /// </para>
+    /// <para>
+    /// To wait for the peer to receive all buffered stream data, see <c>stopped()</c>.
+    /// </para>
+    /// <para>
+    /// May fail if <c>finish()</c> or <c>reset()</c> was previously called. This error is harmless and serves only to indicate that the caller may have incorrect assumptions about the stream's state.
+    /// </para>
+    /// </remarks>
+    public unsafe void Finish()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_SendStream_finish(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            IrohSys.Take_awiroh_Result_awiroh_Unit_iroh_endpoint_ClosedStream_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_awiroh_Unit_iroh_endpoint_ClosedStream_ptr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Close the send stream immediately.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// No new data can be written after calling this method. Locally buffered data is dropped, and previously transmitted data will no longer be retransmitted if lost. If an attempt has already been made to finish the stream, the peer may still receive all written data.
+    /// </para>
+    /// <para>
+    /// May fail if <c>finish()</c> or <c>reset()</c> was previously called. This error is harmless and serves only to indicate that the caller may have incorrect assumptions about the stream's state.
+    /// </para>
+    /// </remarks>
+    public unsafe void Reset(global::AWIroh.Endpoint.VarInt @error_code)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_SendStream_reset(Ptr, @error_code.inner);
+        IrohSys.CheckPanic();
+        try
+        {
+            IrohSys.Take_awiroh_Result_awiroh_Unit_iroh_endpoint_ClosedStream_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_awiroh_Unit_iroh_endpoint_ClosedStream_ptr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Set the priority of the send stream
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Every send stream has an initial priority of 0. Locally buffered data from streams with higher priority will be transmitted before data from streams with lower priority. Changing the priority of a stream with pending data may only take effect after that data has been transmitted. Using many different priority levels per connection may have a negative impact on performance.
+    /// </para>
+    /// </remarks>
+    public unsafe void SetPriority(int @priority)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_SendStream_set_priority(Ptr, @priority);
+        IrohSys.CheckPanic();
+        try
+        {
+            IrohSys.Take_awiroh_Result_awiroh_Unit_iroh_endpoint_ClosedStream_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_awiroh_Unit_iroh_endpoint_ClosedStream_ptr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Get the priority of the send stream
+    /// </summary>
+    public unsafe int Priority()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_SendStream_priority(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_int_iroh_endpoint_ClosedStream_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_int_iroh_endpoint_ClosedStream_ptr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Sets the send stream's incremental flag (see <see href="https://www.rfc-editor.org/rfc/rfc9218.html#section-4.2">RFC 9218 §4.2</see>).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Incremental streams with the same priority are fairly multiplexed in a round-robin manner, while non-incremental streams are scheduled without interleaving. Non-incremental streams are sent before incremental ones when the priority is tied. Among non-incremental streams, lower stream IDs are favored. The default incremental value (<c>true</c>) can be changed with <c>TransportConfig::send_fairness</c>. Changing the incrementality of a stream with pending data may only take effect after that data has been transmitted.
+    /// </para>
+    /// </remarks>
+    public unsafe void SetIncremental(bool @incremental)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_SendStream_set_incremental(Ptr, @incremental);
+        IrohSys.CheckPanic();
+        try
+        {
+            IrohSys.Take_awiroh_Result_awiroh_Unit_iroh_endpoint_ClosedStream_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_awiroh_Unit_iroh_endpoint_ClosedStream_ptr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns whether the send stream is incremental.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// See <c>set_incremental</c> for how this flag affects stream scheduling.
+    /// </para>
+    /// </remarks>
+    public unsafe bool Incremental()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_SendStream_incremental(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_bool_iroh_endpoint_ClosedStream_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_bool_iroh_endpoint_ClosedStream_ptr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Completes when the peer stops the stream or reads the stream to completion
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Yields <c>Some</c> with the stop error code if the peer stops the stream. Yields <c>None</c> if the local side <c>finish()</c>es the stream and then the peer acknowledges receipt of all stream data (although not necessarily the processing of it), after which the peer closing the stream is no longer meaningful.
+    /// </para>
+    /// <para>
+    /// For a variety of reasons, the peer may not send acknowledgements immediately upon receiving data. As such, relying on <c>stopped</c> to know when the peer has read a stream to completion may introduce more latency than using an application-level response of some sort.
+    /// </para>
+    /// <para>
+    /// Clients may wish to await this after finishing a unidirectional 0-RTT stream to reliably determine whether the stream was rejected.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.VarInt?> Stopped(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.VarInt?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Option_iroh_endpoint_VarInt_iroh_endpoint_StoppedError*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Option_iroh_endpoint_VarInt_iroh_endpoint_StoppedError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_SendStream_stopped(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Get the identity of this stream
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.StreamId Id()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_SendStream_id(Ptr);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.StreamId(__r);
+    }
+
 }
 
