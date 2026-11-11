@@ -4776,5 +4776,153 @@ public sealed unsafe partial class ReadManyDatagrams : global::System.IDisposabl
         global::System.GC.SuppressFinalize(this);
     }
 
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_ReadManyDatagrams_free((IrohSys.iroh_endpoint_ReadManyDatagrams*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_ReadManyDatagrams* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(ReadManyDatagrams));
+            return (IrohSys.iroh_endpoint_ReadManyDatagrams*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_ReadManyDatagrams* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This ReadManyDatagrams is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(ReadManyDatagrams));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_ReadManyDatagrams*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.ReadManyDatagrams Take(ref IrohSys.iroh_endpoint_ReadManyDatagrams* p)
+    {
+        var r = new global::AWIroh.Endpoint.ReadManyDatagrams(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.ReadManyDatagrams Borrow(IrohSys.iroh_endpoint_ReadManyDatagrams* p)
+    {
+        var r = new global::AWIroh.Endpoint.ReadManyDatagrams(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+}
+
+/// <summary>
+/// A stream that can only be used to receive data
+/// </summary>
+/// <remarks>
+/// <para>
+/// <c>stop(0)</c> is implicitly called on drop unless:
+/// </para>
+/// <list type="bullet">
+/// <item><description>A variant of <see cref="AWIroh.Endpoint.ReadError"/> has been yielded by a read call</description></item>
+/// <item><description><c>stop()</c> was called explicitly</description></item>
+/// </list>
+/// <para>
+/// <b>Cancellation</b>
+/// </para>
+/// <para>
+/// A <c>read</c> method is said to be *cancel-safe* when dropping its future before the future becomes ready cannot lead to loss of stream data. This is true of methods which succeed immediately when any progress is made, and is not true of methods which might need to perform multiple reads internally before succeeding. Each <c>read</c> method documents whether it is cancel-safe.
+/// </para>
+/// <para>
+/// <b>Common issues</b>
+/// </para>
+/// <para>
+/// <b>Data never received on a locally-opened stream</b>
+/// </para>
+/// <para>
+/// Peers are not notified of streams until they or a later-numbered stream are used to send data. If a bidirectional stream is locally opened but never used to send, then the peer may never see it. Application protocols should always arrange for the endpoint which will first transmit on a stream to be the endpoint responsible for opening it.
+/// </para>
+/// <para>
+/// <b>Data never received on a remotely-opened stream</b>
+/// </para>
+/// <para>
+/// Verify that the stream you are receiving is the same one that the server is sending on, e.g. by logging the <c>id</c> of each. Streams are always accepted in the same order as they are created, i.e. ascending order by <see cref="AWIroh.Endpoint.StreamId"/>. For example, even if a sender first transmits on bidirectional stream 1, the first stream yielded by <c>Connection::accept_bi</c> on the receiver will be bidirectional stream 0.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class RecvStream : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal RecvStream(IrohSys.iroh_endpoint_RecvStream* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~RecvStream()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_RecvStream_free((IrohSys.iroh_endpoint_RecvStream*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_RecvStream* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(RecvStream));
+            return (IrohSys.iroh_endpoint_RecvStream*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_RecvStream* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This RecvStream is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(RecvStream));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_RecvStream*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.RecvStream Take(ref IrohSys.iroh_endpoint_RecvStream* p)
+    {
+        var r = new global::AWIroh.Endpoint.RecvStream(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.RecvStream Borrow(IrohSys.iroh_endpoint_RecvStream* p)
+    {
+        var r = new global::AWIroh.Endpoint.RecvStream(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
 }
 
