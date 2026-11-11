@@ -5687,5 +5687,175 @@ public sealed unsafe partial class SendStream : global::System.IDisposable
         return new global::AWIroh.Endpoint.StreamId(__r);
     }
 
+    public unsafe global::AWIroh.Endpoint.SendStream Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_SendStream_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.SendStream.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// Parameters governing incoming connections
+/// </summary>
+/// <remarks>
+/// <para>
+/// Default values should be suitable for most internet applications.
+/// </para>
+/// <para>
+/// Use a <see cref="AWIroh.Endpoint.ServerConfigBuilder"/> to adjust the default values.
+/// </para>
+/// <para>
+/// To create a <see cref="AWIroh.Endpoint.ServerConfig"/> compatible with your <see cref="AWIroh.Endpoint.Endpoint"/> identity, use the <c>Endpoint::create_server_config_builder</c> method.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class ServerConfig : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal ServerConfig(IrohSys.iroh_endpoint_ServerConfig* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~ServerConfig()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_ServerConfig_free((IrohSys.iroh_endpoint_ServerConfig*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_ServerConfig* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(ServerConfig));
+            return (IrohSys.iroh_endpoint_ServerConfig*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_ServerConfig* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This ServerConfig is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(ServerConfig));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_ServerConfig*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.ServerConfig Take(ref IrohSys.iroh_endpoint_ServerConfig* p)
+    {
+        var r = new global::AWIroh.Endpoint.ServerConfig(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.ServerConfig Borrow(IrohSys.iroh_endpoint_ServerConfig* p)
+    {
+        var r = new global::AWIroh.Endpoint.ServerConfig(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    public unsafe global::AWIroh.Endpoint.ServerConfig Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ServerConfig_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ServerConfig.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// A builder for a <see cref="AWIroh.Endpoint.ServerConfig"/>.
+/// </summary>
+public sealed unsafe partial class ServerConfigBuilder : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal ServerConfigBuilder(IrohSys.iroh_endpoint_ServerConfigBuilder* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~ServerConfigBuilder()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_ServerConfigBuilder_free((IrohSys.iroh_endpoint_ServerConfigBuilder*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_ServerConfigBuilder* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(ServerConfigBuilder));
+            return (IrohSys.iroh_endpoint_ServerConfigBuilder*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_ServerConfigBuilder* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This ServerConfigBuilder is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(ServerConfigBuilder));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_ServerConfigBuilder*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.ServerConfigBuilder Take(ref IrohSys.iroh_endpoint_ServerConfigBuilder* p)
+    {
+        var r = new global::AWIroh.Endpoint.ServerConfigBuilder(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.ServerConfigBuilder Borrow(IrohSys.iroh_endpoint_ServerConfigBuilder* p)
+    {
+        var r = new global::AWIroh.Endpoint.ServerConfigBuilder(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
 }
 
