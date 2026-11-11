@@ -5331,5 +5331,90 @@ public sealed unsafe partial class SendDatagram : global::System.IDisposable
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+}
+
+/// <summary>
+/// A stream that can only be used to send data
+/// </summary>
+/// <remarks>
+/// <para>
+/// If dropped, streams that haven't been explicitly <c>reset()</c> will be implicitly <c>finish()</c>ed, continuing to (re)transmit previously written data until it has been fully acknowledged or the connection is closed.
+/// </para>
+/// <para>
+/// <b>Cancellation</b>
+/// </para>
+/// <para>
+/// A <c>write</c> method is said to be *cancel-safe* when dropping its future before the future becomes ready will always result in no data being written to the stream. This is true of methods which succeed immediately when any progress is made, and is not true of methods which might need to perform multiple writes internally before succeeding. Each <c>write</c> method documents whether it is cancel-safe.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class SendStream : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal SendStream(IrohSys.iroh_endpoint_SendStream* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~SendStream()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_SendStream_free((IrohSys.iroh_endpoint_SendStream*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_SendStream* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(SendStream));
+            return (IrohSys.iroh_endpoint_SendStream*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_SendStream* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This SendStream is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(SendStream));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_SendStream*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.SendStream Take(ref IrohSys.iroh_endpoint_SendStream* p)
+    {
+        var r = new global::AWIroh.Endpoint.SendStream(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.SendStream Borrow(IrohSys.iroh_endpoint_SendStream* p)
+    {
+        var r = new global::AWIroh.Endpoint.SendStream(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
 }
 
