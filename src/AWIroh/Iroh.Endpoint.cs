@@ -4924,5 +4924,232 @@ public sealed unsafe partial class RecvStream : global::System.IDisposable
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Read data contiguously from the stream.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Yields the number of bytes read into <c>buf</c> on success, or <c>None</c> if the stream was finished.
+    /// </para>
+    /// <para>
+    /// This operation is cancel-safe.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<nuint?> Read(global::System.Memory<byte> @buf, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<nuint?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Option_nuint_iroh_endpoint_ReadError*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Option_nuint_iroh_endpoint_ReadError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        byte* __a_buf = __op.Pin(@buf);
+        __op.Start(IrohSys.iroh_endpoint_RecvStream_read(Ptr, __a_buf, (nuint)@buf.Length, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Read an exact number of bytes contiguously from the stream.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// See <c>read()</c> for details. This operation is *not* cancel-safe.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task ReadExact(global::System.Memory<byte> @buf, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<object?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Unit_iroh_endpoint_ReadExactError*)__r;
+            IrohSys.Take_awiroh_Result_awiroh_Unit_iroh_endpoint_ReadExactError(ref __v);
+            return null;
+        }, cancellationToken);
+        __op.Keep(this);
+        byte* __a_buf = __op.Pin(@buf);
+        __op.Start(IrohSys.iroh_endpoint_RecvStream_read_exact(Ptr, __a_buf, (nuint)@buf.Length, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Reads the next segment of data as zero-copy <c>Bytes</c>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Yields <c>None</c> if the stream was finished. Otherwise, yields the next segment of data. The chunk's offset will be immediately after the last data yielded by <c>RecvStream.Read</c> or <c>RecvStream.ReadChunk</c>; use <c>bytes_read()</c> to query that offset explicitly.
+    /// </para>
+    /// <para>
+    /// For unordered reads, convert the stream into an unordered stream using <c>IntoUnordered</c>.
+    /// </para>
+    /// <para>
+    /// Slightly more efficient than <c>RecvStream.Read</c> due to not copying. Chunk boundaries do not correspond to peer writes, and hence cannot be used as framing.
+    /// </para>
+    /// <para>
+    /// This operation is cancel-safe.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<byte[]?> ReadChunk(nuint @max_length, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<byte[]?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Option_awiroh_Vec_byte_iroh_endpoint_ReadError*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Option_awiroh_Vec_byte_iroh_endpoint_ReadError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_RecvStream_read_chunk(Ptr, @max_length, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Convenience method to read all remaining data into a buffer
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Fails with <c>ReadToEndError::TooLong</c> on reading more than <c>size_limit</c> bytes, discarding all data read. Uses unordered reads to be more efficient than using <c>AsyncRead</c> would allow. <c>size_limit</c> should be set to limit worst-case memory use.
+    /// </para>
+    /// <para>
+    /// This operation is *not* cancel-safe. If cancelled after it has begun reading, further read operations on the stream return <c>ReadError.ClosedStream</c>.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<byte[]> ReadToEnd(nuint @size_limit, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<byte[]>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Vec_byte_iroh_endpoint_ReadToEndError*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Vec_byte_iroh_endpoint_ReadToEndError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_RecvStream_read_to_end(Ptr, @size_limit, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Stop accepting data
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Discards unread data and notifies the peer to stop transmitting. Once stopped, further attempts to operate on a stream will yield <c>ClosedStream</c> errors.
+    /// </para>
+    /// </remarks>
+    public unsafe void Stop(global::AWIroh.Endpoint.VarInt @error_code)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RecvStream_stop(Ptr, @error_code.inner);
+        IrohSys.CheckPanic();
+        try
+        {
+            IrohSys.Take_awiroh_Result_awiroh_Unit_iroh_endpoint_ClosedStream_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_awiroh_Unit_iroh_endpoint_ClosedStream_ptr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Check if this stream predates completion of the handshake on an incoming connection.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// True only if the stream was accepted before the handshake completed, which is only possible if you successfully called <c>Connecting::into_0rtt</c> and the client chose to send 0-RTT data.
+    /// </para>
+    /// <para>
+    /// Under those conditions, depending on cryptographic layer configuration, 0-RTT application data may be a replay attack. To guard against this, applications should not execute non-idempotent operations until <c>Connection::authenticated</c> succeeds.
+    /// </para>
+    /// </remarks>
+    public unsafe bool Is0rtt()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RecvStream_is_0rtt(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Get the identity of this stream
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.StreamId Id()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RecvStream_id(Ptr);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.StreamId(__r);
+    }
+
+    /// <summary>
+    /// Returns the number of bytes read from this stream.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This is the offset of the next byte to be read, i.e. the length of the contiguous prefix of the stream consumed by the application.
+    /// </para>
+    /// </remarks>
+    public unsafe ulong BytesRead()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RecvStream_bytes_read(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_ulong_iroh_endpoint_ClosedStream_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_ulong_iroh_endpoint_ClosedStream_ptr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Completes when the stream has been reset by the peer or otherwise closed
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Yields <c>Some</c> with the reset error code when the stream is reset by the peer. Yields <c>None</c> when the stream was previously <c>stop()</c>ed, or when the stream was <c>finish()</c>ed by the peer and all data has been received, after which it is no longer meaningful for the stream to be reset.
+    /// </para>
+    /// <para>
+    /// This operation is cancel-safe.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.VarInt?> ReceivedReset(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.VarInt?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Option_iroh_endpoint_VarInt_iroh_endpoint_ResetError*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Option_iroh_endpoint_VarInt_iroh_endpoint_ResetError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_RecvStream_received_reset(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Converts this stream into an unordered stream.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.UnorderedRecvStream IntoUnordered()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RecvStream_into_unordered(Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.UnorderedRecvStream.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// RTT estimation for a particular network path
+/// </summary>
+public sealed unsafe partial class RttEstimator : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
 }
 
