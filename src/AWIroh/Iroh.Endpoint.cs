@@ -5151,5 +5151,185 @@ public sealed unsafe partial class RttEstimator : global::System.IDisposable
     private nint handle;
     private bool borrowed;
 
+    internal RttEstimator(IrohSys.iroh_endpoint_RttEstimator* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~RttEstimator()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_RttEstimator_free((IrohSys.iroh_endpoint_RttEstimator*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_RttEstimator* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(RttEstimator));
+            return (IrohSys.iroh_endpoint_RttEstimator*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_RttEstimator* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This RttEstimator is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(RttEstimator));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_RttEstimator*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.RttEstimator Take(ref IrohSys.iroh_endpoint_RttEstimator* p)
+    {
+        var r = new global::AWIroh.Endpoint.RttEstimator(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.RttEstimator Borrow(IrohSys.iroh_endpoint_RttEstimator* p)
+    {
+        var r = new global::AWIroh.Endpoint.RttEstimator(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// The current best RTT estimation.
+    /// </summary>
+    public unsafe global::System.TimeSpan Get()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RttEstimator_get(Ptr);
+        IrohSys.CheckPanic();
+        return IrohSys.ToTimeSpan(__r);
+    }
+
+    /// <summary>
+    /// Conservative estimate of RTT
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Takes the maximum of smoothed and latest RTT, as recommended in 6.1.2 of the recovery spec (draft 29).
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.TimeSpan Conservative()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RttEstimator_conservative(Ptr);
+        IrohSys.CheckPanic();
+        return IrohSys.ToTimeSpan(__r);
+    }
+
+    /// <summary>
+    /// Minimum RTT registered so far for this estimator.
+    /// </summary>
+    public unsafe global::System.TimeSpan Min()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RttEstimator_min(Ptr);
+        IrohSys.CheckPanic();
+        return IrohSys.ToTimeSpan(__r);
+    }
+
+    public unsafe global::AWIroh.Endpoint.RttEstimator Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RttEstimator_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.RttEstimator.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// Future produced by <c>Connection.SendDatagramWait</c>
+/// </summary>
+public sealed unsafe partial class SendDatagram : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal SendDatagram(IrohSys.iroh_endpoint_SendDatagram* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~SendDatagram()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_SendDatagram_free((IrohSys.iroh_endpoint_SendDatagram*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_SendDatagram* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(SendDatagram));
+            return (IrohSys.iroh_endpoint_SendDatagram*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_SendDatagram* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This SendDatagram is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(SendDatagram));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_SendDatagram*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.SendDatagram Take(ref IrohSys.iroh_endpoint_SendDatagram* p)
+    {
+        var r = new global::AWIroh.Endpoint.SendDatagram(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.SendDatagram Borrow(IrohSys.iroh_endpoint_SendDatagram* p)
+    {
+        var r = new global::AWIroh.Endpoint.SendDatagram(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
 }
 
