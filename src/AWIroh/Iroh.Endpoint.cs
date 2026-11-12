@@ -6580,5 +6580,184 @@ public sealed unsafe partial class ValidationTokenConfig : global::System.IDispo
         return global::AWIroh.Endpoint.ValidationTokenConfig.Take(ref __r);
     }
 
+    public static unsafe global::AWIroh.Endpoint.ValidationTokenConfig Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ValidationTokenConfig_default();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ValidationTokenConfig.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// Error returned when constructing a <c>VarInt</c> from a value &gt;= 2^62
+/// </summary>
+public sealed unsafe partial class VarIntBoundsExceeded : global::System.IDisposable, global::System.IEquatable<global::AWIroh.Endpoint.VarIntBoundsExceeded>
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal VarIntBoundsExceeded(IrohSys.iroh_endpoint_VarIntBoundsExceeded* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~VarIntBoundsExceeded()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_VarIntBoundsExceeded_free((IrohSys.iroh_endpoint_VarIntBoundsExceeded*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_VarIntBoundsExceeded* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(VarIntBoundsExceeded));
+            return (IrohSys.iroh_endpoint_VarIntBoundsExceeded*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_VarIntBoundsExceeded* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This VarIntBoundsExceeded is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(VarIntBoundsExceeded));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_VarIntBoundsExceeded*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.VarIntBoundsExceeded Take(ref IrohSys.iroh_endpoint_VarIntBoundsExceeded* p)
+    {
+        var r = new global::AWIroh.Endpoint.VarIntBoundsExceeded(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.VarIntBoundsExceeded Borrow(IrohSys.iroh_endpoint_VarIntBoundsExceeded* p)
+    {
+        var r = new global::AWIroh.Endpoint.VarIntBoundsExceeded(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    public unsafe global::AWIroh.Endpoint.VarIntBoundsExceeded Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarIntBoundsExceeded_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.VarIntBoundsExceeded.Take(ref __r);
+    }
+
+    public bool Equals(global::AWIroh.Endpoint.VarIntBoundsExceeded? other)
+    {
+        return other is not null && EqualsCore(other);
+    }
+
+    private unsafe bool EqualsCore(global::AWIroh.Endpoint.VarIntBoundsExceeded @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarIntBoundsExceeded_eq(Ptr, __a.Keep(@other).Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public override unsafe string ToString()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarIntBoundsExceeded_to_string(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+
+    public static unsafe global::AWIroh.Endpoint.VarIntBoundsExceeded From(global::AWIroh.Endpoint.VarIntBoundsExceeded @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarIntBoundsExceeded_from_0(@value.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.VarIntBoundsExceeded.Take(ref __r);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is global::AWIroh.Endpoint.VarIntBoundsExceeded other && Equals(other);
+    }
+
+    public static bool operator ==(global::AWIroh.Endpoint.VarIntBoundsExceeded? left, global::AWIroh.Endpoint.VarIntBoundsExceeded? right)
+    {
+        return left is null ? right is null : right is not null && left.Equals(right);
+    }
+
+    public static bool operator !=(global::AWIroh.Endpoint.VarIntBoundsExceeded? left, global::AWIroh.Endpoint.VarIntBoundsExceeded? right)
+    {
+        return !(left == right);
+    }
+
+    public override int GetHashCode()
+    {
+        return 0;
+    }
+}
+
+/// <summary>
+/// Builder for <see cref="AWIroh.Endpoint.Endpoint"/>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// By default the endpoint will generate a new random <see cref="AWIroh.SecretKey"/>, which will result in a new <c>EndpointId</c>.
+/// </para>
+/// <para>
+/// To create the <see cref="AWIroh.Endpoint.Endpoint"/> call <c>Builder.Bind</c>.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class Builder : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal Builder(IrohSys.iroh_endpoint_Builder* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~Builder()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
 }
 
