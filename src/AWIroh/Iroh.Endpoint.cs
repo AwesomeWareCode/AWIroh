@@ -6037,5 +6037,187 @@ public sealed unsafe partial class TokenReuseError : global::System.IDisposable
         return r;
     }
 
+    internal static global::AWIroh.Endpoint.TokenReuseError Borrow(IrohSys.iroh_endpoint_TokenReuseError* p)
+    {
+        var r = new global::AWIroh.Endpoint.TokenReuseError(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+}
+
+/// <summary>
+/// Transport parameters used to negotiate connection-level preferences between peers
+/// </summary>
+public sealed unsafe partial class TransportParameters : global::System.IDisposable, global::System.IEquatable<global::AWIroh.Endpoint.TransportParameters>
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal TransportParameters(IrohSys.iroh_endpoint_TransportParameters* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~TransportParameters()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_TransportParameters_free((IrohSys.iroh_endpoint_TransportParameters*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_TransportParameters* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(TransportParameters));
+            return (IrohSys.iroh_endpoint_TransportParameters*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_TransportParameters* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This TransportParameters is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(TransportParameters));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_TransportParameters*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.TransportParameters Take(ref IrohSys.iroh_endpoint_TransportParameters* p)
+    {
+        var r = new global::AWIroh.Endpoint.TransportParameters(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.TransportParameters Borrow(IrohSys.iroh_endpoint_TransportParameters* p)
+    {
+        var r = new global::AWIroh.Endpoint.TransportParameters(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    public unsafe global::AWIroh.Endpoint.TransportParameters Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_TransportParameters_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.TransportParameters.Take(ref __r);
+    }
+
+    public bool Equals(global::AWIroh.Endpoint.TransportParameters? other)
+    {
+        return other is not null && EqualsCore(other);
+    }
+
+    private unsafe bool EqualsCore(global::AWIroh.Endpoint.TransportParameters @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_TransportParameters_eq(Ptr, __a.Keep(@other).Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is global::AWIroh.Endpoint.TransportParameters other && Equals(other);
+    }
+
+    public static bool operator ==(global::AWIroh.Endpoint.TransportParameters? left, global::AWIroh.Endpoint.TransportParameters? right)
+    {
+        return left is null ? right is null : right is not null && left.Equals(right);
+    }
+
+    public static bool operator !=(global::AWIroh.Endpoint.TransportParameters? left, global::AWIroh.Endpoint.TransportParameters? right)
+    {
+        return !(left == right);
+    }
+
+    public override int GetHashCode()
+    {
+        return 0;
+    }
+}
+
+/// <summary>
+/// A stream that can be used to receive data out-of-order.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Obtained by converting a <see cref="AWIroh.Endpoint.RecvStream"/> via <c>RecvStream.IntoUnordered</c>.
+/// </para>
+/// <para>
+/// This variant of <c>RecvStream</c> allows reading chunks of data *exclusively* out of order. Once you have done an unordered read, ordered reads are no longer possible since data may have been consumed out of order.
+/// </para>
+/// <para>
+/// The stream state related fns like <c>id</c>, <c>Is0rtt</c>, <c>stop</c>, and <c>ReceivedReset</c> behave exactly as on <see cref="AWIroh.Endpoint.RecvStream"/>.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class UnorderedRecvStream : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal UnorderedRecvStream(IrohSys.iroh_endpoint_UnorderedRecvStream* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~UnorderedRecvStream()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_UnorderedRecvStream_free((IrohSys.iroh_endpoint_UnorderedRecvStream*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_UnorderedRecvStream* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(UnorderedRecvStream));
+            return (IrohSys.iroh_endpoint_UnorderedRecvStream*)h;
+        }
+    }
+
 }
 
