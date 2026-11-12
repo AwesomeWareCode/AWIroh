@@ -6402,5 +6402,183 @@ public sealed unsafe partial class UnsupportedVersion : global::System.IDisposab
         return (IrohSys.iroh_endpoint_UnsupportedVersion*)h;
     }
 
+    internal static global::AWIroh.Endpoint.UnsupportedVersion Take(ref IrohSys.iroh_endpoint_UnsupportedVersion* p)
+    {
+        var r = new global::AWIroh.Endpoint.UnsupportedVersion(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.UnsupportedVersion Borrow(IrohSys.iroh_endpoint_UnsupportedVersion* p)
+    {
+        var r = new global::AWIroh.Endpoint.UnsupportedVersion(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    public static unsafe global::AWIroh.Endpoint.UnsupportedVersion From(global::AWIroh.Endpoint.UnsupportedVersion @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_UnsupportedVersion_from_0(@value.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.UnsupportedVersion.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// Configuration for sending and handling validation tokens in incoming connections
+/// </summary>
+/// <remarks>
+/// <para>
+/// Default values should be suitable for most internet applications.
+/// </para>
+/// <para>
+/// <b>QUIC Tokens</b>
+/// </para>
+/// <para>
+/// The QUIC protocol defines a concept of "<see href="https://www.rfc-editor.org/rfc/rfc9000.html#section-8">address validation</see>". Essentially, one side of a QUIC connection may appear to be receiving QUIC packets from a particular remote UDP address, but it will only consider that remote address "validated" once it has convincing evidence that the address is not being <see href="https://en.wikipedia.org/wiki/IP_address_spoofing">spoofed</see>.
+/// </para>
+/// <para>
+/// Validation is important primarily because of QUIC's "anti-amplification limit." This limit prevents a QUIC server from sending a client more than three times the number of bytes it has received from the client on a given address until that address is validated. This is designed to mitigate the ability of attackers to use QUIC-based servers as reflectors in <see href="https://en.wikipedia.org/wiki/Denial-of-service_attack#Amplification">amplification attacks</see>.
+/// </para>
+/// <para>
+/// A path may become validated in several ways. The server is always considered validated by the client. The client usually begins in an unvalidated state upon first connecting or migrating, but then becomes validated through various mechanisms that usually take one network round trip. However, in some cases, a client which has previously attempted to connect to a server may have been given a one-time use cryptographically secured "token" that it can send in a subsequent connection attempt to be validated immediately.
+/// </para>
+/// <para>
+/// There are two ways these tokens can originate:
+/// </para>
+/// <list type="bullet">
+/// <item><description>If the server responds to an incoming connection with <c>retry</c>, a "retry token" is minted and sent to the client, which the client immediately uses to attempt to connect again. Retry tokens operate on short timescales, such as 15 seconds.</description></item>
+/// <item><description>If a client's path within an active connection is validated, the server may send the client one or more "validation tokens," which the client may store for use in later connections to the same server. Validation tokens may be valid for much longer lifetimes than retry token.</description></item>
+/// </list>
+/// <para>
+/// The usage of validation tokens is most impactful in situations where 0-RTT data is also being used--in particular, in situations where the server sends the client more than three times more 0.5-RTT data than it has received 0-RTT data. Since the successful completion of a connection handshake implicitly causes the client's address to be validated, transmission of 0.5-RTT data is the main situation where a server might be sending application data to an address that could be validated by token usage earlier than it would become validated without token usage.
+/// </para>
+/// <para>
+/// These tokens should not be confused with "stateless reset tokens," which are similarly named but entirely unrelated.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class ValidationTokenConfig : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal ValidationTokenConfig(IrohSys.iroh_endpoint_ValidationTokenConfig* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~ValidationTokenConfig()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_ValidationTokenConfig_free((IrohSys.iroh_endpoint_ValidationTokenConfig*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_ValidationTokenConfig* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(ValidationTokenConfig));
+            return (IrohSys.iroh_endpoint_ValidationTokenConfig*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_ValidationTokenConfig* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This ValidationTokenConfig is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(ValidationTokenConfig));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_ValidationTokenConfig*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.ValidationTokenConfig Take(ref IrohSys.iroh_endpoint_ValidationTokenConfig* p)
+    {
+        var r = new global::AWIroh.Endpoint.ValidationTokenConfig(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.ValidationTokenConfig Borrow(IrohSys.iroh_endpoint_ValidationTokenConfig* p)
+    {
+        var r = new global::AWIroh.Endpoint.ValidationTokenConfig(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Duration after an address validation token was issued for which it's considered valid
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This refers only to tokens sent in NEW_TOKEN frames, in contrast to retry tokens.
+    /// </para>
+    /// <para>
+    /// Defaults to 2 weeks.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.ValidationTokenConfig Lifetime(global::System.TimeSpan @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ValidationTokenConfig_lifetime(Ptr, IrohSys.FromTimeSpan(@value));
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ValidationTokenConfig.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Number of address validation tokens sent to a client when its path is validated
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This refers only to tokens sent in NEW_TOKEN frames, in contrast to retry tokens.
+    /// </para>
+    /// <para>
+    /// If the <c>bloom</c> feature is enabled (which it is by default), defaults to 2. Otherwise, defaults to 0.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.ValidationTokenConfig Sent(uint @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ValidationTokenConfig_sent(Ptr, @value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ValidationTokenConfig.Take(ref __r);
+    }
+
+    public unsafe global::AWIroh.Endpoint.ValidationTokenConfig Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ValidationTokenConfig_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ValidationTokenConfig.Take(ref __r);
+    }
+
 }
 
