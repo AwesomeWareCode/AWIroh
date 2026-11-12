@@ -5857,5 +5857,185 @@ public sealed unsafe partial class ServerConfigBuilder : global::System.IDisposa
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Build a <see cref="AWIroh.Endpoint.ServerConfig"/> from a <see cref="AWIroh.Endpoint.ServerConfigBuilder"/>.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.ServerConfig Build()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ServerConfigBuilder_build(Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ServerConfig.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Sets a custom <see cref="AWIroh.Endpoint.QuicTransportConfig"/>.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.ServerConfigBuilder SetTransportConfig(global::AWIroh.Endpoint.QuicTransportConfig @transport)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ServerConfigBuilder_set_transport_config(Release(), @transport.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ServerConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Sets a custom <see cref="AWIroh.Endpoint.ValidationTokenConfig"/>.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.ServerConfigBuilder SetValidationTokenConfig(global::AWIroh.Endpoint.ValidationTokenConfig @validation_token)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ServerConfigBuilder_set_validation_token_config(Release(), @validation_token.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ServerConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Duration after a retry token was issued for which it's considered valid
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Defaults to 15 seconds.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.ServerConfigBuilder SetRetryTokenLifetime(global::System.TimeSpan @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ServerConfigBuilder_set_retry_token_lifetime(Release(), IrohSys.FromTimeSpan(@value));
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ServerConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Maximum number of <see cref="AWIroh.Endpoint.Incoming"/> to allow to exist at a time.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// An <see cref="AWIroh.Endpoint.Incoming"/> comes into existence when an incoming connection attempt is received and stops existing when the application either accepts it or otherwise disposes of it. While this limit is reached, new incoming connection attempts are immediately refused. Larger values have greater worst-case memory consumption, but accommodate greater application latency in handling incoming connection attempts.
+    /// </para>
+    /// <para>
+    /// The default value is set to 65536. With a typical Ethernet MTU of 1500 bytes, this limits memory consumption from this to under 100 MiB--a generous amount that still prevents memory exhaustion in most contexts.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.ServerConfigBuilder SetMaxIncoming(nuint @max_incoming)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ServerConfigBuilder_set_max_incoming(Release(), @max_incoming);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ServerConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Maximum number of received bytes to buffer for each <see cref="AWIroh.Endpoint.Incoming"/>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// An <see cref="AWIroh.Endpoint.Incoming"/> comes into existence when an incoming connection attempt is received and stops existing when the application either accepts it or otherwise disposes of it. This limit governs only packets received within that period, and does not include the first packet. Packets received in excess of this limit are dropped, which may cause 0-RTT or handshake data to have to be retransmitted.
+    /// </para>
+    /// <para>
+    /// The default value is set to 10 MiB--an amount such that in most situations a client would not transmit that much 0-RTT data faster than the server handles the corresponding <see cref="AWIroh.Endpoint.Incoming"/>.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.ServerConfigBuilder SetIncomingBufferSize(ulong @incoming_buffer_size)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ServerConfigBuilder_set_incoming_buffer_size(Release(), @incoming_buffer_size);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ServerConfigBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Maximum number of received bytes to buffer for all <see cref="AWIroh.Endpoint.Incoming"/> collectively.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// An <see cref="AWIroh.Endpoint.Incoming"/> comes into existence when an incoming connection attempt is received and stops existing when the application either accepts it or otherwise disposes of it. This limit governs only packets received within that period, and does not include the first packet. Packets received in excess of this limit are dropped, which may cause 0-RTT or handshake data to have to be retransmitted.
+    /// </para>
+    /// <para>
+    /// The default value is set to 100 MiB--a generous amount that still prevents memory exhaustion in most contexts.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.ServerConfigBuilder SetIncomingBufferSizeTotal(ulong @incoming_buffer_size_total)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ServerConfigBuilder_set_incoming_buffer_size_total(Release(), @incoming_buffer_size_total);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ServerConfigBuilder.Take(ref __r);
+    }
+
+    public unsafe global::AWIroh.Endpoint.ServerConfigBuilder Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ServerConfigBuilder_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ServerConfigBuilder.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// Error for when a validation token may have been reused
+/// </summary>
+public sealed unsafe partial class TokenReuseError : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal TokenReuseError(IrohSys.iroh_endpoint_TokenReuseError* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~TokenReuseError()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_TokenReuseError_free((IrohSys.iroh_endpoint_TokenReuseError*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_TokenReuseError* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(TokenReuseError));
+            return (IrohSys.iroh_endpoint_TokenReuseError*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_TokenReuseError* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This TokenReuseError is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(TokenReuseError));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_TokenReuseError*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.TokenReuseError Take(ref IrohSys.iroh_endpoint_TokenReuseError* p)
+    {
+        var r = new global::AWIroh.Endpoint.TokenReuseError(p);
+        p = null;
+        return r;
+    }
+
 }
 
