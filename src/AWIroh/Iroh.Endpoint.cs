@@ -6219,5 +6219,188 @@ public sealed unsafe partial class UnorderedRecvStream : global::System.IDisposa
         }
     }
 
+    internal IrohSys.iroh_endpoint_UnorderedRecvStream* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This UnorderedRecvStream is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(UnorderedRecvStream));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_UnorderedRecvStream*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.UnorderedRecvStream Take(ref IrohSys.iroh_endpoint_UnorderedRecvStream* p)
+    {
+        var r = new global::AWIroh.Endpoint.UnorderedRecvStream(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.UnorderedRecvStream Borrow(IrohSys.iroh_endpoint_UnorderedRecvStream* p)
+    {
+        var r = new global::AWIroh.Endpoint.UnorderedRecvStream(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Reads the next segment of data.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Yields <c>None</c> if the stream was finished. Otherwise, yields a segment of data and its offset in the stream. Segments may be received in any order, and the <c>Chunk</c>'s <c>offset</c> field can be used to determine ordering in the caller. Unordered reads are less prone to head-of-line blocking within a stream, but require the application to manage reassembling the original data.
+    /// </para>
+    /// <para>
+    /// This operation is cancel-safe.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.Chunk?> ReadChunk(nuint @max_length, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.Chunk?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Option_iroh_endpoint_Chunk_iroh_endpoint_ReadError*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Option_iroh_endpoint_Chunk_iroh_endpoint_ReadError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_UnorderedRecvStream_read_chunk(Ptr, @max_length, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Get the identity of this stream
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.StreamId Id()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_UnorderedRecvStream_id(Ptr);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.StreamId(__r);
+    }
+
+    /// <summary>
+    /// Check if this stream has been opened during 0-RTT.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// In which case any non-idempotent request should be considered dangerous at the application level. Because read data is subject to replay attacks.
+    /// </para>
+    /// </remarks>
+    public unsafe bool Is0rtt()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_UnorderedRecvStream_is_0rtt(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Stop accepting data
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Discards unread data and notifies the peer to stop transmitting. Once stopped, further attempts to operate on a stream will yield <c>ClosedStream</c> errors.
+    /// </para>
+    /// </remarks>
+    public unsafe void Stop(global::AWIroh.Endpoint.VarInt @error_code)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_UnorderedRecvStream_stop(Ptr, @error_code.inner);
+        IrohSys.CheckPanic();
+        try
+        {
+            IrohSys.Take_awiroh_Result_awiroh_Unit_iroh_endpoint_ClosedStream_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_awiroh_Unit_iroh_endpoint_ClosedStream_ptr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Completes when the stream has been reset by the peer or otherwise closed
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Yields <c>Some</c> with the reset error code when the stream is reset by the peer. Yields <c>None</c> when the stream was previously <c>stop()</c>ed, or when the stream was <c>finish()</c>ed by the peer and all data has been received, after which it is no longer meaningful for the stream to be reset.
+    /// </para>
+    /// <para>
+    /// This operation is cancel-safe.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.VarInt?> ReceivedReset(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.VarInt?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Option_iroh_endpoint_VarInt_iroh_endpoint_ResetError*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Option_iroh_endpoint_VarInt_iroh_endpoint_ResetError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_UnorderedRecvStream_received_reset(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+}
+
+/// <summary>
+/// Error indicating that the specified QUIC version is not supported
+/// </summary>
+public sealed unsafe partial class UnsupportedVersion : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal UnsupportedVersion(IrohSys.iroh_endpoint_UnsupportedVersion* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~UnsupportedVersion()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_UnsupportedVersion_free((IrohSys.iroh_endpoint_UnsupportedVersion*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_UnsupportedVersion* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(UnsupportedVersion));
+            return (IrohSys.iroh_endpoint_UnsupportedVersion*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_UnsupportedVersion* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This UnsupportedVersion is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(UnsupportedVersion));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_UnsupportedVersion*)h;
+    }
+
 }
 
