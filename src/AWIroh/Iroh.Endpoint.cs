@@ -6759,5 +6759,49 @@ public sealed unsafe partial class Builder : global::System.IDisposable
         global::System.GC.SuppressFinalize(this);
     }
 
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_Builder_free((IrohSys.iroh_endpoint_Builder*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_Builder* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(Builder));
+            return (IrohSys.iroh_endpoint_Builder*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_Builder* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This Builder is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(Builder));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_Builder*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.Builder Take(ref IrohSys.iroh_endpoint_Builder* p)
+    {
+        var r = new global::AWIroh.Endpoint.Builder(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.Builder Borrow(IrohSys.iroh_endpoint_Builder* p)
+    {
+        var r = new global::AWIroh.Endpoint.Builder(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
 }
 
