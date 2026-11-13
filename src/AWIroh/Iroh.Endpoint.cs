@@ -7799,5 +7799,862 @@ public sealed unsafe partial class Endpoint : global::System.IDisposable
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Returns the builder for an <see cref="AWIroh.Endpoint.Endpoint"/>, with the given <c>Preset</c> configuration.
+    /// </summary>
+    public static unsafe global::AWIroh.Endpoint.Builder Builder(global::AWIroh.Endpoint.Presets.Empty @preset)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Endpoint_builder_Empty();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Returns the builder for an <see cref="AWIroh.Endpoint.Endpoint"/>, with the given <c>Preset</c> configuration.
+    /// </summary>
+    public static unsafe global::AWIroh.Endpoint.Builder Builder(global::AWIroh.Endpoint.Presets.Minimal @preset)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Endpoint_builder_Minimal();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Returns the builder for an <see cref="AWIroh.Endpoint.Endpoint"/>, with the given <c>Preset</c> configuration.
+    /// </summary>
+    public static unsafe global::AWIroh.Endpoint.Builder Builder(global::AWIroh.Endpoint.Presets.N0 @preset)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Endpoint_builder_N0();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Returns the builder for an <see cref="AWIroh.Endpoint.Endpoint"/>, with the given <c>Preset</c> configuration.
+    /// </summary>
+    public static unsafe global::AWIroh.Endpoint.Builder Builder(global::AWIroh.Endpoint.Presets.N0DisableRelay @preset)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Endpoint_builder_N0DisableRelay();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Returns the builder for an <see cref="AWIroh.Endpoint.Endpoint"/>, with the given <c>Preset</c> configuration.
+    /// </summary>
+    public static unsafe global::AWIroh.Endpoint.Builder Builder(global::AWIroh.Endpoint.Presets.PresetAdapter @preset)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_preset = @preset.ToSys();
+        var __r = IrohSys.iroh_endpoint_Endpoint_builder_PresetAdapter(&__a_preset);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Constructs a default <see cref="AWIroh.Endpoint.Endpoint"/> using the provided <c>Preset</c> and binds it immediately.
+    /// </summary>
+    public static unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.Endpoint> Bind(global::AWIroh.Endpoint.Presets.Empty @preset, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.Endpoint>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_iroh_endpoint_Endpoint_ptr_iroh_endpoint_BindError*)__r;
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_Endpoint_ptr_iroh_endpoint_BindError(ref __v);
+        }, cancellationToken);
+        __op.Start(IrohSys.iroh_endpoint_Endpoint_bind_Empty(&IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Constructs a default <see cref="AWIroh.Endpoint.Endpoint"/> using the provided <c>Preset</c> and binds it immediately.
+    /// </summary>
+    public static unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.Endpoint> Bind(global::AWIroh.Endpoint.Presets.Minimal @preset, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.Endpoint>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_iroh_endpoint_Endpoint_ptr_iroh_endpoint_BindError*)__r;
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_Endpoint_ptr_iroh_endpoint_BindError(ref __v);
+        }, cancellationToken);
+        __op.Start(IrohSys.iroh_endpoint_Endpoint_bind_Minimal(&IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Constructs a default <see cref="AWIroh.Endpoint.Endpoint"/> using the provided <c>Preset</c> and binds it immediately.
+    /// </summary>
+    public static unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.Endpoint> Bind(global::AWIroh.Endpoint.Presets.N0 @preset, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.Endpoint>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_iroh_endpoint_Endpoint_ptr_iroh_endpoint_BindError*)__r;
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_Endpoint_ptr_iroh_endpoint_BindError(ref __v);
+        }, cancellationToken);
+        __op.Start(IrohSys.iroh_endpoint_Endpoint_bind_N0(&IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Constructs a default <see cref="AWIroh.Endpoint.Endpoint"/> using the provided <c>Preset</c> and binds it immediately.
+    /// </summary>
+    public static unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.Endpoint> Bind(global::AWIroh.Endpoint.Presets.N0DisableRelay @preset, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.Endpoint>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_iroh_endpoint_Endpoint_ptr_iroh_endpoint_BindError*)__r;
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_Endpoint_ptr_iroh_endpoint_BindError(ref __v);
+        }, cancellationToken);
+        __op.Start(IrohSys.iroh_endpoint_Endpoint_bind_N0DisableRelay(&IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Constructs a default <see cref="AWIroh.Endpoint.Endpoint"/> using the provided <c>Preset</c> and binds it immediately.
+    /// </summary>
+    public static unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.Endpoint> Bind(global::AWIroh.Endpoint.Presets.PresetAdapter @preset, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.Endpoint>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_iroh_endpoint_Endpoint_ptr_iroh_endpoint_BindError*)__r;
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_Endpoint_ptr_iroh_endpoint_BindError(ref __v);
+        }, cancellationToken);
+        var __a_preset = @preset.ToSys();
+        __op.Start(IrohSys.iroh_endpoint_Endpoint_bind_PresetAdapter(&__a_preset, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Sets the list of accepted ALPN protocols.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Ordering matters for protocol negotiation. When an incoming connection offers multiple ALPNs, the first matching ALPN will be chosen. This means that <c>alpns</c> should be ordered such that the preferred protocols come first.
+    /// </para>
+    /// <para>
+    /// This will only affect new incoming connections. Note that this *overrides* the current list of ALPNs.
+    /// </para>
+    /// <para>
+    /// If the endpoint is closed, this method will log a warning and ignore the request to set new ALPNs.
+    /// </para>
+    /// </remarks>
+    public unsafe void SetAlpns(byte[][] @alpns)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_alpns = IrohSys.ToSys_awiroh_Vec_awiroh_Vec_byte(@alpns, __a);
+        IrohSys.iroh_endpoint_Endpoint_set_alpns(Ptr, &__a_alpns);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Removes the configuration from the <see cref="AWIroh.RelayMap"/> for the provided <see cref="AWIroh.RelayUrl"/>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Returns any existing configuration if it exists. Will also return <c>None</c> if the endpoint is closed.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.RelayConfig?> RemoveRelay(global::AWIroh.RelayUrl @relay, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.RelayConfig?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Option_iroh_RelayConfig*)__r;
+            return IrohSys.Take_awiroh_Option_iroh_RelayConfig(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_Endpoint_remove_relay(Ptr, __op.Keep(@relay).Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Adds an external address on which this endpoint is directly reachable.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This address will be advertised to peers together with any discovered external addresses and will be used in NAT traversal and to establish direct connections.
+    /// </para>
+    /// <para>
+    /// See also <c>Builder.ExternalAddr</c> for setting addresses at build time.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task AddExternalAddr(global::System.Net.IPEndPoint @addr, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<object?>(static __r =>
+        {
+            return null;
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_Endpoint_add_external_addr(Ptr, IrohSys.FromIPEndPoint(@addr), &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Removes a configured external address. Returns <c>true</c> if it was present.
+    /// </summary>
+    public unsafe global::System.Threading.Tasks.Task<bool> RemoveExternalAddr(global::System.Net.IPEndPoint @addr, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<bool>(static __r =>
+        {
+            ref var __v = ref *(bool*)__r;
+            return __v;
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_Endpoint_remove_external_addr(Ptr, IrohSys.FromIPEndPoint(@addr), &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Connects to a remote <see cref="AWIroh.Endpoint.Endpoint"/>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A value that can be converted into an <see cref="AWIroh.EndpointAddr"/> is required. This can be either an <see cref="AWIroh.EndpointAddr"/> or an <c>EndpointId</c>.
+    /// </para>
+    /// <para>
+    /// The <see cref="AWIroh.EndpointAddr"/> must contain the <c>EndpointId</c> to dial and may also contain a <see cref="AWIroh.RelayUrl"/> and direct addresses. If direct addresses are provided, they will be used to try and establish a direct connection without involving a relay server.
+    /// </para>
+    /// <para>
+    /// If neither a <see cref="AWIroh.RelayUrl"/> or direct addresses are configured in the <see cref="AWIroh.EndpointAddr"/> it may still be possible a connection can be established.  This depends on which, if any, <c>AddressLookup</c>s were configured using <see cref="AWIroh.Endpoint.Builder"/>.  The Address Lookup service will also be used if the remote endpoint is not reachable on the provided direct addresses and there is no <see cref="AWIroh.RelayUrl"/>.
+    /// </para>
+    /// <para>
+    /// If addresses or relay servers are neither provided nor can be discovered, the connection attempt will fail with an error.
+    /// </para>
+    /// <para>
+    /// The <c>alpn</c>, or application-level protocol identifier, is also required. The remote endpoint must support this <c>alpn</c>, otherwise the connection attempt will fail with an error.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.Connection> Connect(global::AWIroh.EndpointAddr @endpoint_addr, global::System.ReadOnlyMemory<byte> @alpn, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.Connection>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_iroh_endpoint_Connection_ptr_iroh_endpoint_ConnectError*)__r;
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_Connection_ptr_iroh_endpoint_ConnectError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        var __a_endpoint_addr = @endpoint_addr.ToSys(__a);
+        byte* __a_alpn = __op.Pin(@alpn);
+        __op.Start(IrohSys.iroh_endpoint_Endpoint_connect(Ptr, &__a_endpoint_addr, __a_alpn, (nuint)@alpn.Length, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Starts a connection attempt with a remote <see cref="AWIroh.Endpoint.Endpoint"/>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Like <c>Endpoint.Connect</c> (see also its docs for general details), but allows for a more advanced connection setup with more customization in two aspects:
+    /// </para>
+    /// <list type="number">
+    /// <item><description>The returned future resolves to a <see cref="AWIroh.Endpoint.Connecting"/>, which can be further processed into a <see cref="AWIroh.Endpoint.Connection"/> by awaiting, or alternatively allows connecting with 0-RTT via <c>Connecting.Into0rtt</c>. **Note:** Please read the documentation for <c>into_0rtt</c> carefully to assess security concerns.</description></item>
+    /// <item><description>The <see cref="AWIroh.Endpoint.QuicTransportConfig"/> for the connection can be modified via the provided <see cref="AWIroh.Endpoint.ConnectOptions"/>. **Note:** Please be aware that changing transport config settings may have adverse effects on establishing and maintaining direct connections.  Carefully test settings you use and consider this currently as still rather experimental.</description></item>
+    /// </list>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.Connecting> ConnectWithOpts(global::AWIroh.EndpointAddr @endpoint_addr, global::System.ReadOnlyMemory<byte> @alpn, global::AWIroh.Endpoint.ConnectOptions @options, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.Connecting>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_iroh_endpoint_Connecting_ptr_iroh_endpoint_ConnectWithOptsError*)__r;
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_Connecting_ptr_iroh_endpoint_ConnectWithOptsError(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        var __a_endpoint_addr = @endpoint_addr.ToSys(__a);
+        byte* __a_alpn = __op.Pin(@alpn);
+        __op.Start(IrohSys.iroh_endpoint_Endpoint_connect_with_opts(Ptr, &__a_endpoint_addr, __a_alpn, (nuint)@alpn.Length, @options.Release(), &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Accepts an incoming connection on the endpoint.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Only connections with the ALPNs configured in <c>Builder.Alpns</c> will be accepted. If multiple ALPNs have been configured the ALPN can be inspected before accepting the connection using <c>Connecting.Alpn</c>.
+    /// </para>
+    /// <para>
+    /// The returned future will yield <c>None</c> if the endpoint is closed by calling <c>Endpoint.Close</c>.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.Incoming?> Accept(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.Incoming?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.iroh_endpoint_Incoming**)__r;
+            return (__v == null ? null : global::AWIroh.Endpoint.Incoming.Take(ref __v));
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_Endpoint_accept(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Returns the secret_key of this endpoint.
+    /// </summary>
+    public unsafe global::AWIroh.SecretKey SecretKey()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Endpoint_secret_key(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.SecretKey.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Returns the endpoint id of this endpoint.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This ID is the unique addressing information of this endpoint and other peers must know it to be able to connect to this endpoint.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.PublicKey Id()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Endpoint_id(Ptr);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.PublicKey(__r);
+    }
+
+    /// <summary>
+    /// Returns the current <see cref="AWIroh.EndpointAddr"/>. As long as the endpoint was able to bind to a network interface, some local addresses will be available.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The state of other fields depends on the state of networking and connectivity. Use the <c>Endpoint.Online</c> method to ensure that the endpoint is considered "online" (has contacted a relay server) before calling this method, if you want to ensure that the <c>EndpointAddr</c> will contain enough information to allow this endpoint to be dialable by a remote endpoint over the internet.
+    /// </para>
+    /// <para>
+    /// You can use the <c>Endpoint.WatchAddr</c> method to get updates when the <c>EndpointAddr</c> changes.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.EndpointAddr Addr()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Endpoint_addr(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.EndpointAddr.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_EndpointAddr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns a <c>Watcher</c> for the current <see cref="AWIroh.EndpointAddr"/> for this endpoint.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The observed <see cref="AWIroh.EndpointAddr"/> will have the current <see cref="AWIroh.RelayUrl"/> and direct addresses.
+    /// </para>
+    /// <code>
+    /// use iroh::{Endpoint, Watcher, endpoint::presets};
+    ///
+    /// let endpoint = Endpoint::builder(presets::N0)
+    ///     .alpns(vec![b"my-alpn".to_vec()])
+    ///     .bind()
+    ///     .await?;
+    /// let endpoint_addr = endpoint.watch_addr().get();
+    /// </code>
+    /// <para>
+    /// The <c>Endpoint.Online</c> method can be used as a convenience method to understand if the endpoint has ever been considered "online". But after that initial call to <c>Endpoint.Online</c>, to understand if your endpoint is no longer able to be connected to by endpoints outside of the private or local network, watch for changes in its <see cref="AWIroh.EndpointAddr"/>. If there are no <c>addrs</c> in the <see cref="AWIroh.EndpointAddr"/>, you may not be dialable by other endpoints on the internet.
+    /// </para>
+    /// <para>
+    /// The <c>EndpointAddr</c> will change as:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>network conditions change</description></item>
+    /// <item><description>the endpoint connects to a relay server</description></item>
+    /// <item><description>the endpoint changes its preferred relay server</description></item>
+    /// <item><description>more addresses are discovered for this endpoint</description></item>
+    /// </list>
+    /// <para>
+    /// <b>Closing behavior</b>
+    /// </para>
+    /// <para>
+    /// The returned watcher only becomes disconnected once the last clone of the <see cref="AWIroh.Endpoint.Endpoint"/> is dropped. Closing the endpoint does not disconnect the watcher. Thus, a stream created via <c>Watcher.Stream</c> only terminates once the endpoint is fully dropped. To stop a task that loops over a watcher stream once the endpoint stops, combine with <c>closed</c>:
+    /// </para>
+    /// <code>
+    /// let endpoint = Endpoint::bind(presets::N0).await?;
+    /// // We want to watch address changes in a different task, and stop our task
+    /// // once the endpoint stops.
+    /// let mut addr_stream = endpoint.watch_addr().stream();
+    /// let endpoint_closed = endpoint.closed();
+    /// tokio::spawn(endpoint_closed.run_until(async move {
+    ///     while let Some(addr) = addr_stream.next().await {
+    ///         info!("our address changed: {addr:?}");
+    ///     }
+    ///     info!("endpoint closed");
+    /// }));
+    /// // Do fancy things, then close the endpoint.
+    /// // Our task above will stop even if there are still clones of `Endpoint` alive somewhere.
+    /// endpoint.close().await;
+    /// </code>
+    /// </remarks>
+    public unsafe global::AWIroh.Watcher<global::AWIroh.EndpointAddr> WatchAddr()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Endpoint_watch_addr(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Watcher_iroh_EndpointAddr.Take(ref __r);
+    }
+
+    /// <summary>
+    /// A convenience method that waits for the endpoint to be considered "online".
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This currently means at least one relay server has completed its connection handshake (i.e. the endpoint is registered and reachable via that relay). Merely selecting a relay URL is not sufficient.
+    /// </para>
+    /// <para>
+    /// If no relays are configured, this will pend forever.
+    /// </para>
+    /// <para>
+    /// This has no timeout, so if that is needed, you need to wrap it in a timeout. We recommend using a timeout close to <c>NET_REPORT_TIMEOUT</c>s, so you can be sure that at least one net report has been attempted.
+    /// </para>
+    /// <para>
+    /// To understand if the endpoint has gone back "offline", you must use the <c>Endpoint.WatchAddr</c> method, to get information on the current relay and direct address information.
+    /// </para>
+    /// <para>
+    /// In the common case where the endpoint's configured relay servers are only accessible via a wide area network (WAN) connection, this method will await indefinitely when the endpoint has no WAN connection. If you're writing an app that's designed to work without a WAN connection, defer any calls to <c>online</c> as long as possible, or avoid calling <c>online</c> entirely.
+    /// </para>
+    /// <para>
+    /// The online method does not interact with <c>AddressLookup</c> services, which means that any Address Lookup that relies on a WAN connection is independent of the endpoint's online status.
+    /// </para>
+    /// <para>
+    /// <b>Examples</b>
+    /// </para>
+    /// <code>
+    /// // After this await returns, the endpoint is bound to a local socket.
+    /// // It can be dialed, but almost certainly hasn't finished picking a
+    /// // relay.
+    /// let endpoint = Endpoint::bind(presets::N0).await?;
+    ///
+    /// // After this await returns we have a connection to at least one relay
+    /// // and holepunching should work as expected.
+    /// endpoint.online().await;
+    /// </code>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task Online(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<object?>(static __r =>
+        {
+            return null;
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_Endpoint_online(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Returns a <c>Watcher</c> over the connection status of the endpoint's home relays.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The watched value has one entry per home relay whose URL is known, and is empty when no relays are configured or before the endpoint has selected a home relay from the list of configured relays. The watcher updates whenever any home relay's connection status changes. See <see cref="AWIroh.Endpoint.RelayStatus"/> for the information available on each entry.
+    /// </para>
+    /// <para>
+    /// This may be used to observe connection failures to the home relay: <c>RelayStatus.LastError</c> reports the most recent error, while <c>RelayStatus.AuthDeniedReason</c> and <c>RelayStatus.IsProtocolIncompatible</c> single out the relay server denying the endpoint's authentication and the relay supporting none of the relay protocol versions the endpoint offers.
+    /// </para>
+    /// <para>
+    /// The returned watcher only becomes disconnected once the last clone of the <see cref="AWIroh.Endpoint.Endpoint"/> is dropped. Closing the endpoint does not disconnect the watcher. To stop a task once the endpoint stops, combine with <c>closed</c>.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Watcher<global::AWIroh.Endpoint.RelayStatus[]> HomeRelayStatus()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Endpoint_home_relay_status(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Watcher_awiroh_Vec_iroh_endpoint_RelayStatus_ptr.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Returns a <c>Watcher</c> for any net report runs from this <see cref="AWIroh.Endpoint.Endpoint"/>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// &lt;div class="warning"&gt;
+    /// </para>
+    /// <para>
+    /// This API is unstable and gated behind the <c>unstable-net-report</c> feature. It is not covered by semantic versioning guarantees and may change in any release without a major version bump.
+    /// </para>
+    /// <para>
+    /// &lt;/div&gt;
+    /// </para>
+    /// <para>
+    /// A net report checks the network conditions of the <see cref="AWIroh.Endpoint.Endpoint"/>, such as whether it is connected to the internet via IPv4 and/or IPv6, its NAT status, its latency to the relay servers, and its public addresses.
+    /// </para>
+    /// <para>
+    /// The <see cref="AWIroh.Endpoint.Endpoint"/> continuously runs net reports to monitor if network conditions have changed. This <c>Watcher</c> will return the latest net report.
+    /// </para>
+    /// <para>
+    /// When issuing the first call to this method the first report might still be underway, in this case the <c>Watcher</c> might not be initialized with <c>Some</c> value yet.  Once the net report has been successfully run, the <c>Watcher</c> will always return <c>Some</c> immediately, which is the most recently run net report.
+    /// </para>
+    /// <para>
+    /// The returned watcher only becomes disconnected once the last clone of the <see cref="AWIroh.Endpoint.Endpoint"/> is dropped. Closing the endpoint does not disconnect the watcher. Thus, a stream created via <c>Watcher.Stream</c> only terminates once the endpoint stops. If you want to stop a task once the endpoint stops combine with <c>closed</c>.
+    /// </para>
+    /// <para>
+    /// <b>Examples</b>
+    /// </para>
+    /// <para>
+    /// To get the first report use <c>Watcher.Initialized</c>:
+    /// </para>
+    /// <code>
+    /// use iroh::{Endpoint, Watcher as _, endpoint::presets};
+    ///
+    /// let ep = Endpoint::bind(presets::N0).await.unwrap();
+    /// let _report = ep.net_report().initialized().await;
+    /// </code>
+    /// </remarks>
+    public unsafe global::AWIroh.Watcher<global::AWIroh.UnstableNetReport.NetReport?> NetReport()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Endpoint_net_report(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Watcher_awiroh_Option_iroh_unstable_net_report_NetReport.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Returns the local socket addresses on which the underlying sockets are bound.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The <see cref="AWIroh.Endpoint.Endpoint"/> always binds on an IPv4 address and also tries to bind on an IPv6 address if available.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Net.IPEndPoint[] BoundSockets()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Endpoint_bound_sockets(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_std_net_SocketAddr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_std_net_SocketAddr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns the DNS resolver used in this <see cref="AWIroh.Endpoint.Endpoint"/>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>Errors</b>
+    /// </para>
+    /// <para>
+    /// Returns an <c>EndpointError::Closed</c> error if the endpoint is closed.
+    /// </para>
+    /// <para>
+    /// See <c>Builder.DnsResolver</c>.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Dns.DnsResolver DnsResolver()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Endpoint_dns_resolver(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_dns_DnsResolver_ptr_iroh_endpoint_EndpointError(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_dns_DnsResolver_ptr_iroh_endpoint_EndpointError(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns the Address Lookup service, if configured.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>Errors</b>
+    /// </para>
+    /// <para>
+    /// Returns a <c>EndpointError::Closed</c> error if the endpoint is closed.
+    /// </para>
+    /// <para>
+    /// See <see cref="AWIroh.Endpoint.Builder"/>.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.AddressLookup.AddressLookupServices AddressLookup()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Endpoint_address_lookup(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_address_lookup_AddressLookupServices_ptr_iroh_endpoint_EndpointError(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_address_lookup_AddressLookupServices_ptr_iroh_endpoint_EndpointError(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns metrics collected for this endpoint.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The endpoint internally collects various metrics about its operation. The returned <see cref="AWIroh.Metrics.EndpointMetrics"/> struct contains all of these metrics.
+    /// </para>
+    /// <para>
+    /// You can access individual metrics directly by using the public fields:
+    /// </para>
+    /// <code>
+    /// let endpoint = Endpoint::bind(presets::N0).await?;
+    /// assert_eq!(endpoint.metrics().socket.recv_datagrams.get(), 0);
+    /// </code>
+    /// <para>
+    /// <see cref="AWIroh.Metrics.EndpointMetrics"/> implements <c>MetricsGroupSet</c>, and each field implements <c>MetricsGroup</c>. These traits provide methods to iterate over the groups in the set, and over the individual metrics in each group, without having to access each field manually. With these methods, it is straightforward to collect all metrics into a map or push their values to a metrics collector.
+    /// </para>
+    /// <para>
+    /// For example, the following snippet collects all metrics into a map:
+    /// </para>
+    /// <code>
+    /// let endpoint = Endpoint::bind(presets::N0).await?;
+    /// let metrics: BTreeMap&lt;String, MetricValue&gt; = endpoint
+    ///     .metrics()
+    ///     .iter()
+    ///     .map(|(group, metric)| {
+    ///         let name = [group, metric.name()].join(":");
+    ///         (name, metric.value())
+    ///     })
+    ///     .collect();
+    ///
+    /// assert_eq!(metrics["socket:recv_datagrams"], MetricValue::Counter(0));
+    /// </code>
+    /// <para>
+    /// The metrics can also be encoded into the OpenMetrics text format, as used by Prometheus. To do so, use the <c>IrohMetrics.Registry</c>, add the endpoint metrics to the registry with <c>Registry::register_all</c>, and encode the metrics to a string with <c>encode_openmetrics_to_string</c>:
+    /// </para>
+    /// <code>
+    /// let endpoint = Endpoint::bind(presets::N0).await?;
+    /// let mut registry = Registry::default();
+    /// registry.register_all(endpoint.metrics());
+    /// let s = registry.encode_openmetrics_to_string()?;
+    /// assert!(s.contains(r#"TYPE socket_recv_datagrams counter"#));
+    /// assert!(s.contains(r#"socket_recv_datagrams_total 0"#));
+    /// </code>
+    /// <para>
+    /// Through a registry, you can also add labels or prefixes to metrics with <c>Registry::sub_registry_with_label</c> or <c>Registry::sub_registry_with_prefix</c>. Furthermore, <c>IrohMetrics.Service</c> provides functions to easily start services to serve the metrics with a HTTP server, dump them to a file, or push them to a Prometheus gateway.
+    /// </para>
+    /// <para>
+    /// For example, the following snippet launches an HTTP server that serves the metrics in the OpenMetrics text format:
+    /// </para>
+    /// <code>
+    /// // Create a registry, wrapped in a read-write lock so that we can register and serve
+    /// // the metrics independently.
+    /// let registry = Arc::new(RwLock::new(Registry::default()));
+    /// // Spawn an OpenMetrics HTTP server backed by the registry.
+    /// let addr = "0.0.0.0:9100".parse().unwrap();
+    /// let metrics_server = iroh_metrics::service::MetricsServer::spawn(addr, registry.clone())
+    ///     .await
+    ///     .std_context("spawn metrics server")?;
+    ///
+    /// // Spawn an endpoint and add the metrics to the registry.
+    /// let endpoint = Endpoint::bind(presets::N0).await?;
+    /// registry.write().unwrap().register_all(endpoint.metrics());
+    ///
+    /// // Fetch the metrics via HTTP.
+    /// let res = reqwest::get("http://localhost:9100/metrics")
+    ///     .await
+    ///     .std_context("get")?
+    ///     .text()
+    ///     .await
+    ///     .std_context("text")?;
+    ///
+    /// assert!(res.contains(r#"TYPE socket_recv_datagrams counter"#));
+    /// assert!(res.contains(r#"socket_recv_datagrams_total 0"#));
+    /// </code>
+    /// </remarks>
+    public unsafe global::AWIroh.Metrics.EndpointMetrics Metrics()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Endpoint_metrics(Ptr);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Metrics.EndpointMetrics(__r);
+    }
+
+    /// <summary>
+    /// Returns addressing information about a recently used remote endpoint.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The returned <see cref="AWIroh.Endpoint.RemoteInfo"/> contains a list of all transport addresses for the remote that we know about. This is a snapshot in time and not a watcher.
+    /// </para>
+    /// <para>
+    /// Returns <c>None</c> if the endpoint doesn't have information about the remote or if the endpoint is closed. When remote endpoints are no longer used, our endpoint will keep information around for a little while, and then drop it. Afterwards, this will return <c>None</c>.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.RemoteInfo?> RemoteInfo(global::AWIroh.PublicKey @endpoint_id, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.RemoteInfo?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.iroh_endpoint_RemoteInfo**)__r;
+            return (__v == null ? null : global::AWIroh.Endpoint.RemoteInfo.Take(ref __v));
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_Endpoint_remote_info(Ptr, @endpoint_id.inner, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Notifies the system of potential network changes.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// On many systems iroh is able to detect network changes by itself, however some systems like android do not expose this functionality to native code. Android does however provide this functionality to Java code.  This function allows for notifying iroh of any potential network changes like this.
+    /// </para>
+    /// <para>
+    /// Even when the network did not change, or iroh was already able to detect the network change itself, there is no harm in calling this function.
+    /// </para>
+    /// <para>
+    /// If the endpoint is closed, this method will log a warning and ignore the request.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task NetworkChange(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<object?>(static __r =>
+        {
+            return null;
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_Endpoint_network_change(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Sets the initial user-defined data to be published in Address Lookups for this endpoint.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// If the user-defined data passed to this function is different to the previous one, the endpoint will republish its endpoint info to the configured Address Lookups.
+    /// </para>
+    /// <para>
+    /// See also <c>Builder.UserDataForAddressLookup</c> for setting an initial value when building the endpoint.
+    /// </para>
+    /// <para>
+    /// If the endpoint is closed, this method will log a warning and ignore the request.
+    /// </para>
+    /// </remarks>
+    public unsafe void SetUserDataForAddressLookup(global::AWIroh.EndpointInfo.UserData? @user_data)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Endpoint_set_user_data_for_address_lookup(Ptr, (@user_data == null ? null : __a.Keep(@user_data).Ptr));
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Closes the QUIC endpoint and the socket.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This will close any remaining open <see cref="AWIroh.Endpoint.Connection"/>s with an error code of <c>0</c> and an empty reason.  Though it is best practice to close those explicitly before with a custom error code and reason.
+    /// </para>
+    /// <para>
+    /// It will then make a best effort to wait for all close notifications to be acknowledged by the peers, re-transmitting them if needed. This ensures the peers are aware of the closed connections instead of having to wait for a timeout on the connection. Once all connections are closed or timed out, the future finishes.
+    /// </para>
+    /// <para>
+    /// The maximum time-out that this future will wait for depends on QUIC transport configurations of non-drained connections at the time of calling, and their current estimates of round trip time. With default parameters and a conservative estimate of round trip time, this call's future should take 3 seconds to resolve in cases of bad connectivity or failed connections. In the usual case, this call's future should return much more quickly.
+    /// </para>
+    /// <para>
+    /// It is highly recommended you *do* wait for this close call to finish, if possible. Not doing so will make connections that were still open while closing the endpoint time out on the remote end. Thus remote ends will assume connections to have failed even if all application data was transmitted successfully.
+    /// </para>
+    /// <para>
+    /// Note: Someone used to closing TCP sockets might wonder why it is necessary to wait for timeouts when closing QUIC endpoints, while they don't have to do this for TCP sockets. This is due to QUIC and its acknowledgments being implemented in user-land, while TCP sockets usually get closed and drained by the operating system in the kernel during the "Time-Wait" period of the TCP socket.
+    /// </para>
+    /// <para>
+    /// Be aware however that the underlying UDP sockets are only closed once all clones of the respective <see cref="AWIroh.Endpoint.Endpoint"/> are dropped.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task Close(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<object?>(static __r =>
+        {
+            return null;
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_endpoint_Endpoint_close(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Check if this endpoint is still alive, or already closed.
+    /// </summary>
+    public unsafe bool IsClosed()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Endpoint_is_closed(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Returns a future that resolves once the endpoint closes.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The returned future does not contain a clone or reference to the <see cref="AWIroh.Endpoint.Endpoint"/>, so keeping the returned future alive does not prevent the endpoint from being dropped.
+    /// </para>
+    /// <para>
+    /// To run a task and stop it once the endpoint closes, you can use <c>EndpointClosed.RunUntil</c>:
+    /// </para>
+    /// <code>
+    /// let endpoint = Endpoint::bind(presets::N0).await?;
+    /// tokio::spawn(endpoint.closed().run_until(async move {
+    ///     // the future will be aborted once the endpoint closes.
+    /// }));
+    /// </code>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.EndpointClosed Closed()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Endpoint_closed(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.EndpointClosed.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Create a <see cref="AWIroh.Endpoint.ServerConfigBuilder"/> for this endpoint that includes the given alpns.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Use the <see cref="AWIroh.Endpoint.ServerConfigBuilder"/> to customize the <see cref="AWIroh.Endpoint.ServerConfig"/> connection configuration for a connection accepted using the <c>Incoming.AcceptWith</c> method.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.ServerConfigBuilder CreateServerConfigBuilder(byte[][] @alpns)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_alpns = IrohSys.ToSys_awiroh_Vec_awiroh_Vec_byte(@alpns, __a);
+        var __r = IrohSys.iroh_endpoint_Endpoint_create_server_config_builder(Ptr, &__a_alpns);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ServerConfigBuilder.Take(ref __r);
+    }
+
 }
 
