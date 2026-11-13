@@ -6803,5 +6803,941 @@ public sealed unsafe partial class Builder : global::System.IDisposable
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Creates a new <see cref="AWIroh.Endpoint.Builder"/> using the given <c>Preset</c>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// See <c>presets</c> for more.
+    /// </para>
+    /// </remarks>
+    public static unsafe global::AWIroh.Endpoint.Builder New(global::AWIroh.Endpoint.Presets.Empty @preset)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_new_Empty();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Creates a new <see cref="AWIroh.Endpoint.Builder"/> using the given <c>Preset</c>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// See <c>presets</c> for more.
+    /// </para>
+    /// </remarks>
+    public static unsafe global::AWIroh.Endpoint.Builder New(global::AWIroh.Endpoint.Presets.Minimal @preset)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_new_Minimal();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Creates a new <see cref="AWIroh.Endpoint.Builder"/> using the given <c>Preset</c>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// See <c>presets</c> for more.
+    /// </para>
+    /// </remarks>
+    public static unsafe global::AWIroh.Endpoint.Builder New(global::AWIroh.Endpoint.Presets.N0 @preset)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_new_N0();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Creates a new <see cref="AWIroh.Endpoint.Builder"/> using the given <c>Preset</c>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// See <c>presets</c> for more.
+    /// </para>
+    /// </remarks>
+    public static unsafe global::AWIroh.Endpoint.Builder New(global::AWIroh.Endpoint.Presets.N0DisableRelay @preset)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_new_N0DisableRelay();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Creates a new <see cref="AWIroh.Endpoint.Builder"/> using the given <c>Preset</c>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// See <c>presets</c> for more.
+    /// </para>
+    /// </remarks>
+    public static unsafe global::AWIroh.Endpoint.Builder New(global::AWIroh.Endpoint.Presets.PresetAdapter @preset)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_preset = @preset.ToSys();
+        var __r = IrohSys.iroh_endpoint_Builder_new_PresetAdapter(&__a_preset);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Applies the given <c>Preset</c>.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.Builder Preset(global::AWIroh.Endpoint.Presets.Empty @preset)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_preset_Empty(Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Applies the given <c>Preset</c>.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.Builder Preset(global::AWIroh.Endpoint.Presets.Minimal @preset)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_preset_Minimal(Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Applies the given <c>Preset</c>.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.Builder Preset(global::AWIroh.Endpoint.Presets.N0 @preset)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_preset_N0(Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Applies the given <c>Preset</c>.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.Builder Preset(global::AWIroh.Endpoint.Presets.N0DisableRelay @preset)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_preset_N0DisableRelay(Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Applies the given <c>Preset</c>.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.Builder Preset(global::AWIroh.Endpoint.Presets.PresetAdapter @preset)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_preset = @preset.ToSys();
+        var __r = IrohSys.iroh_endpoint_Builder_preset_PresetAdapter(Release(), &__a_preset);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Creates an empty builder with no address lookup services, and <c>RelayMode.Disabled</c>.
+    /// </summary>
+    public static unsafe global::AWIroh.Endpoint.Builder Empty()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_empty();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Binds the endpoint.
+    /// </summary>
+    public unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.Endpoint> Bind(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.Endpoint>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_iroh_endpoint_Endpoint_ptr_iroh_endpoint_BindError*)__r;
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_Endpoint_ptr_iroh_endpoint_BindError(ref __v);
+        }, cancellationToken);
+        __op.Start(IrohSys.iroh_endpoint_Builder_bind(Release(), &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Binds an IP socket at the provided socket address.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This is an advanced API to tightly control the sockets used by the endpoint. Most uses do not need to explicitly bind sockets.
+    /// </para>
+    /// <para>
+    /// <b>Warning</b>
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>The builder always comes pre-configured with an IPv4 socket to be bound on the *unspecified* address: <c>0.0.0.0</c>. This is the equivalent of using <c>INADDR_ANY</c> special bind address and results in a socket listening on *all* interfaces available.</description></item>
+    /// </list>
+    /// <list type="bullet">
+    /// <item><description>Likewise the builder always comes pre-configured with an IPv6 socket to be bound on the *unspecified* address: <c>[::]</c>. This bind is allowed to fail however.</description></item>
+    /// </list>
+    /// <list type="bullet">
+    /// <item><description>Adding a bind address removes the pre-configured unspecified bind address for this address family. Use <c>BindAddrWithOpts</c> to bind additional addresses without replacing the default bind address.</description></item>
+    /// </list>
+    /// <list type="bullet">
+    /// <item><description>This should be called at most once for each address family: once for IPv4 and/or once for IPv6. Calling it multiple times for the same address family will result in undefined routing behaviour. To bind multiple sockets of the same address family, use <c>BindAddrWithOpts</c>.</description></item>
+    /// </list>
+    /// <para>
+    /// <b>Description</b>
+    /// </para>
+    /// <para>
+    /// Requests a socket to be bound on a specific address, with an implied netmask of <c>/0</c>. This allows restricting binding to only one network interface for a given address family.
+    /// </para>
+    /// <para>
+    /// If the port specified is already in use, binding the endpoint will fail. Using port <c>0</c> in the socket address assigns a random free port.
+    /// </para>
+    /// <para>
+    /// <b>Example</b>
+    /// </para>
+    /// <code>
+    /// let endpoint = Endpoint::builder(presets::N0)
+    ///     .clear_ip_transports()
+    ///     .bind_addr("127.0.0.1:0")?
+    ///     .bind_addr("[::1]:0")?
+    ///     .bind()
+    ///     .await?;
+    /// </code>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder BindAddr(global::System.Net.IPEndPoint @addr)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_bind_addr(Release(), IrohSys.FromIPEndPoint(@addr));
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_Builder_ptr_iroh_endpoint_InvalidSocketAddr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_endpoint_Builder_ptr_iroh_endpoint_InvalidSocketAddr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Binds an IP socket at the provided socket address.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This is an advanced API to tightly control the sockets used by the endpoint. Most uses do not need to explicitly bind sockets.
+    /// </para>
+    /// <para>
+    /// <b>Warning</b>
+    /// </para>
+    /// <list type="bullet">
+    /// <item><description>The builder always comes pre-configured with an IPv4 socket to be bound on the *unspecified* address: <c>0.0.0.0</c>. This is the equivalent of using <c>INADDR_ANY</c> special bind address and results in a socket listening on *all* interfaces available.</description></item>
+    /// </list>
+    /// <list type="bullet">
+    /// <item><description>Likewise the builder always comes pre-configured with an IPv6 socket to be bound on the *unspecified* address: <c>[::]</c>. This bind is allowed to fail however.</description></item>
+    /// </list>
+    /// <para>
+    /// <b>Description</b>
+    /// </para>
+    /// <para>
+    /// Requests a socket to be bound on a specific address. This allows restricting binding to only one network interface for a given address family.
+    /// </para>
+    /// <para>
+    /// <c>BindOpts.SetPrefixLen</c> **should** be used to configure the netmask of the network interface. This allows outgoing datagrams that start a new network flow to be sent over the socket which is attached to the subnet of the destination address. If multiple sockets are bound the standard routing-table semantics are used: the socket attached to the subnet with the longest prefix matching the destination is used. Practically this means the smallest subnets are at the top of the routing table, and the first subnet containing the destination address is chosen.
+    /// </para>
+    /// <para>
+    /// If no socket is bound to a subnet that contains the destination address, the notion of "default route" is used. At most one socket per address family may be marked as the default route using <c>BindOpts.SetIsDefaultRoute</c>, and this will be used for destinations not contained by the subnets of the bound sockets. This network is expected to have a default gateway configured. A socket with a prefix length of <c>/0</c> will be set as a "default route" implicitly, unless <c>BindOpts.SetIsDefaultRoute</c> is set to <c>false</c> explicitly.
+    /// </para>
+    /// <para>
+    /// Be aware that using a subnet with a prefix length of <c>/0</c> will always contain all destination addresses. It is valid to configure this, but no more than one such socket should be bound or the routing will be non-deterministic.
+    /// </para>
+    /// <para>
+    /// To use a subnet with a non-zero prefix length as the default route in addition to being routed when its prefix matches, use <c>BindOpts.SetIsDefaultRoute</c>. Subnets with a prefix length of zero are always marked as default routes.
+    /// </para>
+    /// <para>
+    /// Finally note that most outgoing datagrams are part of an existing network flow. That is, they are in response to an incoming datagram. In this case the outgoing datagram will be sent over the same socket as the incoming datagram was received on, and the routing with the prefix length and default route as described above does not apply.
+    /// </para>
+    /// <para>
+    /// Using port <c>0</c> in the socket address assigns a random free port.
+    /// </para>
+    /// <para>
+    /// If the port specified is already in use, binding the endpoint will fail, unless <c>BindOpts.SetIsRequired</c> is set to <c>false</c>
+    /// </para>
+    /// <para>
+    /// <b>Example</b>
+    /// </para>
+    /// <code>
+    /// let endpoint = Endpoint::builder(presets::N0)
+    ///     .clear_ip_transports()
+    ///     .bind_addr_with_opts("127.0.0.1:0", BindOpts::default().set_prefix_len(24))?
+    ///     .bind_addr_with_opts("[::1]:0", BindOpts::default().set_prefix_len(48))?
+    ///     .bind()
+    ///     .await?;
+    /// </code>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder BindAddrWithOpts(global::System.Net.IPEndPoint @addr, global::AWIroh.Endpoint.BindOpts @opts)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_bind_addr_with_opts(Release(), IrohSys.FromIPEndPoint(@addr), @opts.Release());
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_Builder_ptr_iroh_endpoint_InvalidSocketAddr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_endpoint_Builder_ptr_iroh_endpoint_InvalidSocketAddr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Removes all IP based transports.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.Builder ClearIpTransports()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_clear_ip_transports(Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Removes all relay based transports.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.Builder ClearRelayTransports()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_clear_relay_transports(Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Sets a secret key to authenticate with other peers.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This secret key's public key will be the <see cref="AWIroh.PublicKey"/> of this endpoint and thus also its <c>EndpointId</c>
+    /// </para>
+    /// <para>
+    /// If not set, a new secret key will be generated.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder SecretKey(global::AWIroh.SecretKey @secret_key)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_secret_key(Release(), @secret_key.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Sets the <see href="https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation">ALPN</see> protocols that this endpoint will accept on incoming connections.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Not setting this will still allow creating connections, but to accept incoming connections at least one <see href="https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation">ALPN</see> must be set.
+    /// </para>
+    /// <para>
+    /// Ordering matters for protocol negotiation. When an incoming connection offers multiple ALPNs, the first matching ALPN will be chosen. This means that <c>alpns</c> should be ordered such that the preferred protocols come first.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder Alpns(byte[][] @alpn_protocols)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_alpn_protocols = IrohSys.ToSys_awiroh_Vec_awiroh_Vec_byte(@alpn_protocols, __a);
+        var __r = IrohSys.iroh_endpoint_Builder_alpns(Release(), &__a_alpn_protocols);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Sets the relay servers to assist in establishing connectivity.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Relay servers are used to establish initial connection with another iroh endpoint. They also perform various functions related to hole punching, see the crate docs for more details.
+    /// </para>
+    /// <para>
+    /// By default the <see href="https://n0.computer">number 0</see> relay servers are used, see <c>RelayMode.Default</c>.
+    /// </para>
+    /// <para>
+    /// When using <c>RelayMode.Custom</c>, the provided <c>relay_map</c> must contain at least one configured relay endpoint.  If an invalid RelayMap is provided <c>bind</c> will result in an error.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder RelayMode(global::AWIroh.Endpoint.RelayMode @relay_mode)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_relay_mode = @relay_mode.ToSys(__a);
+        var __r = IrohSys.iroh_endpoint_Builder_relay_mode(Release(), &__a_relay_mode);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Sets the minimum relay protocol version allowed during negotiation.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Defaults to <c>RelayProtocolVersion::OLDEST</c>. Older protocol versions may have weaker security or fewer features: before <c>RelayProtocolVersion::V3</c>, for example, a malicious relay this endpoint connects to can replay its handshake signature to another relay and disconnect it there.
+    /// </para>
+    /// <para>
+    /// Raising the minimum prevents connecting to relays that do not support it (v3 requires iroh-relay 1.6.0 or later with relay URLs configured), including the home relays of remote endpoints this endpoint dials. <c>RelayStatus.IsProtocolIncompatible</c> reports home relays that support none of the versions this endpoint offers.
+    /// </para>
+    /// <code>
+    /// use iroh::{Endpoint, RelayProtocolVersion, endpoint::presets};
+    ///
+    /// let builder =
+    ///     Endpoint::builder(presets::N0).min_relay_protocol_version(RelayProtocolVersion::V3);
+    /// </code>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder MinRelayProtocolVersion(global::AWIroh.RelayProtocolVersion @version)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_min_relay_protocol_version(Release(), (IrohSys.iroh_RelayProtocolVersion)@version);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Removes all Address Lookup services from the builder.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// If no Address Lookup is set, connecting to an endpoint without providing its direct addresses or relay URLs will fail.
+    /// </para>
+    /// <para>
+    /// See the documentation of the <c>AddressLookup</c> trait for details.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder ClearAddressLookup()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_clear_address_lookup(Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Adds an additional Address Lookup for this endpoint.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Once the endpoint is created the provided <c>AddressLookupBuilder.IntoAddressLookup</c> will be called. This allows Address Lookup's to finalize their configuration by e.g. using the secret key from the endpoint which can be needed to sign published information.
+    /// </para>
+    /// <para>
+    /// This method can be called multiple times and all the Address Lookup's passed in will be combined using an internal instance of the <see cref="AWIroh.AddressLookup.AddressLookupServices"/>. To clear all Address Lookup's, use <c>ClearAddressLookup</c>.
+    /// </para>
+    /// <para>
+    /// If no Address Lookup is set, connecting to an endpoint without providing its direct addresses or relay URLs will fail.
+    /// </para>
+    /// <para>
+    /// See the documentation of the <c>AddressLookup</c> trait for details.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder AddressLookup(global::AWIroh.AddressLookup.AddressLookupBuilderAdapter @address_lookup)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_address_lookup = @address_lookup.ToSys();
+        var __r = IrohSys.iroh_endpoint_Builder_address_lookup_AddressLookupBuilderAdapter(Release(), &__a_address_lookup);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Adds an additional Address Lookup for this endpoint.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Once the endpoint is created the provided <c>AddressLookupBuilder.IntoAddressLookup</c> will be called. This allows Address Lookup's to finalize their configuration by e.g. using the secret key from the endpoint which can be needed to sign published information.
+    /// </para>
+    /// <para>
+    /// This method can be called multiple times and all the Address Lookup's passed in will be combined using an internal instance of the <see cref="AWIroh.AddressLookup.AddressLookupServices"/>. To clear all Address Lookup's, use <c>ClearAddressLookup</c>.
+    /// </para>
+    /// <para>
+    /// If no Address Lookup is set, connecting to an endpoint without providing its direct addresses or relay URLs will fail.
+    /// </para>
+    /// <para>
+    /// See the documentation of the <c>AddressLookup</c> trait for details.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder AddressLookup(global::AWIroh.AddressLookup.AddressLookupAdapter @address_lookup)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_address_lookup = @address_lookup.ToSys();
+        var __r = IrohSys.iroh_endpoint_Builder_address_lookup_AddressLookupAdapter(Release(), &__a_address_lookup);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Adds an additional Address Lookup for this endpoint.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Once the endpoint is created the provided <c>AddressLookupBuilder.IntoAddressLookup</c> will be called. This allows Address Lookup's to finalize their configuration by e.g. using the secret key from the endpoint which can be needed to sign published information.
+    /// </para>
+    /// <para>
+    /// This method can be called multiple times and all the Address Lookup's passed in will be combined using an internal instance of the <see cref="AWIroh.AddressLookup.AddressLookupServices"/>. To clear all Address Lookup's, use <c>ClearAddressLookup</c>.
+    /// </para>
+    /// <para>
+    /// If no Address Lookup is set, connecting to an endpoint without providing its direct addresses or relay URLs will fail.
+    /// </para>
+    /// <para>
+    /// See the documentation of the <c>AddressLookup</c> trait for details.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder AddressLookup(global::AWIroh.AddressLookup.Dns.DnsAddressLookup @address_lookup)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_address_lookup_DnsAddressLookup(Release(), @address_lookup.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Adds an additional Address Lookup for this endpoint.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Once the endpoint is created the provided <c>AddressLookupBuilder.IntoAddressLookup</c> will be called. This allows Address Lookup's to finalize their configuration by e.g. using the secret key from the endpoint which can be needed to sign published information.
+    /// </para>
+    /// <para>
+    /// This method can be called multiple times and all the Address Lookup's passed in will be combined using an internal instance of the <see cref="AWIroh.AddressLookup.AddressLookupServices"/>. To clear all Address Lookup's, use <c>ClearAddressLookup</c>.
+    /// </para>
+    /// <para>
+    /// If no Address Lookup is set, connecting to an endpoint without providing its direct addresses or relay URLs will fail.
+    /// </para>
+    /// <para>
+    /// See the documentation of the <c>AddressLookup</c> trait for details.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder AddressLookup(global::AWIroh.AddressLookup.Dns.DnsAddressLookupBuilder @address_lookup)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_address_lookup_DnsAddressLookupBuilder(Release(), @address_lookup.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Adds an additional Address Lookup for this endpoint.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Once the endpoint is created the provided <c>AddressLookupBuilder.IntoAddressLookup</c> will be called. This allows Address Lookup's to finalize their configuration by e.g. using the secret key from the endpoint which can be needed to sign published information.
+    /// </para>
+    /// <para>
+    /// This method can be called multiple times and all the Address Lookup's passed in will be combined using an internal instance of the <see cref="AWIroh.AddressLookup.AddressLookupServices"/>. To clear all Address Lookup's, use <c>ClearAddressLookup</c>.
+    /// </para>
+    /// <para>
+    /// If no Address Lookup is set, connecting to an endpoint without providing its direct addresses or relay URLs will fail.
+    /// </para>
+    /// <para>
+    /// See the documentation of the <c>AddressLookup</c> trait for details.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder AddressLookup(global::AWIroh.AddressLookup.Memory.MemoryLookup @address_lookup)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_address_lookup_MemoryLookup(Release(), @address_lookup.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Adds an additional Address Lookup for this endpoint.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Once the endpoint is created the provided <c>AddressLookupBuilder.IntoAddressLookup</c> will be called. This allows Address Lookup's to finalize their configuration by e.g. using the secret key from the endpoint which can be needed to sign published information.
+    /// </para>
+    /// <para>
+    /// This method can be called multiple times and all the Address Lookup's passed in will be combined using an internal instance of the <see cref="AWIroh.AddressLookup.AddressLookupServices"/>. To clear all Address Lookup's, use <c>ClearAddressLookup</c>.
+    /// </para>
+    /// <para>
+    /// If no Address Lookup is set, connecting to an endpoint without providing its direct addresses or relay URLs will fail.
+    /// </para>
+    /// <para>
+    /// See the documentation of the <c>AddressLookup</c> trait for details.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder AddressLookup(global::AWIroh.AddressLookup.Pkarr.PkarrPublisherBuilder @address_lookup)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_address_lookup_PkarrPublisherBuilder(Release(), @address_lookup.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Adds an additional Address Lookup for this endpoint.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Once the endpoint is created the provided <c>AddressLookupBuilder.IntoAddressLookup</c> will be called. This allows Address Lookup's to finalize their configuration by e.g. using the secret key from the endpoint which can be needed to sign published information.
+    /// </para>
+    /// <para>
+    /// This method can be called multiple times and all the Address Lookup's passed in will be combined using an internal instance of the <see cref="AWIroh.AddressLookup.AddressLookupServices"/>. To clear all Address Lookup's, use <c>ClearAddressLookup</c>.
+    /// </para>
+    /// <para>
+    /// If no Address Lookup is set, connecting to an endpoint without providing its direct addresses or relay URLs will fail.
+    /// </para>
+    /// <para>
+    /// See the documentation of the <c>AddressLookup</c> trait for details.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder AddressLookup(global::AWIroh.AddressLookup.Pkarr.PkarrPublisher @address_lookup)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_address_lookup_PkarrPublisher(Release(), @address_lookup.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Adds an additional Address Lookup for this endpoint.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Once the endpoint is created the provided <c>AddressLookupBuilder.IntoAddressLookup</c> will be called. This allows Address Lookup's to finalize their configuration by e.g. using the secret key from the endpoint which can be needed to sign published information.
+    /// </para>
+    /// <para>
+    /// This method can be called multiple times and all the Address Lookup's passed in will be combined using an internal instance of the <see cref="AWIroh.AddressLookup.AddressLookupServices"/>. To clear all Address Lookup's, use <c>ClearAddressLookup</c>.
+    /// </para>
+    /// <para>
+    /// If no Address Lookup is set, connecting to an endpoint without providing its direct addresses or relay URLs will fail.
+    /// </para>
+    /// <para>
+    /// See the documentation of the <c>AddressLookup</c> trait for details.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder AddressLookup(global::AWIroh.AddressLookup.Pkarr.PkarrResolverBuilder @address_lookup)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_address_lookup_PkarrResolverBuilder(Release(), @address_lookup.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Adds an additional Address Lookup for this endpoint.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Once the endpoint is created the provided <c>AddressLookupBuilder.IntoAddressLookup</c> will be called. This allows Address Lookup's to finalize their configuration by e.g. using the secret key from the endpoint which can be needed to sign published information.
+    /// </para>
+    /// <para>
+    /// This method can be called multiple times and all the Address Lookup's passed in will be combined using an internal instance of the <see cref="AWIroh.AddressLookup.AddressLookupServices"/>. To clear all Address Lookup's, use <c>ClearAddressLookup</c>.
+    /// </para>
+    /// <para>
+    /// If no Address Lookup is set, connecting to an endpoint without providing its direct addresses or relay URLs will fail.
+    /// </para>
+    /// <para>
+    /// See the documentation of the <c>AddressLookup</c> trait for details.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder AddressLookup(global::AWIroh.AddressLookup.Pkarr.PkarrResolver @address_lookup)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_address_lookup_PkarrResolver(Release(), @address_lookup.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Sets the address filter applied to all address data before publishing.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This filter is applied once, at the <see cref="AWIroh.AddressLookup.AddressLookupServices"/> level, before distributing data to any individual address lookup service. This ensures consistent filtering regardless of how the services are configured.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder AddrFilter(global::AWIroh.EndpointInfo.AddrFilter @filter)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_addr_filter(Release(), @filter.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Clears the address filter, allowing all addresses to be published.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This removes any filter previously set via <c>AddrFilter</c>, including filters set by presets.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder ClearAddrFilter()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_clear_addr_filter(Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Sets the initial user-defined data to be published in Address Lookup's for this node.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// When using Address Lookup's, this string of <see cref="AWIroh.EndpointInfo.UserData"/> will be published together with the endpoint's addresses and relay URL. When other endpoints discover this endpoint, they retrieve the <see cref="AWIroh.EndpointInfo.UserData"/> in addition to the addressing info.
+    /// </para>
+    /// <para>
+    /// Iroh itself does not interpret the user-defined data in any way, it is purely left for applications to parse and use.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder UserDataForAddressLookup(global::AWIroh.EndpointInfo.UserData @user_data)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_user_data_for_address_lookup(Release(), @user_data.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Adds an external address on which this endpoint is directly reachable.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This address will be advertised to peers together with any discovered external addresses and will be used in NAT traversal and to establish direct connections.
+    /// </para>
+    /// <para>
+    /// Can be called multiple times. See also <c>Endpoint.AddExternalAddr</c> for adding addresses at runtime.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder ExternalAddr(global::System.Net.IPEndPoint @addr)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_external_addr(Release(), IrohSys.FromIPEndPoint(@addr));
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Sets a custom <see cref="AWIroh.Endpoint.QuicTransportConfig"/> for this endpoint.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The transport config contains parameters governing the QUIC state machine.
+    /// </para>
+    /// <para>
+    /// If unset, the default config is used. Default values should be suitable for most internet applications. Applications protocols which forbid remotely-initiated streams should set <c>max_concurrent_bidi_streams</c> and <c>max_concurrent_uni_streams</c> to zero.
+    /// </para>
+    /// <para>
+    /// Please be aware that changing some settings may have adverse effects on establishing and maintaining direct connections.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder TransportConfig(global::AWIroh.Endpoint.QuicTransportConfig @transport_config)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_transport_config(Release(), @transport_config.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Optionally sets a custom DNS resolver to use for this endpoint.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The DNS resolver is used to resolve relay hostnames, and endpoint addresses if <see cref="AWIroh.AddressLookup.Dns.DnsAddressLookup"/> is configured.
+    /// </para>
+    /// <para>
+    /// By default, a new DNS resolver is created which is configured to use the host system's DNS configuration. You can pass a custom instance of <see cref="AWIroh.Dns.DnsResolver"/> here to use a differently configured DNS resolver for this endpoint, or to share a <see cref="AWIroh.Dns.DnsResolver"/> between multiple endpoints.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder DnsResolver(global::AWIroh.Dns.DnsResolver @dns_resolver)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_dns_resolver(Release(), @dns_resolver.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Sets an explicit proxy url to proxy all HTTP(S) traffic through.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.Builder ProxyUrl(string @url)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_url = __a.String(@url);
+        var __r = IrohSys.iroh_endpoint_Builder_proxy_url(Release(), &__a_url);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Sets the proxy url from the environment, in this order:
+    /// </summary>
+    /// <remarks>
+    /// <list type="bullet">
+    /// <item><description><c>HTTP_PROXY</c></description></item>
+    /// <item><description><c>http_proxy</c></description></item>
+    /// <item><description><c>HTTPS_PROXY</c></description></item>
+    /// <item><description><c>https_proxy</c></description></item>
+    /// </list>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder ProxyFromEnv()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_proxy_from_env(Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Sets the trusted CA root certificates for non-iroh TLS connections.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// These Certificate Authority roots are used as trust anchors for verifying the validity of TLS certificates presented by external services, such as iroh relays, pkarr servers, or DNS-over-HTTPS resolvers. They don't need to be trusted for the integrity or authenticity of native iroh connections, which rely on iroh's own cryptographic authentication mechanisms.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder CaTlsConfig(global::AWIroh.Tls.CaTlsConfig @ca_tls_config)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_ca_tls_config(Release(), @ca_tls_config.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Renamed to <c>Builder.CaTlsConfig</c>.
+    /// </summary>
+    [global::System.Obsolete("Renamed to `ca_tls_config`")]
+    public unsafe global::AWIroh.Endpoint.Builder CaRootsConfig(global::AWIroh.Tls.CaTlsConfig @ca_roots_config)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_ca_roots_config(Release(), @ca_roots_config.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Enables saving the TLS pre-master key for connections.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This key should normally remain secret but can be useful to debug networking issues by decrypting captured traffic.
+    /// </para>
+    /// <para>
+    /// If *keylog* is <c>true</c> then setting the <c>SSLKEYLOGFILE</c> environment variable to a filename will result in this file being used to log the TLS pre-master keys.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder Keylog(bool @keylog)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_keylog(Release(), @keylog);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Set the maximum number of TLS tickets to cache.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Set this to a larger value if you want to do 0rtt connections to a large number of clients.
+    /// </para>
+    /// <para>
+    /// The default is 256, taking about 150 KiB in memory.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder MaxTlsTickets(nuint @n)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_max_tls_tickets(Release(), @n);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Install hooks onto the endpoint.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Endpoint hooks intercept the connection establishment process of an <see cref="AWIroh.Endpoint.Endpoint"/>.
+    /// </para>
+    /// <para>
+    /// You can install multiple <c>EndpointHooks</c> by calling this function multiple times. Order matters: hooks are invoked in the order they were installed onto the endpoint builder. Once a hook returns reject, further processing is aborted and other hooks won't be invoked.
+    /// </para>
+    /// <para>
+    /// See <c>EndpointHooks</c> for details on the possible interception points in the connection lifecycle.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder Hooks(global::AWIroh.Endpoint.EndpointHooksAdapter @hooks)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_hooks = @hooks.ToSys();
+        var __r = IrohSys.iroh_endpoint_Builder_hooks_EndpointHooksAdapter(Release(), &__a_hooks);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Configures the net report.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The net report component is responsible for figuring out if and how the endpoint is connected to the internet. It does this by doing various probes to the configured relay servers to get public addresses, NAT behaviour, and relay latencies. In addition it tries to detect captive portals.
+    /// </para>
+    /// <para>
+    /// Some non-essential features of the net report component can be disabled via this configuration.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Builder NetReportConfig(global::AWIroh.Endpoint.NetReportConfig @config)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Builder_net_report_config(Release(), @config.inner);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// Controls an iroh endpoint, establishing connections with other endpoints.
+/// </summary>
+/// <remarks>
+/// <para>
+/// This is the main API interface to create connections to, and accept connections from other iroh endpoints.  The connections are peer-to-peer and encrypted, a Relay server is used to make the connections reliable.  See the [crate docs] for a more detailed overview of iroh.
+/// </para>
+/// <para>
+/// It is recommended to only create a single instance per application.  This ensures all the connections made share the same peer-to-peer connections to other iroh endpoints, while still remaining independent connections.  This will result in more optimal network behaviour.
+/// </para>
+/// <para>
+/// The endpoint is created using the <see cref="AWIroh.Endpoint.Builder"/>, which can be created using <c>Endpoint.Builder</c>.
+/// </para>
+/// <para>
+/// Once an endpoint exists, new connections are typically created using the <c>Endpoint.Connect</c> and <c>Endpoint.Accept</c> methods.  Once established, the <see cref="AWIroh.Endpoint.Connection"/> gives access to most <see href="https://quicwg.org">QUIC</see> features.  Individual streams to send data to the peer are created using the <c>Connection.OpenBi</c>, <c>Connection.AcceptBi</c>, <c>Connection.OpenUni</c> and <c>Connection.AcceptUni</c> functions.
+/// </para>
+/// <para>
+/// Note that due to the light-weight properties of streams a stream will only be accepted once the initiating peer has sent some data on it.
+/// </para>
+/// <para>
+/// <b>Usage on Android</b>
+/// </para>
+/// <para>
+/// The endpoint's default <see cref="AWIroh.Dns.DnsResolver"/> reads the system DNS configuration through JNI, which needs a JVM context published to <see href="https://docs.rs/ndk-context">ndk_context</see>. Apps should initialize that context before constructing the endpoint. See <see href="https://docs.rs/iroh-dns/latest/iroh_dns/fn.install_android_jni_context.html">iroh_dns::install_android_jni_context</see> for details (the function is also exported as <c>iroh::dns::install_android_jni_context</c>).
+/// </para>
+/// <para>
+/// If no JNI context is installed, iroh relies on panic unwinding to detect the error, and will then use the fallback nameservers instead, subject to the resolver's <see cref="AWIroh.Dns.FallbackMode"/>. Note that if your compilation profile sets <c>panic = "abort"</c>, this can't work, and thus your app will panic if using a default <c>DnsResolver</c> without first initializing the JNI context.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class Endpoint : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
 }
 
