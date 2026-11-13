@@ -8656,5 +8656,188 @@ public sealed unsafe partial class Endpoint : global::System.IDisposable
         return global::AWIroh.Endpoint.ServerConfigBuilder.Take(ref __r);
     }
 
+    public unsafe global::AWIroh.Endpoint.Endpoint Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Endpoint_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Endpoint.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// Options for the <c>Endpoint.ConnectWithOpts</c> function.
+/// </summary>
+public sealed unsafe partial class ConnectOptions : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal ConnectOptions(IrohSys.iroh_endpoint_ConnectOptions* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~ConnectOptions()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_ConnectOptions_free((IrohSys.iroh_endpoint_ConnectOptions*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_ConnectOptions* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(ConnectOptions));
+            return (IrohSys.iroh_endpoint_ConnectOptions*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_ConnectOptions* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This ConnectOptions is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(ConnectOptions));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_ConnectOptions*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.ConnectOptions Take(ref IrohSys.iroh_endpoint_ConnectOptions* p)
+    {
+        var r = new global::AWIroh.Endpoint.ConnectOptions(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.ConnectOptions Borrow(IrohSys.iroh_endpoint_ConnectOptions* p)
+    {
+        var r = new global::AWIroh.Endpoint.ConnectOptions(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Initializes new connection options.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// By default, the connection will use the same options as <c>Endpoint.Connect</c>, e.g. a default <see cref="AWIroh.Endpoint.QuicTransportConfig"/>.
+    /// </para>
+    /// </remarks>
+    public static unsafe global::AWIroh.Endpoint.ConnectOptions New()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ConnectOptions_new();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ConnectOptions.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Sets the QUIC transport config options for this connection.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.ConnectOptions WithTransportConfig(global::AWIroh.Endpoint.QuicTransportConfig @transport_config)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ConnectOptions_with_transport_config(Release(), @transport_config.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ConnectOptions.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Sets <see href="https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation">ALPN</see> identifiers that should be signaled as supported on connection, *in addition* to the main <see href="https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation">ALPN</see> identifier used in <c>Endpoint.ConnectWithOpts</c>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This allows connecting to servers that may only support older versions of your protocol. In this case, you would add the older <see href="https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation">ALPN</see> identifiers with this function.
+    /// </para>
+    /// <para>
+    /// You'll know the final negotiated <see href="https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation">ALPN</see> identifier once your connection was established using <c>Connection.Alpn</c>, or even slightly earlier in the handshake by using <c>Connecting.Alpn</c>. The negotiated <see href="https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation">ALPN</see> identifier may be any of the <see href="https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation">ALPN</see> identifiers in this list or the main <see href="https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation">ALPN</see> used in <c>Endpoint.ConnectWithOpts</c>.
+    /// </para>
+    /// <para>
+    /// The <see href="https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation">ALPN</see> identifier order on the connect side doesn't matter, since it's the accept side that determines the protocol.
+    /// </para>
+    /// <para>
+    /// For setting the supported <see href="https://en.wikipedia.org/wiki/Application-Layer_Protocol_Negotiation">ALPN</see> identifiers on the accept side, see the endpoint builder's <c>Builder.Alpns</c> function.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.ConnectOptions WithAdditionalAlpns(byte[][] @alpns)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_alpns = IrohSys.ToSys_awiroh_Vec_awiroh_Vec_byte(@alpns, __a);
+        var __r = IrohSys.iroh_endpoint_ConnectOptions_with_additional_alpns(Release(), &__a_alpns);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ConnectOptions.Take(ref __r);
+    }
+
+    public static unsafe global::AWIroh.Endpoint.ConnectOptions Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ConnectOptions_default();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ConnectOptions.Take(ref __r);
+    }
+
+    public unsafe global::AWIroh.Endpoint.ConnectOptions Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ConnectOptions_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.ConnectOptions.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// Future returned from <c>Endpoint.Closed</c>.
+/// </summary>
+public sealed unsafe partial class EndpointClosed : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal EndpointClosed(IrohSys.iroh_endpoint_EndpointClosed* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~EndpointClosed()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_EndpointClosed_free((IrohSys.iroh_endpoint_EndpointClosed*)h);
+    }
+
 }
 
