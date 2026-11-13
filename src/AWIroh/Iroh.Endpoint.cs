@@ -8971,5 +8971,189 @@ public sealed unsafe partial class RelayStatus : global::System.IDisposable, glo
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Returns the URL of the home relay.
+    /// </summary>
+    public unsafe global::AWIroh.RelayUrl Url()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RelayStatus_url(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.RelayUrl.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Returns <c>true</c> if the endpoint is connected to the relay.
+    /// </summary>
+    public unsafe bool IsConnected()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RelayStatus_is_connected(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Returns the most recent connection error.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Returns <c>None</c> when the relay is connected, or when the endpoint has not yet observed a failed connection attempt.
+    /// </para>
+    /// <para>
+    /// The error is meant to be logged or displayed, not matched on: it is an <c>AnyError</c> wrapping a chain of private error types, none of which are covered by semver guarantees. Use <c>AuthDeniedReason</c> and <c>IsProtocolIncompatible</c> to distinguish the failures that usually call for a different reaction than retrying.
+    /// </para>
+    /// </remarks>
+    public unsafe string? LastError()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RelayStatus_last_error(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Option_awiroh_String(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Option_awiroh_String(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns the reason if the relay server denied our authentication.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Unlike most connection failures, this one will not usually resolve itself. The endpoint keeps retrying with a backoff, but it presents the same credentials every time, so unless the relay's access policy changes it will keep being denied and <c>Endpoint.Online</c> will never resolve. An application that configures a relay auth token should surface this to the user rather than wait to come online.
+    /// </para>
+    /// <para>
+    /// The returned string is the reason reported by the relay server. It is meant to be human-readable, don't attempt to match on it.
+    /// </para>
+    /// <para>
+    /// Returns <c>None</c> when the relay is connected, when no connection attempt has failed yet, or when the last failure had another cause.
+    /// </para>
+    /// <code>
+    /// use iroh::{Endpoint, Watcher, endpoint::presets};
+    /// use n0_future::StreamExt;
+    ///
+    /// let endpoint = Endpoint::builder(presets::Minimal).bind().await?;
+    /// let mut status = endpoint.home_relay_status().stream();
+    /// while let Some(relays) = status.next().await {
+    ///     for relay in relays {
+    ///         if let Some(reason) = relay.auth_denied_reason() {
+    ///             println!("{}: authentication denied ({reason})", relay.url());
+    ///         }
+    ///     }
+    /// }
+    /// </code>
+    /// </remarks>
+    public unsafe string? AuthDeniedReason()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RelayStatus_auth_denied_reason(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Option_awiroh_String(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Option_awiroh_String(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns <c>true</c> if the relay server supports none of the relay protocol versions this endpoint offers.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The endpoint offers the versions at or above <c>Builder.MinRelayProtocolVersion</c>. The relay may not support that minimum yet, or it may no longer accept the versions this endpoint supports. Like <c>AuthDeniedReason</c>, this will not usually resolve itself: the endpoint keeps retrying with a backoff, but only changing the relay or this endpoint lets it connect.
+    /// </para>
+    /// <para>
+    /// Relay servers report this since iroh-relay 1.6.0. Older relays reject such a connection with an unspecific error, which only <c>LastError</c> reports.
+    /// </para>
+    /// <para>
+    /// <c>wasm_browser</c> builds never return <c>true</c> because the browser WebSocket API hides the HTTP status. The failure surfaces instead as <c>ConnectError::Websocket</c>.
+    /// </para>
+    /// </remarks>
+    public unsafe bool IsProtocolIncompatible()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RelayStatus_is_protocol_incompatible(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public unsafe global::AWIroh.Endpoint.RelayStatus Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RelayStatus_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.RelayStatus.Take(ref __r);
+    }
+
+    public bool Equals(global::AWIroh.Endpoint.RelayStatus? other)
+    {
+        return other is not null && EqualsCore(other);
+    }
+
+    private unsafe bool EqualsCore(global::AWIroh.Endpoint.RelayStatus @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_RelayStatus_eq(Ptr, __a.Keep(@other).Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is global::AWIroh.Endpoint.RelayStatus other && Equals(other);
+    }
+
+    public static bool operator ==(global::AWIroh.Endpoint.RelayStatus? left, global::AWIroh.Endpoint.RelayStatus? right)
+    {
+        return left is null ? right is null : right is not null && left.Equals(right);
+    }
+
+    public static bool operator !=(global::AWIroh.Endpoint.RelayStatus? left, global::AWIroh.Endpoint.RelayStatus? right)
+    {
+        return !(left == right);
+    }
+
+    public override int GetHashCode()
+    {
+        return 0;
+    }
+}
+
+/// <summary>
+/// Configuration for the <c>Cubic</c> congestion controller
+/// </summary>
+public sealed unsafe partial class CubicConfig : global::System.IDisposable, global::AWIroh.Endpoint.ControllerFactory
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal CubicConfig(IrohSys.iroh_endpoint_CubicConfig* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~CubicConfig()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
 }
 
