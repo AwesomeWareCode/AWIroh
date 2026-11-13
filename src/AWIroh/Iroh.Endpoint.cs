@@ -8839,5 +8839,137 @@ public sealed unsafe partial class EndpointClosed : global::System.IDisposable
             IrohSys.iroh_endpoint_EndpointClosed_free((IrohSys.iroh_endpoint_EndpointClosed*)h);
     }
 
+    internal IrohSys.iroh_endpoint_EndpointClosed* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(EndpointClosed));
+            return (IrohSys.iroh_endpoint_EndpointClosed*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_EndpointClosed* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This EndpointClosed is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(EndpointClosed));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_EndpointClosed*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.EndpointClosed Take(ref IrohSys.iroh_endpoint_EndpointClosed* p)
+    {
+        var r = new global::AWIroh.Endpoint.EndpointClosed(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.EndpointClosed Borrow(IrohSys.iroh_endpoint_EndpointClosed* p)
+    {
+        var r = new global::AWIroh.Endpoint.EndpointClosed(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    public unsafe global::System.Threading.Tasks.Task Await(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<object?>(static __r =>
+        {
+            return null;
+        }, cancellationToken);
+        __op.Start(IrohSys.iroh_endpoint_EndpointClosed_await(Release(), &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    public global::System.Runtime.CompilerServices.TaskAwaiter GetAwaiter()
+    {
+        return Await().GetAwaiter();
+    }
+}
+
+/// <summary>
+/// Connection status of a single home relay.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Observed via <c>Endpoint.HomeRelayStatus</c>.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class RelayStatus : global::System.IDisposable, global::System.IEquatable<global::AWIroh.Endpoint.RelayStatus>
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal RelayStatus(IrohSys.iroh_endpoint_RelayStatus* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~RelayStatus()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_RelayStatus_free((IrohSys.iroh_endpoint_RelayStatus*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_RelayStatus* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(RelayStatus));
+            return (IrohSys.iroh_endpoint_RelayStatus*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_RelayStatus* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This RelayStatus is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(RelayStatus));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_RelayStatus*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.RelayStatus Take(ref IrohSys.iroh_endpoint_RelayStatus* p)
+    {
+        var r = new global::AWIroh.Endpoint.RelayStatus(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.RelayStatus Borrow(IrohSys.iroh_endpoint_RelayStatus* p)
+    {
+        var r = new global::AWIroh.Endpoint.RelayStatus(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
 }
 
