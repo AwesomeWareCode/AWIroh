@@ -7739,5 +7739,65 @@ public sealed unsafe partial class Endpoint : global::System.IDisposable
     private nint handle;
     private bool borrowed;
 
+    internal Endpoint(IrohSys.iroh_endpoint_Endpoint* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~Endpoint()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_Endpoint_free((IrohSys.iroh_endpoint_Endpoint*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_Endpoint* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(Endpoint));
+            return (IrohSys.iroh_endpoint_Endpoint*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_Endpoint* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This Endpoint is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(Endpoint));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_Endpoint*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.Endpoint Take(ref IrohSys.iroh_endpoint_Endpoint* p)
+    {
+        var r = new global::AWIroh.Endpoint.Endpoint(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.Endpoint Borrow(IrohSys.iroh_endpoint_Endpoint* p)
+    {
+        var r = new global::AWIroh.Endpoint.Endpoint(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
 }
 
