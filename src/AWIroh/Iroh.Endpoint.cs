@@ -9155,5 +9155,184 @@ public sealed unsafe partial class CubicConfig : global::System.IDisposable, glo
         global::System.GC.SuppressFinalize(this);
     }
 
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_CubicConfig_free((IrohSys.iroh_endpoint_CubicConfig*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_CubicConfig* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(CubicConfig));
+            return (IrohSys.iroh_endpoint_CubicConfig*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_CubicConfig* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This CubicConfig is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(CubicConfig));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_CubicConfig*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.CubicConfig Take(ref IrohSys.iroh_endpoint_CubicConfig* p)
+    {
+        var r = new global::AWIroh.Endpoint.CubicConfig(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.CubicConfig Borrow(IrohSys.iroh_endpoint_CubicConfig* p)
+    {
+        var r = new global::AWIroh.Endpoint.CubicConfig(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Default limit on the amount of outstanding data in bytes.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Recommended value: <c>min(10 * max_datagram_size, max(2 * max_datagram_size, 14720))</c>
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.CubicConfig InitialWindow(ulong @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_CubicConfig_initial_window(Ptr, @value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.CubicConfig.Take(ref __r);
+    }
+
+    public unsafe global::AWIroh.Endpoint.CubicConfig Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_CubicConfig_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.CubicConfig.Take(ref __r);
+    }
+
+    public static unsafe global::AWIroh.Endpoint.CubicConfig Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_CubicConfig_default();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.CubicConfig.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Construct a fresh <c>Controller</c>
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.DynController Build(global::System.TimeSpan @now, ushort @current_mtu)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_CubicConfig_ControllerFactory_build(Ptr, IrohSys.FromTimeSpan(@now), @current_mtu);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.DynController.Take(ref __r);
+    }
+
+    global::AWIroh.Endpoint.Controller global::AWIroh.Endpoint.ControllerFactory.Build(global::System.TimeSpan @now, ushort @current_mtu) => Build(@now, @current_mtu);
+}
+
+/// <summary>
+/// The RFC8312 congestion controller, as widely used for TCP
+/// </summary>
+public sealed unsafe partial class Cubic : global::System.IDisposable, global::AWIroh.Endpoint.Controller
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal Cubic(IrohSys.iroh_endpoint_Cubic* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~Cubic()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_Cubic_free((IrohSys.iroh_endpoint_Cubic*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_Cubic* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(Cubic));
+            return (IrohSys.iroh_endpoint_Cubic*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_Cubic* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This Cubic is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(Cubic));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_Cubic*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.Cubic Take(ref IrohSys.iroh_endpoint_Cubic* p)
+    {
+        var r = new global::AWIroh.Endpoint.Cubic(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.Cubic Borrow(IrohSys.iroh_endpoint_Cubic* p)
+    {
+        var r = new global::AWIroh.Endpoint.Cubic(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Construct a state using the given <c>config</c> and current time <c>now</c>
+    /// </summary>
+    public static unsafe global::AWIroh.Endpoint.Cubic New(global::AWIroh.Endpoint.CubicConfig @config, global::System.TimeSpan @_now, ushort @current_mtu)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Cubic_new(__a.Keep(@config).Ptr, IrohSys.FromTimeSpan(@_now), @current_mtu);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Cubic.Take(ref __r);
+    }
+
 }
 
