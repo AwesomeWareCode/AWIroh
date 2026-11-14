@@ -9514,5 +9514,180 @@ public sealed unsafe partial class Cubic : global::System.IDisposable, global::A
         return __r;
     }
 
+    global::AWIroh.Endpoint.Controller global::AWIroh.Endpoint.Controller.CloneBox() => CloneBox();
+}
+
+/// <summary>
+/// Configuration for the <c>NewReno</c> congestion controller
+/// </summary>
+public sealed unsafe partial class NewRenoConfig : global::System.IDisposable, global::AWIroh.Endpoint.ControllerFactory
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal NewRenoConfig(IrohSys.iroh_endpoint_NewRenoConfig* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~NewRenoConfig()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_NewRenoConfig_free((IrohSys.iroh_endpoint_NewRenoConfig*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_NewRenoConfig* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(NewRenoConfig));
+            return (IrohSys.iroh_endpoint_NewRenoConfig*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_NewRenoConfig* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This NewRenoConfig is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(NewRenoConfig));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_NewRenoConfig*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.NewRenoConfig Take(ref IrohSys.iroh_endpoint_NewRenoConfig* p)
+    {
+        var r = new global::AWIroh.Endpoint.NewRenoConfig(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.NewRenoConfig Borrow(IrohSys.iroh_endpoint_NewRenoConfig* p)
+    {
+        var r = new global::AWIroh.Endpoint.NewRenoConfig(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Default limit on the amount of outstanding data in bytes.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Recommended value: <c>min(10 * max_datagram_size, max(2 * max_datagram_size, 14720))</c>
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.NewRenoConfig InitialWindow(ulong @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_NewRenoConfig_initial_window(Ptr, @value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.NewRenoConfig.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Reduction in congestion window when a new loss event is detected.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.NewRenoConfig LossReductionFactor(float @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_NewRenoConfig_loss_reduction_factor(Ptr, @value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.NewRenoConfig.Take(ref __r);
+    }
+
+    public unsafe global::AWIroh.Endpoint.NewRenoConfig Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_NewRenoConfig_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.NewRenoConfig.Take(ref __r);
+    }
+
+    public static unsafe global::AWIroh.Endpoint.NewRenoConfig Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_NewRenoConfig_default();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.NewRenoConfig.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Construct a fresh <c>Controller</c>
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.DynController Build(global::System.TimeSpan @now, ushort @current_mtu)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_NewRenoConfig_ControllerFactory_build(Ptr, IrohSys.FromTimeSpan(@now), @current_mtu);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.DynController.Take(ref __r);
+    }
+
+    global::AWIroh.Endpoint.Controller global::AWIroh.Endpoint.ControllerFactory.Build(global::System.TimeSpan @now, ushort @current_mtu) => Build(@now, @current_mtu);
+}
+
+/// <summary>
+/// A simple, standard congestion controller
+/// </summary>
+public sealed unsafe partial class NewReno : global::System.IDisposable, global::AWIroh.Endpoint.Controller
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal NewReno(IrohSys.iroh_endpoint_NewReno* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~NewReno()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_NewReno_free((IrohSys.iroh_endpoint_NewReno*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_NewReno* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(NewReno));
+            return (IrohSys.iroh_endpoint_NewReno*)h;
+        }
+    }
+
 }
 
