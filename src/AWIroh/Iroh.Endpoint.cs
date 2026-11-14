@@ -9689,5 +9689,47 @@ public sealed unsafe partial class NewReno : global::System.IDisposable, global:
         }
     }
 
+    internal IrohSys.iroh_endpoint_NewReno* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This NewReno is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(NewReno));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_NewReno*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.NewReno Take(ref IrohSys.iroh_endpoint_NewReno* p)
+    {
+        var r = new global::AWIroh.Endpoint.NewReno(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.NewReno Borrow(IrohSys.iroh_endpoint_NewReno* p)
+    {
+        var r = new global::AWIroh.Endpoint.NewReno(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Construct a state using the given <c>config</c> and current time <c>now</c>
+    /// </summary>
+    public static unsafe global::AWIroh.Endpoint.NewReno New(global::AWIroh.Endpoint.NewRenoConfig @config, global::System.TimeSpan @now, ushort @current_mtu)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_NewReno_new(__a.Keep(@config).Ptr, IrohSys.FromTimeSpan(@now), @current_mtu);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.NewReno.Take(ref __r);
+    }
+
 }
 
