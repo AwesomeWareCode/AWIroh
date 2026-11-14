@@ -10091,5 +10091,25 @@ public sealed unsafe partial class Bbr3 : global::System.IDisposable, global::AW
         return (IrohSys.iroh_endpoint_Bbr3*)h;
     }
 
+    internal static global::AWIroh.Endpoint.Bbr3 Take(ref IrohSys.iroh_endpoint_Bbr3* p)
+    {
+        var r = new global::AWIroh.Endpoint.Bbr3(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.Bbr3 Borrow(IrohSys.iroh_endpoint_Bbr3* p)
+    {
+        var r = new global::AWIroh.Endpoint.Bbr3(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
 }
 
