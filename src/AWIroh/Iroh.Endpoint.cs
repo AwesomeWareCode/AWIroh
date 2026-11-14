@@ -9911,5 +9911,185 @@ public sealed unsafe partial class NewReno : global::System.IDisposable, global:
         return __r;
     }
 
+    global::AWIroh.Endpoint.Controller global::AWIroh.Endpoint.Controller.CloneBox() => CloneBox();
+}
+
+/// <summary>
+/// Configuration for the <c>Bbr3</c> congestion controller Different pacing_gains can be set to modify the multiplier used to increase the sending rates. Different cwnd_gains can be set to modify the multiplier used to increase the congestion windows. All of these parameters are specific to different states of the algorithm: see <c>BbrState</c> <c>pacing_margin_percent</c> is used to set a margin when calculating the <c>pacing_rate</c> in order to not send at 100% capacity when calculating pacing.
+/// </summary>
+public sealed unsafe partial class Bbr3Config : global::System.IDisposable, global::AWIroh.Endpoint.ControllerFactory
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal Bbr3Config(IrohSys.iroh_endpoint_Bbr3Config* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~Bbr3Config()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_Bbr3Config_free((IrohSys.iroh_endpoint_Bbr3Config*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_Bbr3Config* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(Bbr3Config));
+            return (IrohSys.iroh_endpoint_Bbr3Config*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_Bbr3Config* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This Bbr3Config is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(Bbr3Config));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_Bbr3Config*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.Bbr3Config Take(ref IrohSys.iroh_endpoint_Bbr3Config* p)
+    {
+        var r = new global::AWIroh.Endpoint.Bbr3Config(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.Bbr3Config Borrow(IrohSys.iroh_endpoint_Bbr3Config* p)
+    {
+        var r = new global::AWIroh.Endpoint.Bbr3Config(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Default limit on the amount of outstanding data in bytes.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Recommended value: <c>min(10 * max_datagram_size, max(2 * max_datagram_size, 14720))</c>
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.Endpoint.Bbr3Config InitialWindow(ulong @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Bbr3Config_initial_window(Ptr, @value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Bbr3Config.Take(ref __r);
+    }
+
+    public unsafe global::AWIroh.Endpoint.Bbr3Config Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Bbr3Config_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Bbr3Config.Take(ref __r);
+    }
+
+    public static unsafe global::AWIroh.Endpoint.Bbr3Config Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Bbr3Config_default();
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Bbr3Config.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Construct a fresh <c>Controller</c>
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.DynController Build(global::System.TimeSpan @now, ushort @current_mtu)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Bbr3Config_ControllerFactory_build(Ptr, IrohSys.FromTimeSpan(@now), @current_mtu);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.DynController.Take(ref __r);
+    }
+
+    global::AWIroh.Endpoint.Controller global::AWIroh.Endpoint.ControllerFactory.Build(global::System.TimeSpan @now, ushort @current_mtu) => Build(@now, @current_mtu);
+}
+
+/// <summary>
+/// Experimental! Use at your own risk.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Aims for reduced buffer bloat and improved performance over high bandwidth-delay product networks. Based on <see href="https://www.ietf.org/archive/id/draft-ietf-ccwg-bbr-05.html"/> equivalent to a combination of BBR and C states <see href="https://www.ietf.org/archive/id/draft-ietf-ccwg-bbr-05.html#section-2.4"/> <see href="https://www.ietf.org/archive/id/draft-ietf-ccwg-bbr-05.html#section-2.1"/>
+/// </para>
+/// </remarks>
+public sealed unsafe partial class Bbr3 : global::System.IDisposable, global::AWIroh.Endpoint.Controller
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal Bbr3(IrohSys.iroh_endpoint_Bbr3* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~Bbr3()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_Bbr3_free((IrohSys.iroh_endpoint_Bbr3*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_Bbr3* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(Bbr3));
+            return (IrohSys.iroh_endpoint_Bbr3*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_Bbr3* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This Bbr3 is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(Bbr3));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_Bbr3*)h;
+    }
+
 }
 
