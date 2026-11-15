@@ -10783,5 +10783,185 @@ public unsafe partial struct FrameStats
         this.inner = inner;
     }
 
+    public ulong Acks
+    {
+        readonly get { return inner.acks; }
+        set { inner.acks = value; }
+    }
+
+    public ulong PathAcks
+    {
+        readonly get { return inner.path_acks; }
+        set { inner.path_acks = value; }
+    }
+
+    public ulong AckFrequency
+    {
+        readonly get { return inner.ack_frequency; }
+        set { inner.ack_frequency = value; }
+    }
+
+    public ulong Crypto
+    {
+        readonly get { return inner.crypto; }
+        set { inner.crypto = value; }
+    }
+
+    public ulong ConnectionClose
+    {
+        readonly get { return inner.connection_close; }
+        set { inner.connection_close = value; }
+    }
+
+    public ulong DataBlocked
+    {
+        readonly get { return inner.data_blocked; }
+        set { inner.data_blocked = value; }
+    }
+
+    public ulong Datagram
+    {
+        readonly get { return inner.datagram; }
+        set { inner.datagram = value; }
+    }
+
+    public byte HandshakeDone
+    {
+        readonly get { return inner.handshake_done; }
+        set { inner.handshake_done = value; }
+    }
+
+    public ulong ImmediateAck
+    {
+        readonly get { return inner.immediate_ack; }
+        set { inner.immediate_ack = value; }
+    }
+
+    public ulong MaxData
+    {
+        readonly get { return inner.max_data; }
+        set { inner.max_data = value; }
+    }
+
+    public ulong MaxStreamData
+    {
+        readonly get { return inner.max_stream_data; }
+        set { inner.max_stream_data = value; }
+    }
+
+    public ulong MaxStreamsBidi
+    {
+        readonly get { return inner.max_streams_bidi; }
+        set { inner.max_streams_bidi = value; }
+    }
+
+    public ulong MaxStreamsUni
+    {
+        readonly get { return inner.max_streams_uni; }
+        set { inner.max_streams_uni = value; }
+    }
+
+    public ulong NewConnectionId
+    {
+        readonly get { return inner.new_connection_id; }
+        set { inner.new_connection_id = value; }
+    }
+
+    public ulong PathNewConnectionId
+    {
+        readonly get { return inner.path_new_connection_id; }
+        set { inner.path_new_connection_id = value; }
+    }
+
+    public ulong NewToken
+    {
+        readonly get { return inner.new_token; }
+        set { inner.new_token = value; }
+    }
+
+    public ulong PathChallenge
+    {
+        readonly get { return inner.path_challenge; }
+        set { inner.path_challenge = value; }
+    }
+
+    public ulong PathResponse
+    {
+        readonly get { return inner.path_response; }
+        set { inner.path_response = value; }
+    }
+
+    public ulong Ping
+    {
+        readonly get { return inner.ping; }
+        set { inner.ping = value; }
+    }
+
+    public ulong ResetStream
+    {
+        readonly get { return inner.reset_stream; }
+        set { inner.reset_stream = value; }
+    }
+
+    public ulong RetireConnectionId
+    {
+        readonly get { return inner.retire_connection_id; }
+        set { inner.retire_connection_id = value; }
+    }
+
+    public ulong PathRetireConnectionId
+    {
+        readonly get { return inner.path_retire_connection_id; }
+        set { inner.path_retire_connection_id = value; }
+    }
+
+    public ulong StreamDataBlocked
+    {
+        readonly get { return inner.stream_data_blocked; }
+        set { inner.stream_data_blocked = value; }
+    }
+
+    public ulong StreamsBlockedBidi
+    {
+        readonly get { return inner.streams_blocked_bidi; }
+        set { inner.streams_blocked_bidi = value; }
+    }
+
+    public ulong StreamsBlockedUni
+    {
+        readonly get { return inner.streams_blocked_uni; }
+        set { inner.streams_blocked_uni = value; }
+    }
+
+    public ulong StopSending
+    {
+        readonly get { return inner.stop_sending; }
+        set { inner.stop_sending = value; }
+    }
+
+    public ulong Stream
+    {
+        readonly get { return inner.stream; }
+        set { inner.stream = value; }
+    }
+
+    public ulong ObservedAddr
+    {
+        readonly get { return inner.observed_addr; }
+        set { inner.observed_addr = value; }
+    }
+
+    public ulong PathAbandon
+    {
+        readonly get { return inner.path_abandon; }
+        set { inner.path_abandon = value; }
+    }
+
+    public ulong PathStatusAvailable
+    {
+        readonly get { return inner.path_status_available; }
+        set { inner.path_status_available = value; }
+    }
+
 }
 
