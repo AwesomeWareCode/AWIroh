@@ -10291,5 +10291,187 @@ public sealed unsafe partial class Bbr3 : global::System.IDisposable, global::AW
         return __r;
     }
 
+    global::AWIroh.Endpoint.Controller global::AWIroh.Endpoint.Controller.CloneBox() => CloneBox();
+}
+
+/// <summary>
+/// A *direct address* on which an iroh-endpoint might be contactable.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Direct addresses are UDP socket addresses on which an iroh endpoint could potentially be contacted.  These can come from various sources depending on the network topology of the iroh endpoint, see <see cref="AWIroh.Endpoint.DirectAddrType"/> for the several kinds of sources.
+/// </para>
+/// <para>
+/// This is essentially a combination of our local addresses combined with any reflexive transport addresses we discovered using QAD.
+/// </para>
+/// </remarks>
+public unsafe partial struct DirectAddr
+{
+    internal IrohSys.iroh_endpoint_DirectAddr inner;
+
+    internal DirectAddr(IrohSys.iroh_endpoint_DirectAddr inner)
+    {
+        this.inner = inner;
+    }
+
+    /// <summary>
+    /// The address.
+    /// </summary>
+    public global::System.Net.IPEndPoint Addr
+    {
+        readonly get { return IrohSys.ToIPEndPoint(inner.addr); }
+        set { inner.addr = IrohSys.FromIPEndPoint(value); }
+    }
+
+    /// <summary>
+    /// The origin of this direct address.
+    /// </summary>
+    public global::AWIroh.Endpoint.DirectAddrType Typ
+    {
+        readonly get { return (global::AWIroh.Endpoint.DirectAddrType)inner.typ; }
+        set { inner.typ = (IrohSys.iroh_endpoint_DirectAddrType)value; }
+    }
+}
+
+/// <summary>
+/// Configuration for the net report component.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Controls which probes and checks are performed when generating network reports. All options default to <c>true</c>.
+/// </para>
+/// </remarks>
+public unsafe partial struct NetReportConfig
+{
+    internal IrohSys.iroh_endpoint_NetReportConfig inner;
+
+    internal NetReportConfig(IrohSys.iroh_endpoint_NetReportConfig inner)
+    {
+        this.inner = inner;
+    }
+
+    /// <summary>
+    /// Run HTTPS latency probes against relay servers.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// HTTPS latency probes perform an empty HTTPS GET request to each configured relay server and measure latency.
+    /// </para>
+    /// <para>
+    /// They are performed in addition to the QUIC address discovery (QAD) probes. In networks that do not allow QUIC traffic, they are the only way to detect relay latencies and thus the preferred relay.
+    /// </para>
+    /// <para>
+    /// Disabling them is harmless on networks that do allow QUIC traffic, but will completely prevent finding the home relay on networks that do block QUIC.
+    /// </para>
+    /// </remarks>
+    public bool HttpsProbes
+    {
+        readonly get { return inner.https_probes; }
+        set { inner.https_probes = value; }
+    }
+
+    /// <summary>
+    /// Check for captive portals when generating the first report.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This is done by accessing a well-known URL that is available on each relay server, <c>/generate_204</c>. If a GET request to this URL returns anything else but a 204 No Content response, we assume we are behind a captive portal.
+    /// </para>
+    /// <para>
+    /// When we have detected that we are behind a captive portal, we try to contact the relay servers more frequently in case the captive portal status changes.
+    /// </para>
+    /// </remarks>
+    public bool CaptivePortalCheck
+    {
+        readonly get { return inner.captive_portal_check; }
+        set { inner.captive_portal_check = value; }
+    }
+
+    /// <summary>
+    /// Creates a minimal configuration that disables all optional probes and checks.
+    /// </summary>
+    public static unsafe global::AWIroh.Endpoint.NetReportConfig Minimal()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_NetReportConfig_minimal();
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.NetReportConfig(__r);
+    }
+
+    public static unsafe global::AWIroh.Endpoint.NetReportConfig Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_NetReportConfig_default();
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.NetReportConfig(__r);
+    }
+}
+
+/// <summary>
+/// Reason given by an application for closing the connection
+/// </summary>
+public sealed unsafe partial record ApplicationClose
+{
+    /// <summary>
+    /// Application-specific reason code
+    /// </summary>
+    public required global::AWIroh.Endpoint.VarInt ErrorCode { get; init; }
+
+    /// <summary>
+    /// Human-readable reason for the close
+    /// </summary>
+    public required byte[] Reason { get; init; }
+
+    internal static global::AWIroh.Endpoint.ApplicationClose Take(ref IrohSys.iroh_endpoint_ApplicationClose s)
+    {
+        return new global::AWIroh.Endpoint.ApplicationClose
+        {
+            ErrorCode = new global::AWIroh.Endpoint.VarInt(s.error_code),
+            Reason = IrohSys.Take_awiroh_Vec_byte(ref s.reason),
+        };
+    }
+
+    internal IrohSys.iroh_endpoint_ApplicationClose ToSys(IrohSys.Arena a)
+    {
+        var r = new IrohSys.iroh_endpoint_ApplicationClose
+        {
+            error_code = ErrorCode.inner,
+            reason = IrohSys.ToSys_awiroh_Vec_byte(Reason, a),
+        };
+        return r;
+    }
+
+    public override unsafe string ToString()
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __r = IrohSys.iroh_endpoint_ApplicationClose_to_string(&__self);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+}
+
+/// <summary>
+/// A chunk of data from the receive stream
+/// </summary>
+public sealed unsafe partial record Chunk
+{
+    /// <summary>
+    /// The offset in the stream
+    /// </summary>
+    public required ulong Offset { get; init; }
+
+    /// <summary>
+    /// The contents of the chunk
+    /// </summary>
+    public required byte[] Bytes { get; init; }
+
 }
 
