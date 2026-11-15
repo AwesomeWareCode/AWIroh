@@ -10473,5 +10473,131 @@ public sealed unsafe partial record Chunk
     /// </summary>
     public required byte[] Bytes { get; init; }
 
+    internal static global::AWIroh.Endpoint.Chunk Take(ref IrohSys.iroh_endpoint_Chunk s)
+    {
+        return new global::AWIroh.Endpoint.Chunk
+        {
+            Offset = s.offset,
+            Bytes = IrohSys.Take_awiroh_Vec_byte(ref s.bytes),
+        };
+    }
+
+    internal IrohSys.iroh_endpoint_Chunk ToSys(IrohSys.Arena a)
+    {
+        var r = new IrohSys.iroh_endpoint_Chunk
+        {
+            offset = Offset,
+            bytes = IrohSys.ToSys_awiroh_Vec_byte(Bytes, a),
+        };
+        return r;
+    }
+}
+
+/// <summary>
+/// State of a <see cref="AWIroh.Endpoint.Connection"/> at the moment it was closed.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Returned by the <c>OnClosed</c> future from <c>Connection.OnClosed</c>.
+/// </para>
+/// </remarks>
+public sealed unsafe partial record Closed
+{
+    /// <summary>
+    /// The reason the connection was closed.
+    /// </summary>
+    public required global::AWIroh.Endpoint.ConnectionError Reason { get; init; }
+
+    /// <summary>
+    /// Aggregate connection statistics at the moment of close.
+    /// </summary>
+    public required global::AWIroh.Endpoint.ConnectionStats Stats { get; init; }
+
+    /// <summary>
+    /// Per-path statistics for every path the connection knew about at close time.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This includes paths that haven't been discarded at close time, plus any already-discarded paths whose final stats had been retained because a <see cref="AWIroh.Endpoint.Path"/> or <c>WeakPathHandle</c> handle was kept alive.
+    /// </para>
+    /// </remarks>
+    public required (global::AWIroh.Endpoint.PathId, global::AWIroh.Endpoint.PathStats)[] PathStats { get; init; }
+
+    internal static global::AWIroh.Endpoint.Closed Take(ref IrohSys.iroh_endpoint_Closed s)
+    {
+        return new global::AWIroh.Endpoint.Closed
+        {
+            Reason = global::AWIroh.Endpoint.ConnectionError.Take(ref s.reason),
+            Stats = new global::AWIroh.Endpoint.ConnectionStats(s.stats),
+            PathStats = IrohSys.Take_awiroh_Vec_awiroh_Tuple2_iroh_endpoint_PathId_iroh_endpoint_PathStats(ref s.path_stats),
+        };
+    }
+
+    internal IrohSys.iroh_endpoint_Closed ToSys(IrohSys.Arena a)
+    {
+        var r = new IrohSys.iroh_endpoint_Closed
+        {
+            reason = Reason.ToSys(a),
+            stats = Stats.inner,
+            path_stats = IrohSys.ToSys_awiroh_Vec_awiroh_Tuple2_iroh_endpoint_PathId_iroh_endpoint_PathStats(PathStats, a),
+        };
+        return r;
+    }
+}
+
+/// <summary>
+/// Reason given by the transport for closing the connection
+/// </summary>
+public sealed unsafe partial record ConnectionClose
+{
+    /// <summary>
+    /// Class of error as encoded in the specification
+    /// </summary>
+    public required global::AWIroh.Endpoint.TransportErrorCode ErrorCode { get; init; }
+
+    /// <summary>
+    /// Type of frame that caused the close
+    /// </summary>
+    public required global::AWIroh.Endpoint.MaybeFrame FrameType { get; init; }
+
+    /// <summary>
+    /// Human-readable reason for the close
+    /// </summary>
+    public required byte[] Reason { get; init; }
+
+    internal static global::AWIroh.Endpoint.ConnectionClose Take(ref IrohSys.iroh_endpoint_ConnectionClose s)
+    {
+        return new global::AWIroh.Endpoint.ConnectionClose
+        {
+            ErrorCode = new global::AWIroh.Endpoint.TransportErrorCode(s.error_code),
+            FrameType = new global::AWIroh.Endpoint.MaybeFrame(s.frame_type),
+            Reason = IrohSys.Take_awiroh_Vec_byte(ref s.reason),
+        };
+    }
+
+    internal IrohSys.iroh_endpoint_ConnectionClose ToSys(IrohSys.Arena a)
+    {
+        var r = new IrohSys.iroh_endpoint_ConnectionClose
+        {
+            error_code = ErrorCode.inner,
+            frame_type = FrameType.inner,
+            reason = IrohSys.ToSys_awiroh_Vec_byte(Reason, a),
+        };
+        return r;
+    }
+}
+
+/// <summary>
+/// Connection statistics.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The fields here are a sum of the respective fields in the <see cref="AWIroh.Endpoint.PathStats"/> for all the paths that exist as well as all paths that previously existed.
+/// </para>
+/// </remarks>
+public unsafe partial struct ConnectionStats
+{
+    internal IrohSys.iroh_endpoint_ConnectionStats inner;
+
 }
 
