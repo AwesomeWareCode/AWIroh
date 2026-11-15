@@ -10111,5 +10111,185 @@ public sealed unsafe partial class Bbr3 : global::System.IDisposable, global::AW
         handle = 0;
     }
 
+    public unsafe global::AWIroh.Endpoint.Bbr3 Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Bbr3_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Bbr3.Take(ref __r);
+    }
+
+    /// <summary>
+    /// One or more packets were just sent
+    /// </summary>
+    public unsafe void OnSent(global::System.TimeSpan @now, ulong @bytes, ulong @largest_pn)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Bbr3_Controller_on_sent(Ptr, IrohSys.FromTimeSpan(@now), @bytes, @largest_pn);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// One packet was just sent
+    /// </summary>
+    public unsafe void OnPacketSent(global::System.TimeSpan @now, ushort @bytes, ulong @pn)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Bbr3_Controller_on_packet_sent(Ptr, IrohSys.FromTimeSpan(@now), @bytes, @pn);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// The connection had data to send but was blocked by the congestion window
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Reports the spec's <c>C.is_cwnd_limited</c> signal to the controller: the sender fully utilized the congestion window at this point in the current round trip.
+    /// </para>
+    /// </remarks>
+    public unsafe void OnCwndLimited()
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Bbr3_Controller_on_cwnd_limited(Ptr);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Packet deliveries were confirmed
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <c>app_limited</c> indicates whether the connection was blocked on outgoing application data prior to receiving these acknowledgements.
+    /// </para>
+    /// </remarks>
+    public unsafe void OnAck(global::System.TimeSpan @now, global::System.TimeSpan @sent, ulong @bytes, ulong @pn, bool @app_limited, global::AWIroh.Endpoint.RttEstimator @rtt)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Bbr3_Controller_on_ack(Ptr, IrohSys.FromTimeSpan(@now), IrohSys.FromTimeSpan(@sent), @bytes, @pn, @app_limited, __a.Keep(@rtt).Ptr);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Packets are acked in batches, all with the same <c>now</c> argument. This indicates one of those batches has completed.
+    /// </summary>
+    public unsafe void OnEndAcks(global::System.TimeSpan @now, ulong @in_flight, bool @app_limited, ulong? @largest_packet_num_acked)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Bbr3_Controller_on_end_acks(Ptr, IrohSys.FromTimeSpan(@now), @in_flight, @app_limited, IrohSys.ToSys_awiroh_Option_ulong(@largest_packet_num_acked, __a));
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Packets were deemed lost or marked congested
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <c>in_persistent_congestion</c> indicates whether all packets sent within the persistent congestion threshold period ending when the most recent packet in this batch was sent were lost. <c>lost_bytes</c> indicates how many bytes were lost. This value will be 0 for ECN triggers. <c>largest_lost_pn</c> indicates the packet number of the packet with the highest packet number in the congestion event.
+    /// </para>
+    /// </remarks>
+    public unsafe void OnCongestionEvent(global::System.TimeSpan @now, global::System.TimeSpan @sent, bool @is_persistent_congestion, bool @is_ecn, ulong @lost_bytes, ulong @largest_lost_pn)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Bbr3_Controller_on_congestion_event(Ptr, IrohSys.FromTimeSpan(@now), IrohSys.FromTimeSpan(@sent), @is_persistent_congestion, @is_ecn, @lost_bytes, @largest_lost_pn);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// One packet was just lost
+    /// </summary>
+    public unsafe void OnPacketLost(ushort @lost_bytes, ulong @pn, global::System.TimeSpan @now)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Bbr3_Controller_on_packet_lost(Ptr, @lost_bytes, @pn, IrohSys.FromTimeSpan(@now));
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Packets were incorrectly deemed lost
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This function is called when all packets that were deemed lost (for instance because of packet reordering) are acknowledged after the congestion event was raised.
+    /// </para>
+    /// </remarks>
+    public unsafe void OnSpuriousCongestionEvent()
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Bbr3_Controller_on_spurious_congestion_event(Ptr);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// The known MTU for the current network path has been updated
+    /// </summary>
+    public unsafe void OnMtuUpdate(ushort @new_mtu)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Bbr3_Controller_on_mtu_update(Ptr, @new_mtu);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// The peer's ACK-frequency parameters have changed
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <c>ack_eliciting_threshold</c> is the number of ack-eliciting packets the peer may receive before being required to send an immediate ACK (per the QUIC ACK frequency extension). <c>requested_max_ack_delay</c> is the maximum delay we asked the peer to wait before sending an ACK when the threshold hasn't been reached.
+    /// </para>
+    /// <para>
+    /// Controllers can use this to refine estimates that depend on peer ACK behavior (e.g. BBR's offload budget).
+    /// </para>
+    /// </remarks>
+    public unsafe void OnAckFrequencyUpdate(ulong @ack_eliciting_threshold, global::System.TimeSpan @requested_max_ack_delay)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Bbr3_Controller_on_ack_frequency_update(Ptr, @ack_eliciting_threshold, IrohSys.FromTimeSpan(@requested_max_ack_delay));
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Number of ack-eliciting bytes that may be in flight
+    /// </summary>
+    public unsafe ulong Window()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Bbr3_Controller_window(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Retrieve implementation-specific metrics used to populate connection statistics and <c>qlog</c> traces when they are enabled. This is also used to alter the pacing of the connection with <c>pacing_rate</c> and <c>send_quantum</c>.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.ControllerMetrics Metrics()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Bbr3_Controller_metrics(Ptr);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.ControllerMetrics(__r);
+    }
+
+    /// <summary>
+    /// Duplicate the controller's state
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.DynController CloneBox()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Bbr3_Controller_clone_box(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.DynController.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Initial congestion window
+    /// </summary>
+    public unsafe ulong InitialWindow()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Bbr3_Controller_initial_window(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
 }
 
