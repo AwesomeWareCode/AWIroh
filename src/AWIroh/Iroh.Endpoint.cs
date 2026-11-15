@@ -10599,5 +10599,189 @@ public unsafe partial struct ConnectionStats
 {
     internal IrohSys.iroh_endpoint_ConnectionStats inner;
 
+    internal ConnectionStats(IrohSys.iroh_endpoint_ConnectionStats inner)
+    {
+        this.inner = inner;
+    }
+
+    /// <summary>
+    /// Statistics about UDP datagrams transmitted on the connection.
+    /// </summary>
+    public global::AWIroh.Endpoint.UdpStats UdpTx
+    {
+        readonly get { return new global::AWIroh.Endpoint.UdpStats(inner.udp_tx); }
+        set { inner.udp_tx = value.inner; }
+    }
+
+    /// <summary>
+    /// Statistics about UDP datagrams received on the connection.
+    /// </summary>
+    public global::AWIroh.Endpoint.UdpStats UdpRx
+    {
+        readonly get { return new global::AWIroh.Endpoint.UdpStats(inner.udp_rx); }
+        set { inner.udp_rx = value.inner; }
+    }
+
+    /// <summary>
+    /// Statistics about frames transmitted on the connection.
+    /// </summary>
+    public global::AWIroh.Endpoint.FrameStats FrameTx
+    {
+        readonly get { return new global::AWIroh.Endpoint.FrameStats(inner.frame_tx); }
+        set { inner.frame_tx = value.inner; }
+    }
+
+    /// <summary>
+    /// Statistics about frames received on the connection.
+    /// </summary>
+    public global::AWIroh.Endpoint.FrameStats FrameRx
+    {
+        readonly get { return new global::AWIroh.Endpoint.FrameStats(inner.frame_rx); }
+        set { inner.frame_rx = value.inner; }
+    }
+
+    /// <summary>
+    /// The number of QUIC packets sent on the connection (sum across all paths).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// See also <c>PathStats.SentPackets</c>.
+    /// </para>
+    /// </remarks>
+    public ulong SentPackets
+    {
+        readonly get { return inner.sent_packets; }
+        set { inner.sent_packets = value; }
+    }
+
+    /// <summary>
+    /// The total number of QUIC bytes sent on the connection (sum across all paths).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// See also <c>PathStats.SentBytes</c>.
+    /// </para>
+    /// </remarks>
+    public ulong SentBytes
+    {
+        readonly get { return inner.sent_bytes; }
+        set { inner.sent_bytes = value; }
+    }
+
+    /// <summary>
+    /// The number of packets lost on the connection.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// See also <c>PathStats.LostPackets</c>.
+    /// </para>
+    /// </remarks>
+    public ulong LostPackets
+    {
+        readonly get { return inner.lost_packets; }
+        set { inner.lost_packets = value; }
+    }
+
+    /// <summary>
+    /// The number of bytes lost on the connection.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// See also <c>PathStats.LostBytes</c>.
+    /// </para>
+    /// </remarks>
+    public ulong LostBytes
+    {
+        readonly get { return inner.lost_bytes; }
+        set { inner.lost_bytes = value; }
+    }
+
+    public static unsafe global::AWIroh.Endpoint.ConnectionStats Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ConnectionStats_default();
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.ConnectionStats(__r);
+    }
+}
+
+/// <summary>
+/// Common congestion controller metrics used both for logging purposes but also to alter the pacing of the connection with <c>pacing_rate</c> and <c>send_quantum</c>
+/// </summary>
+public unsafe partial struct ControllerMetrics
+{
+    internal IrohSys.iroh_endpoint_ControllerMetrics inner;
+
+    internal ControllerMetrics(IrohSys.iroh_endpoint_ControllerMetrics inner)
+    {
+        this.inner = inner;
+    }
+
+    /// <summary>
+    /// Congestion window (bytes)
+    /// </summary>
+    public ulong CongestionWindow
+    {
+        readonly get { return inner.congestion_window; }
+        set { inner.congestion_window = value; }
+    }
+
+    /// <summary>
+    /// Slow start threshold (bytes)
+    /// </summary>
+    public ulong? Ssthresh
+    {
+        readonly get { return (inner.ssthresh.is_some ? inner.ssthresh.value : null); }
+        set { inner.ssthresh = (value is { } __v ? new IrohSys.awiroh_Option_ulong { is_some = true, value = __v } : default); }
+    }
+
+    /// <summary>
+    /// Pacing rate (bytes/s)
+    /// </summary>
+    public ulong? PacingRate
+    {
+        readonly get { return (inner.pacing_rate.is_some ? inner.pacing_rate.value : null); }
+        set { inner.pacing_rate = (value is { } __v ? new IrohSys.awiroh_Option_ulong { is_some = true, value = __v } : default); }
+    }
+
+    /// <summary>
+    /// Send Quantum (bytes) used to control the size of packet bursts
+    /// </summary>
+    public ulong? SendQuantum
+    {
+        readonly get { return (inner.send_quantum.is_some ? inner.send_quantum.value : null); }
+        set { inner.send_quantum = (value is { } __v ? new IrohSys.awiroh_Option_ulong { is_some = true, value = __v } : default); }
+    }
+
+    /// <summary>
+    /// Estimated sustainable path bandwidth (bits/s).
+    /// </summary>
+    public ulong? BandwidthEstimate
+    {
+        readonly get { return (inner.bandwidth_estimate.is_some ? inner.bandwidth_estimate.value : null); }
+        set { inner.bandwidth_estimate = (value is { } __v ? new IrohSys.awiroh_Option_ulong { is_some = true, value = __v } : default); }
+    }
+
+    public static unsafe global::AWIroh.Endpoint.ControllerMetrics Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_ControllerMetrics_default();
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.ControllerMetrics(__r);
+    }
+}
+
+/// <summary>
+/// Number of frames transmitted or received of each frame type.
+/// </summary>
+public unsafe partial struct FrameStats
+{
+    internal IrohSys.iroh_endpoint_FrameStats inner;
+
+    internal FrameStats(IrohSys.iroh_endpoint_FrameStats inner)
+    {
+        this.inner = inner;
+    }
+
 }
 
