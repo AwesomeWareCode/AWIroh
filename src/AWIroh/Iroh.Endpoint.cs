@@ -11749,5 +11749,172 @@ public unsafe partial struct PathId : global::System.IComparable<global::AWIroh.
         return left.Equals(right);
     }
 
+    public static bool operator !=(global::AWIroh.Endpoint.PathId left, global::AWIroh.Endpoint.PathId right)
+    {
+        return !(left == right);
+    }
+}
+
+/// <summary>
+/// Identifier for a stream within a particular connection
+/// </summary>
+public unsafe partial struct StreamId : global::System.IComparable<global::AWIroh.Endpoint.StreamId>, global::System.IEquatable<global::AWIroh.Endpoint.StreamId>
+{
+    internal IrohSys.iroh_endpoint_StreamId inner;
+
+    internal StreamId(IrohSys.iroh_endpoint_StreamId inner)
+    {
+        this.inner = inner;
+    }
+
+    public ulong Value
+    {
+        readonly get { return inner.value; }
+        set { inner.value = value; }
+    }
+
+    /// <summary>
+    /// Create a new StreamId
+    /// </summary>
+    public static unsafe global::AWIroh.Endpoint.StreamId New(global::AWIroh.Endpoint.Side @initiator, global::AWIroh.Endpoint.Dir @dir, ulong @index)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_StreamId_new((IrohSys.iroh_endpoint_Side)@initiator, (IrohSys.iroh_endpoint_Dir)@dir, @index);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.StreamId(__r);
+    }
+
+    /// <summary>
+    /// Which side of a connection initiated the stream
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.Side Initiator()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_StreamId_initiator(inner);
+        IrohSys.CheckPanic();
+        return (global::AWIroh.Endpoint.Side)__r;
+    }
+
+    /// <summary>
+    /// Which directions data flows in
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.Dir Dir()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_StreamId_dir(inner);
+        IrohSys.CheckPanic();
+        return (global::AWIroh.Endpoint.Dir)__r;
+    }
+
+    /// <summary>
+    /// Distinguishes streams of the same initiator and directionality
+    /// </summary>
+    public unsafe ulong Index()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_StreamId_index(inner);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public bool Equals(global::AWIroh.Endpoint.StreamId other)
+    {
+        return EqualsCore(other);
+    }
+
+    private unsafe bool EqualsCore(global::AWIroh.Endpoint.StreamId @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_StreamId_eq(inner, @other.inner);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public int CompareTo(global::AWIroh.Endpoint.StreamId other)
+    {
+        return CompareToCore(other);
+    }
+
+    private unsafe sbyte CompareToCore(global::AWIroh.Endpoint.StreamId @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_StreamId_cmp(inner, @other.inner);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public override int GetHashCode()
+    {
+        ulong h = HashCore();
+        return (int)h ^ (int)(h >> 32);
+    }
+
+    private unsafe ulong HashCore()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_StreamId_hash(inner);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public override unsafe string ToString()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_StreamId_to_string(inner);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+
+    public static unsafe global::AWIroh.Endpoint.StreamId From(global::AWIroh.Endpoint.StreamId @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_StreamId_from_0(@value.inner);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.StreamId(__r);
+    }
+
+    public static unsafe global::AWIroh.Endpoint.StreamId From(global::AWIroh.Endpoint.VarInt @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_StreamId_from_1(@value.inner);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.StreamId(__r);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is global::AWIroh.Endpoint.StreamId other && Equals(other);
+    }
+
+    public static bool operator ==(global::AWIroh.Endpoint.StreamId left, global::AWIroh.Endpoint.StreamId right)
+    {
+        return left.Equals(right);
+    }
+
+    public static bool operator !=(global::AWIroh.Endpoint.StreamId left, global::AWIroh.Endpoint.StreamId right)
+    {
+        return !(left == right);
+    }
+}
+
+/// <summary>
+/// Transport-level error code
+/// </summary>
+public unsafe partial struct TransportErrorCode : global::System.IEquatable<global::AWIroh.Endpoint.TransportErrorCode>
+{
+    internal IrohSys.iroh_endpoint_TransportErrorCode inner;
+
+    internal TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode inner)
+    {
+        this.inner = inner;
+    }
+
 }
 
