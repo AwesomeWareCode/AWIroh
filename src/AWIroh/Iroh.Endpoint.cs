@@ -11564,5 +11564,190 @@ public unsafe partial struct VarInt : global::System.IComparable<global::AWIroh.
         }
     }
 
+    public static unsafe global::AWIroh.Endpoint.VarInt TryFrom(nuint @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarInt_try_from_2(@value);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_VarInt_iroh_endpoint_VarIntBoundsExceeded_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_endpoint_VarInt_iroh_endpoint_VarIntBoundsExceeded_ptr(&__r);
+        }
+    }
+
+    public override unsafe string ToString()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarInt_to_string(inner);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+
+    public static unsafe global::AWIroh.Endpoint.VarInt From(global::AWIroh.Endpoint.TransportErrorCode @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarInt_from_6(@value.inner);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.VarInt(__r);
+    }
+
+    public static unsafe global::AWIroh.Endpoint.VarInt From(global::AWIroh.Endpoint.StreamId @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarInt_from_7(@value.inner);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.VarInt(__r);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is global::AWIroh.Endpoint.VarInt other && Equals(other);
+    }
+
+    public static bool operator ==(global::AWIroh.Endpoint.VarInt left, global::AWIroh.Endpoint.VarInt right)
+    {
+        return left.Equals(right);
+    }
+
+    public static bool operator !=(global::AWIroh.Endpoint.VarInt left, global::AWIroh.Endpoint.VarInt right)
+    {
+        return !(left == right);
+    }
+}
+
+/// <summary>
+/// Id representing different paths when using multipath extension
+/// </summary>
+public unsafe partial struct PathId : global::System.IComparable<global::AWIroh.Endpoint.PathId>, global::System.IEquatable<global::AWIroh.Endpoint.PathId>
+{
+    internal IrohSys.iroh_endpoint_PathId inner;
+
+    internal PathId(IrohSys.iroh_endpoint_PathId inner)
+    {
+        this.inner = inner;
+    }
+
+    public uint Value
+    {
+        readonly get { return inner.value; }
+        set { inner.value = value; }
+    }
+
+    /// <summary>
+    /// The maximum path ID allowed.
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.PathId Max = new global::AWIroh.Endpoint.PathId(IrohSys.iroh_endpoint_PathId_MAX);
+
+    /// <summary>
+    /// The 0 path id.
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.PathId Zero = new global::AWIroh.Endpoint.PathId(IrohSys.iroh_endpoint_PathId_ZERO);
+
+    /// <summary>
+    /// Saturating integer addition. Computes self + rhs, saturating at the numeric bounds instead of overflowing.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.PathId SaturatingAdd(global::AWIroh.Endpoint.PathId @rhs)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_PathId_saturating_add(inner, @rhs.inner);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.PathId(__r);
+    }
+
+    /// <summary>
+    /// Saturating integer subtraction. Computes self - rhs, saturating at the numeric bounds instead of overflowing.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.PathId SaturatingSub(global::AWIroh.Endpoint.PathId @rhs)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_PathId_saturating_sub(inner, @rhs.inner);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.PathId(__r);
+    }
+
+    public bool Equals(global::AWIroh.Endpoint.PathId other)
+    {
+        return EqualsCore(other);
+    }
+
+    private unsafe bool EqualsCore(global::AWIroh.Endpoint.PathId @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_PathId_eq(inner, @other.inner);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public int CompareTo(global::AWIroh.Endpoint.PathId other)
+    {
+        return CompareToCore(other);
+    }
+
+    private unsafe sbyte CompareToCore(global::AWIroh.Endpoint.PathId @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_PathId_cmp(inner, @other.inner);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public static unsafe global::AWIroh.Endpoint.PathId Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_PathId_default();
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.PathId(__r);
+    }
+
+    public override int GetHashCode()
+    {
+        ulong h = HashCore();
+        return (int)h ^ (int)(h >> 32);
+    }
+
+    private unsafe ulong HashCore()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_PathId_hash(inner);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public override unsafe string ToString()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_PathId_to_string(inner);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is global::AWIroh.Endpoint.PathId other && Equals(other);
+    }
+
+    public static bool operator ==(global::AWIroh.Endpoint.PathId left, global::AWIroh.Endpoint.PathId right)
+    {
+        return left.Equals(right);
+    }
+
 }
 
