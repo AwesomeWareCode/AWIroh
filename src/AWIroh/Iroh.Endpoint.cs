@@ -10963,5 +10963,63 @@ public unsafe partial struct FrameStats
         set { inner.path_status_available = value; }
     }
 
+    public ulong PathStatusBackup
+    {
+        readonly get { return inner.path_status_backup; }
+        set { inner.path_status_backup = value; }
+    }
+
+    public ulong MaxPathId
+    {
+        readonly get { return inner.max_path_id; }
+        set { inner.max_path_id = value; }
+    }
+
+    public ulong PathsBlocked
+    {
+        readonly get { return inner.paths_blocked; }
+        set { inner.paths_blocked = value; }
+    }
+
+    public ulong PathCidsBlocked
+    {
+        readonly get { return inner.path_cids_blocked; }
+        set { inner.path_cids_blocked = value; }
+    }
+
+    public ulong AddAddress
+    {
+        readonly get { return inner.add_address; }
+        set { inner.add_address = value; }
+    }
+
+    public ulong ReachOut
+    {
+        readonly get { return inner.reach_out; }
+        set { inner.reach_out = value; }
+    }
+
+    public ulong RemoveAddress
+    {
+        readonly get { return inner.remove_address; }
+        set { inner.remove_address = value; }
+    }
+
+    public static unsafe global::AWIroh.Endpoint.FrameStats Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_FrameStats_default();
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.FrameStats(__r);
+    }
+}
+
+/// <summary>
+/// Statistics related to a transmission path.
+/// </summary>
+public unsafe partial struct PathStats
+{
+    internal IrohSys.iroh_endpoint_PathStats inner;
+
 }
 
