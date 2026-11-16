@@ -11021,5 +11021,207 @@ public unsafe partial struct PathStats
 {
     internal IrohSys.iroh_endpoint_PathStats inner;
 
+    internal PathStats(IrohSys.iroh_endpoint_PathStats inner)
+    {
+        this.inner = inner;
+    }
+
+    /// <summary>
+    /// Current best estimate of this connection's latency (round-trip-time).
+    /// </summary>
+    public global::System.TimeSpan Rtt
+    {
+        readonly get { return IrohSys.ToTimeSpan(inner.rtt); }
+        set { inner.rtt = IrohSys.FromTimeSpan(value); }
+    }
+
+    /// <summary>
+    /// Statistics about datagrams and bytes sent on this path.
+    /// </summary>
+    public global::AWIroh.Endpoint.UdpStats UdpTx
+    {
+        readonly get { return new global::AWIroh.Endpoint.UdpStats(inner.udp_tx); }
+        set { inner.udp_tx = value.inner; }
+    }
+
+    /// <summary>
+    /// Statistics about datagrams and bytes received on this path.
+    /// </summary>
+    public global::AWIroh.Endpoint.UdpStats UdpRx
+    {
+        readonly get { return new global::AWIroh.Endpoint.UdpStats(inner.udp_rx); }
+        set { inner.udp_rx = value.inner; }
+    }
+
+    /// <summary>
+    /// Statistics about frames transmitted on this path.
+    /// </summary>
+    public global::AWIroh.Endpoint.FrameStats FrameTx
+    {
+        readonly get { return new global::AWIroh.Endpoint.FrameStats(inner.frame_tx); }
+        set { inner.frame_tx = value.inner; }
+    }
+
+    /// <summary>
+    /// Statistics about frames received on this path.
+    /// </summary>
+    public global::AWIroh.Endpoint.FrameStats FrameRx
+    {
+        readonly get { return new global::AWIroh.Endpoint.FrameStats(inner.frame_rx); }
+        set { inner.frame_rx = value.inner; }
+    }
+
+    /// <summary>
+    /// Current congestion window of the connection.
+    /// </summary>
+    public ulong Cwnd
+    {
+        readonly get { return inner.cwnd; }
+        set { inner.cwnd = value; }
+    }
+
+    /// <summary>
+    /// Congestion controller's estimate of sustainable path bandwidth, in bits per second.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <c>None</c> when the congestion controller does not provide an estimate.
+    /// </para>
+    /// </remarks>
+    public ulong? BandwidthEstimate
+    {
+        readonly get { return (inner.bandwidth_estimate.is_some ? inner.bandwidth_estimate.value : null); }
+        set { inner.bandwidth_estimate = (value is { } __v ? new IrohSys.awiroh_Option_ulong { is_some = true, value = __v } : default); }
+    }
+
+    /// <summary>
+    /// Congestion events on the connection.
+    /// </summary>
+    public ulong CongestionEvents
+    {
+        readonly get { return inner.congestion_events; }
+        set { inner.congestion_events = value; }
+    }
+
+    /// <summary>
+    /// Spurious congestion events on the connection.
+    /// </summary>
+    public ulong SpuriousCongestionEvents
+    {
+        readonly get { return inner.spurious_congestion_events; }
+        set { inner.spurious_congestion_events = value; }
+    }
+
+    /// <summary>
+    /// The number of QUIC packets sent on this path.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This counts all packets that are tracked for acknowledgement, including MTUD probes and other probes. It does *not* count off-path packets (e.g. off-path path challenges, off-path path responses, or NAT traversal probes) which are sent via a different code path and are not tracked for acknowledgement.
+    /// </para>
+    /// <para>
+    /// More specific counters such as <c>SentPlpmtudProbes</c> allow breaking this number down further. To get the number of non-probe packets sent, subtract <c>SentPlpmtudProbes</c> from this value.
+    /// </para>
+    /// <para>
+    /// This counts individual QUIC packets, which may differ from <c>UdpStats.Datagrams</c> when packets are coalesced into a single UDP datagram.
+    /// </para>
+    /// </remarks>
+    public ulong SentPackets
+    {
+        readonly get { return inner.sent_packets; }
+        set { inner.sent_packets = value; }
+    }
+
+    /// <summary>
+    /// The total number of QUIC bytes sent on this path (sum of all sent packet sizes).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This counts only the QUIC packet payload bytes, not UDP/IP header bytes. It does not count bytes for ACK-only (non-ack-eliciting, non-padded) packets, in an effort to stay consistent with <c>LostBytes</c>.
+    /// </para>
+    /// <para>
+    /// If you're interested in the full amount of bytes transmitted, consider looking at <c>ConnectionStats.UdpTx</c>.
+    /// </para>
+    /// </remarks>
+    public ulong SentBytes
+    {
+        readonly get { return inner.sent_bytes; }
+        set { inner.sent_bytes = value; }
+    }
+
+    /// <summary>
+    /// The number of packets lost on this path.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This counts all packets declared lost, including MTUD probes. More specific counters such as <c>LostPlpmtudProbes</c> allow breaking this number down further.
+    /// </para>
+    /// </remarks>
+    public ulong LostPackets
+    {
+        readonly get { return inner.lost_packets; }
+        set { inner.lost_packets = value; }
+    }
+
+    /// <summary>
+    /// The number of bytes lost on this path.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This does not count bytes for ACK-only (non-ack-eliciting, non-padded) packets.
+    /// </para>
+    /// </remarks>
+    public ulong LostBytes
+    {
+        readonly get { return inner.lost_bytes; }
+        set { inner.lost_bytes = value; }
+    }
+
+    /// <summary>
+    /// The number of PLPMTUD probe packets sent on this path.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// These are also counted by <c>SentPackets</c> and <c>SentBytes</c>. They are also counted by <c>UdpStats.Datagrams</c>.
+    /// </para>
+    /// </remarks>
+    public ulong SentPlpmtudProbes
+    {
+        readonly get { return inner.sent_plpmtud_probes; }
+        set { inner.sent_plpmtud_probes = value; }
+    }
+
+    /// <summary>
+    /// The number of PLPMTUD probe packets lost on this path.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// These are also counted by <c>LostPackets</c> and <c>LostBytes</c>.
+    /// </para>
+    /// </remarks>
+    public ulong LostPlpmtudProbes
+    {
+        readonly get { return inner.lost_plpmtud_probes; }
+        set { inner.lost_plpmtud_probes = value; }
+    }
+
+    /// <summary>
+    /// The number of times a black hole was detected in the path.
+    /// </summary>
+    public ulong BlackHolesDetected
+    {
+        readonly get { return inner.black_holes_detected; }
+        set { inner.black_holes_detected = value; }
+    }
+
+    /// <summary>
+    /// Largest UDP payload size the path currently supports.
+    /// </summary>
+    public ushort CurrentMtu
+    {
+        readonly get { return inner.current_mtu; }
+        set { inner.current_mtu = value; }
+    }
+
 }
 
