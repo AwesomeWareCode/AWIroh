@@ -11383,5 +11383,186 @@ public unsafe partial struct VarInt : global::System.IComparable<global::AWIroh.
         this.inner = inner;
     }
 
+    public ulong Value
+    {
+        readonly get { return inner.value; }
+        set { inner.value = value; }
+    }
+
+    /// <summary>
+    /// The largest representable value
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.VarInt Max = new global::AWIroh.Endpoint.VarInt(IrohSys.iroh_endpoint_VarInt_MAX);
+
+    /// <summary>
+    /// The largest encoded value length
+    /// </summary>
+    public const nuint MaxSize = IrohSys.iroh_endpoint_VarInt_MAX_SIZE;
+
+    /// <summary>
+    /// Construct a <c>VarInt</c> infallibly
+    /// </summary>
+    public static unsafe global::AWIroh.Endpoint.VarInt FromU32(uint @x)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarInt_from_u32(@x);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.VarInt(__r);
+    }
+
+    /// <summary>
+    /// Succeeds iff <c>x</c> &lt; 2^62
+    /// </summary>
+    public static unsafe global::AWIroh.Endpoint.VarInt FromU64(ulong @x)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarInt_from_u64(@x);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_VarInt_iroh_endpoint_VarIntBoundsExceeded_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_endpoint_VarInt_iroh_endpoint_VarIntBoundsExceeded_ptr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Create a VarInt without ensuring it's in range
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>Safety</b>
+    /// </para>
+    /// <para>
+    /// <c>x</c> must be less than 2^62.
+    /// </para>
+    /// </remarks>
+    public static unsafe global::AWIroh.Endpoint.VarInt FromU64Unchecked(ulong @x)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarInt_from_u64_unchecked(@x);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.VarInt(__r);
+    }
+
+    /// <summary>
+    /// Extract the integer value
+    /// </summary>
+    public unsafe ulong IntoInner()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarInt_into_inner(inner);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Saturating integer addition. Computes self + rhs, saturating at the numeric bounds instead of overflowing.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.VarInt SaturatingAdd(global::AWIroh.Endpoint.VarInt @rhs)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarInt_saturating_add(inner, @rhs.inner);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.VarInt(__r);
+    }
+
+    public static unsafe global::AWIroh.Endpoint.VarInt Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarInt_default();
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.VarInt(__r);
+    }
+
+    public bool Equals(global::AWIroh.Endpoint.VarInt other)
+    {
+        return EqualsCore(other);
+    }
+
+    private unsafe bool EqualsCore(global::AWIroh.Endpoint.VarInt @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarInt_eq(inner, @other.inner);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public int CompareTo(global::AWIroh.Endpoint.VarInt other)
+    {
+        return CompareToCore(other);
+    }
+
+    private unsafe sbyte CompareToCore(global::AWIroh.Endpoint.VarInt @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarInt_cmp(inner, @other.inner);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public override int GetHashCode()
+    {
+        ulong h = HashCore();
+        return (int)h ^ (int)(h >> 32);
+    }
+
+    private unsafe ulong HashCore()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarInt_hash(inner);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public static unsafe global::AWIroh.Endpoint.VarInt From(global::AWIroh.Endpoint.VarInt @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarInt_from_0(@value.inner);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.VarInt(__r);
+    }
+
+    public static unsafe global::AWIroh.Endpoint.VarInt From(byte @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarInt_from_1(@value);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.VarInt(__r);
+    }
+
+    public static unsafe global::AWIroh.Endpoint.VarInt From(ushort @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarInt_from_2(@value);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.VarInt(__r);
+    }
+
+    public static unsafe global::AWIroh.Endpoint.VarInt From(uint @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarInt_from_3(@value);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.VarInt(__r);
+    }
+
+    public static unsafe global::AWIroh.Endpoint.VarInt TryFrom(ulong @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_VarInt_try_from_0(@value);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_VarInt_iroh_endpoint_VarIntBoundsExceeded_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_endpoint_VarInt_iroh_endpoint_VarIntBoundsExceeded_ptr(&__r);
+        }
+    }
+
 }
 
