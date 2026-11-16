@@ -11916,5 +11916,186 @@ public unsafe partial struct TransportErrorCode : global::System.IEquatable<glob
         this.inner = inner;
     }
 
+    public ulong Value
+    {
+        readonly get { return inner.value; }
+        set { inner.value = value; }
+    }
+
+    /// <summary>
+    /// the connection is being closed abruptly in the absence of any error
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.TransportErrorCode NoError = new global::AWIroh.Endpoint.TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode_NO_ERROR);
+
+    /// <summary>
+    /// the endpoint encountered an internal error and cannot continue with the connection
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.TransportErrorCode InternalError = new global::AWIroh.Endpoint.TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode_INTERNAL_ERROR);
+
+    /// <summary>
+    /// the server refused to accept a new connection
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.TransportErrorCode ConnectionRefused = new global::AWIroh.Endpoint.TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode_CONNECTION_REFUSED);
+
+    /// <summary>
+    /// received more data than permitted in advertised data limits
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.TransportErrorCode FlowControlError = new global::AWIroh.Endpoint.TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode_FLOW_CONTROL_ERROR);
+
+    /// <summary>
+    /// received a frame for a stream identifier that exceeded advertised the stream limit for the corresponding stream type
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.TransportErrorCode StreamLimitError = new global::AWIroh.Endpoint.TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode_STREAM_LIMIT_ERROR);
+
+    /// <summary>
+    /// received a frame for a stream that was not in a state that permitted that frame
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.TransportErrorCode StreamStateError = new global::AWIroh.Endpoint.TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode_STREAM_STATE_ERROR);
+
+    /// <summary>
+    /// received a STREAM frame or a RESET_STREAM frame containing a different final size to the one already established
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.TransportErrorCode FinalSizeError = new global::AWIroh.Endpoint.TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode_FINAL_SIZE_ERROR);
+
+    /// <summary>
+    /// received a frame that was badly formatted
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.TransportErrorCode FrameEncodingError = new global::AWIroh.Endpoint.TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode_FRAME_ENCODING_ERROR);
+
+    /// <summary>
+    /// received transport parameters that were badly formatted, included an invalid value, was absent even though it is mandatory, was present though it is forbidden, or is otherwise in error
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.TransportErrorCode TransportParameterError = new global::AWIroh.Endpoint.TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode_TRANSPORT_PARAMETER_ERROR);
+
+    /// <summary>
+    /// the number of connection IDs provided by the peer exceeds the advertised active_connection_id_limit
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.TransportErrorCode ConnectionIdLimitError = new global::AWIroh.Endpoint.TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode_CONNECTION_ID_LIMIT_ERROR);
+
+    /// <summary>
+    /// detected an error with protocol compliance that was not covered by more specific error codes
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.TransportErrorCode ProtocolViolation = new global::AWIroh.Endpoint.TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode_PROTOCOL_VIOLATION);
+
+    /// <summary>
+    /// received an invalid Retry Token in a client Initial
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.TransportErrorCode InvalidToken = new global::AWIroh.Endpoint.TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode_INVALID_TOKEN);
+
+    /// <summary>
+    /// the application or application protocol caused the connection to be closed during the handshake
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.TransportErrorCode ApplicationError = new global::AWIroh.Endpoint.TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode_APPLICATION_ERROR);
+
+    /// <summary>
+    /// received more data in CRYPTO frames than can be buffered
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.TransportErrorCode CryptoBufferExceeded = new global::AWIroh.Endpoint.TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode_CRYPTO_BUFFER_EXCEEDED);
+
+    /// <summary>
+    /// key update error
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.TransportErrorCode KeyUpdateError = new global::AWIroh.Endpoint.TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode_KEY_UPDATE_ERROR);
+
+    /// <summary>
+    /// the endpoint has reached the confidentiality or integrity limit for the AEAD algorithm
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.TransportErrorCode AeadLimitReached = new global::AWIroh.Endpoint.TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode_AEAD_LIMIT_REACHED);
+
+    /// <summary>
+    /// no viable network path exists
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.TransportErrorCode NoViablePath = new global::AWIroh.Endpoint.TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode_NO_VIABLE_PATH);
+
+    /// <summary>
+    /// Path abandoned at the application's request
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.TransportErrorCode ApplicationAbandonPath = new global::AWIroh.Endpoint.TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode_APPLICATION_ABANDON_PATH);
+
+    /// <summary>
+    /// Path abandoned due to resource limitations in the transport
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.TransportErrorCode PathResourceLimitReached = new global::AWIroh.Endpoint.TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode_PATH_RESOURCE_LIMIT_REACHED);
+
+    /// <summary>
+    /// Path abandoned due to unstable interfaces
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.TransportErrorCode PathUnstableOrPoor = new global::AWIroh.Endpoint.TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode_PATH_UNSTABLE_OR_POOR);
+
+    /// <summary>
+    /// Path abandoned due to no available connection IDs for the path
+    /// </summary>
+    public static readonly global::AWIroh.Endpoint.TransportErrorCode NoCidAvailableForPath = new global::AWIroh.Endpoint.TransportErrorCode(IrohSys.iroh_endpoint_TransportErrorCode_NO_CID_AVAILABLE_FOR_PATH);
+
+    /// <summary>
+    /// Create QUIC error code from TLS alert code
+    /// </summary>
+    public static unsafe global::AWIroh.Endpoint.TransportErrorCode Crypto(byte @code)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_TransportErrorCode_crypto(@code);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.TransportErrorCode(__r);
+    }
+
+    public bool Equals(global::AWIroh.Endpoint.TransportErrorCode other)
+    {
+        return EqualsCore(other);
+    }
+
+    private unsafe bool EqualsCore(global::AWIroh.Endpoint.TransportErrorCode @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_TransportErrorCode_eq(inner, @other.inner);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public static unsafe global::AWIroh.Endpoint.TransportErrorCode From(global::AWIroh.Endpoint.TransportErrorCode @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_TransportErrorCode_from_0(@value.inner);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.TransportErrorCode(__r);
+    }
+
+    public static unsafe global::AWIroh.Endpoint.TransportErrorCode From(global::AWIroh.Endpoint.VarInt @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_TransportErrorCode_from_1(@value.inner);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.TransportErrorCode(__r);
+    }
+
+    public override unsafe string ToString()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_TransportErrorCode_to_string(inner);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is global::AWIroh.Endpoint.TransportErrorCode other && Equals(other);
+    }
+
+    public static bool operator ==(global::AWIroh.Endpoint.TransportErrorCode left, global::AWIroh.Endpoint.TransportErrorCode right)
+    {
+        return left.Equals(right);
+    }
+
+    public static bool operator !=(global::AWIroh.Endpoint.TransportErrorCode left, global::AWIroh.Endpoint.TransportErrorCode right)
+    {
+        return !(left == right);
+    }
+
 }
 
