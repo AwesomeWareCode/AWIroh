@@ -11223,5 +11223,165 @@ public unsafe partial struct PathStats
         set { inner.current_mtu = value; }
     }
 
+    public static unsafe global::AWIroh.Endpoint.PathStats Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_PathStats_default();
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.PathStats(__r);
+    }
+}
+
+/// <summary>
+/// Statistics about UDP datagrams transmitted or received on a connection.
+/// </summary>
+/// <remarks>
+/// <para>
+/// All QUIC packets are carried by UDP datagrams. Hence, these statistics cover all traffic on a connection.
+/// </para>
+/// </remarks>
+public unsafe partial struct UdpStats
+{
+    internal IrohSys.iroh_endpoint_UdpStats inner;
+
+    internal UdpStats(IrohSys.iroh_endpoint_UdpStats inner)
+    {
+        this.inner = inner;
+    }
+
+    /// <summary>
+    /// The number of UDP datagrams observed.
+    /// </summary>
+    public ulong Datagrams
+    {
+        readonly get { return inner.datagrams; }
+        set { inner.datagrams = value; }
+    }
+
+    /// <summary>
+    /// The total amount of bytes which have been transferred inside UDP datagrams.
+    /// </summary>
+    public ulong Bytes
+    {
+        readonly get { return inner.bytes; }
+        set { inner.bytes = value; }
+    }
+
+    /// <summary>
+    /// The number of I/O operations executed.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This can't be measured from this crate and will always be 0
+    /// </para>
+    /// </remarks>
+    public ulong Ios
+    {
+        readonly get { return inner.ios; }
+        set { inner.ios = value; }
+    }
+
+    public static unsafe global::AWIroh.Endpoint.UdpStats Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_UdpStats_default();
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.UdpStats(__r);
+    }
+}
+
+/// <summary>
+/// Transport-level errors occur when a peer violates the protocol specification
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>Note</b>
+/// </para>
+/// <para>
+/// The <c>PartialEq</c> implementation for this type performs comparison on the <c>code</c> field only
+/// </para>
+/// </remarks>
+public sealed unsafe partial record TransportError
+{
+    /// <summary>
+    /// Type of error
+    /// </summary>
+    public required global::AWIroh.Endpoint.TransportErrorCode Code { get; init; }
+
+    /// <summary>
+    /// Frame type that triggered the error
+    /// </summary>
+    public required global::AWIroh.Endpoint.MaybeFrame Frame { get; init; }
+
+    /// <summary>
+    /// Human-readable explanation of the reason
+    /// </summary>
+    public required string Reason { get; init; }
+
+    /// <summary>
+    /// An underlying crypto (e.g. TLS) layer error
+    /// </summary>
+    public required string? Crypto { get; init; }
+
+    internal static global::AWIroh.Endpoint.TransportError Take(ref IrohSys.iroh_endpoint_TransportError s)
+    {
+        return new global::AWIroh.Endpoint.TransportError
+        {
+            Code = new global::AWIroh.Endpoint.TransportErrorCode(s.code),
+            Frame = new global::AWIroh.Endpoint.MaybeFrame(s.frame),
+            Reason = IrohSys.ToManagedString(s.reason),
+            Crypto = IrohSys.Take_awiroh_Option_awiroh_String(ref s.crypto),
+        };
+    }
+
+    internal IrohSys.iroh_endpoint_TransportError ToSys(IrohSys.Arena a)
+    {
+        var r = new IrohSys.iroh_endpoint_TransportError
+        {
+            code = Code.inner,
+            frame = Frame.inner,
+            reason = a.String(Reason),
+            crypto = IrohSys.ToSys_awiroh_Option_awiroh_String(Crypto, a),
+        };
+        return r;
+    }
+
+    /// <summary>
+    /// Construct an error with a code and a reason
+    /// </summary>
+    public static unsafe global::AWIroh.Endpoint.TransportError New(global::AWIroh.Endpoint.TransportErrorCode @code, string @reason)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_reason = __a.String(@reason);
+        var __r = IrohSys.iroh_endpoint_TransportError_new(@code.inner, &__a_reason);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.Endpoint.TransportError.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_endpoint_TransportError(&__r);
+        }
+    }
+}
+
+/// <summary>
+/// An integer less than 2^62
+/// </summary>
+/// <remarks>
+/// <para>
+/// Values of this type are suitable for encoding as QUIC variable-length integer.
+/// </para>
+/// </remarks>
+public unsafe partial struct VarInt : global::System.IComparable<global::AWIroh.Endpoint.VarInt>, global::System.IEquatable<global::AWIroh.Endpoint.VarInt>
+{
+    internal IrohSys.iroh_endpoint_VarInt inner;
+
+    internal VarInt(IrohSys.iroh_endpoint_VarInt inner)
+    {
+        this.inner = inner;
+    }
+
 }
 
