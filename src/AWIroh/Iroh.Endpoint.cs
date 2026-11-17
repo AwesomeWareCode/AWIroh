@@ -12530,5 +12530,184 @@ public unsafe partial struct RelayMode
         return r;
     }
 
+    internal readonly IrohSys.iroh_endpoint_RelayMode ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_RelayMode { tag = (IrohSys.iroh_endpoint_RelayMode_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.Custom:
+                s.u.Custom._0 = a.Keep(Custom.Item1).Ptr;
+                break;
+        }
+        return s;
+    }
+
+    /// <summary>
+    /// Returns the relay map for this mode.
+    /// </summary>
+    public unsafe global::AWIroh.RelayMap RelayMap()
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __r = IrohSys.iroh_endpoint_RelayMode_relay_map(&__self);
+        IrohSys.CheckPanic();
+        return global::AWIroh.RelayMap.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Create a custom relay mode from a list of <see cref="AWIroh.RelayUrl"/>s.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>Example</b>
+    /// </para>
+    /// <code>
+    /// RelayMode::custom([
+    ///     "https://use1-1.relay.n0.iroh.link.".parse()?,
+    ///     "https://euw-1.relay.n0.iroh.link.".parse()?,
+    /// ]);
+    /// </code>
+    /// </remarks>
+    public static unsafe global::AWIroh.Endpoint.RelayMode CustomMethod(global::AWIroh.RelayUrl[] @map)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_map = IrohSys.ToSys_awiroh_Vec_iroh_RelayUrl_ptr(@map, __a);
+        var __r = IrohSys.iroh_endpoint_RelayMode_custom(&__a_map);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.Endpoint.RelayMode.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_endpoint_RelayMode(&__r);
+        }
+    }
+}
+
+/// <summary>
+/// Lifecycle notifications for a transmission paths in a connection.
+/// </summary>
+public unsafe partial struct PathEvent
+{
+    public enum Kind : uint
+    {
+        /// <summary>
+        /// A new network path was opened.
+        /// </summary>
+        Opened = IrohSys.iroh_endpoint_PathEvent_Tag.Opened,
+        /// <summary>
+        /// A network path was closed.
+        /// </summary>
+        Closed = IrohSys.iroh_endpoint_PathEvent_Tag.Closed,
+        /// <summary>
+        /// This path was selected for transmission of application data.
+        /// </summary>
+        Selected = IrohSys.iroh_endpoint_PathEvent_Tag.Selected,
+        /// <summary>
+        /// Events were dropped before the subscriber received them.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Yielded when the subscriber does not poll the stream fast enough to keep up with the writer. The current set of open paths and the selected path remain accessible via <c>Connection::paths</c>.
+        /// </para>
+        /// </remarks>
+        Lagged = IrohSys.iroh_endpoint_PathEvent_Tag.Lagged,
+    }
+
+    public struct OpenedBody
+    {
+        /// <summary>
+        /// Path identifier.
+        /// </summary>
+        public global::AWIroh.Endpoint.PathId Id;
+
+        /// <summary>
+        /// Remote transport address.
+        /// </summary>
+        public global::AWIroh.TransportAddr RemoteAddr;
+
+        /// <summary>
+        /// Local address of the path, if known.
+        /// </summary>
+        public global::AWIroh.Endpoint.LocalTransportAddr LocalAddr;
+    }
+
+    public struct ClosedBody
+    {
+        /// <summary>
+        /// Path identifier.
+        /// </summary>
+        public global::AWIroh.Endpoint.PathId Id;
+
+        /// <summary>
+        /// Remote transport address.
+        /// </summary>
+        public global::AWIroh.TransportAddr RemoteAddr;
+
+        /// <summary>
+        /// Local address of the path, if known.
+        /// </summary>
+        public global::AWIroh.Endpoint.LocalTransportAddr LocalAddr;
+
+        /// <summary>
+        /// Path statistics captured at close time.
+        /// </summary>
+        public global::System.Runtime.CompilerServices.StrongBox<global::AWIroh.Endpoint.PathStats> LastStats;
+    }
+
+    public struct SelectedBody
+    {
+        /// <summary>
+        /// Path identifier of the newly selected path.
+        /// </summary>
+        public global::AWIroh.Endpoint.PathId Id;
+
+        /// <summary>
+        /// Remote transport address of the newly selected path.
+        /// </summary>
+        public global::AWIroh.TransportAddr RemoteAddr;
+
+        /// <summary>
+        /// The local address of the newly selected path, if known.
+        /// </summary>
+        public global::AWIroh.Endpoint.LocalTransportAddr LocalAddr;
+    }
+
+    public struct LaggedBody
+    {
+        /// <summary>
+        /// Number of events dropped since the last delivered event.
+        /// </summary>
+        public ulong Missed;
+    }
+
+    public Kind Tag;
+
+    /// <summary>
+    /// A new network path was opened.
+    /// </summary>
+    public OpenedBody Opened;
+
+    /// <summary>
+    /// A network path was closed.
+    /// </summary>
+    public ClosedBody Closed;
+
+    /// <summary>
+    /// This path was selected for transmission of application data.
+    /// </summary>
+    public SelectedBody Selected;
+
+    /// <summary>
+    /// Events were dropped before the subscriber received them.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Yielded when the subscriber does not poll the stream fast enough to keep up with the writer. The current set of open paths and the selected path remain accessible via <c>Connection::paths</c>.
+    /// </para>
+    /// </remarks>
+    public LaggedBody Lagged;
+
 }
 
