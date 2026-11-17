@@ -12097,5 +12097,142 @@ public unsafe partial struct TransportErrorCode : global::System.IEquatable<glob
         return !(left == right);
     }
 
+    public override int GetHashCode()
+    {
+        return 0;
+    }
+}
+
+/// <summary>
+/// Maximum duration of inactivity to accept before timing out the connection
+/// </summary>
+/// <remarks>
+/// <para>
+/// This wraps an underlying <see cref="AWIroh.Endpoint.VarInt"/>, representing the duration in milliseconds. Values can be constructed by converting directly from <c>VarInt</c>, or using <c>TryFrom&lt;Duration&gt;</c>.
+/// </para>
+/// <code>
+/// // A `VarInt`-encoded value in milliseconds
+/// let timeout = IdleTimeout::from(VarInt::from_u32(10_000));
+///
+/// // Try to convert a `Duration` into a `VarInt`-encoded timeout
+/// let timeout = IdleTimeout::try_from(Duration::from_secs(10))?;
+/// </code>
+/// </remarks>
+public unsafe partial struct IdleTimeout : global::System.IComparable<global::AWIroh.Endpoint.IdleTimeout>, global::System.IEquatable<global::AWIroh.Endpoint.IdleTimeout>
+{
+    internal IrohSys.iroh_endpoint_IdleTimeout inner;
+
+    internal IdleTimeout(IrohSys.iroh_endpoint_IdleTimeout inner)
+    {
+        this.inner = inner;
+    }
+
+    public global::AWIroh.Endpoint.VarInt Value
+    {
+        readonly get { return new global::AWIroh.Endpoint.VarInt(inner.value); }
+        set { inner.value = value.inner; }
+    }
+
+    public static unsafe global::AWIroh.Endpoint.IdleTimeout Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_IdleTimeout_default();
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.IdleTimeout(__r);
+    }
+
+    public override int GetHashCode()
+    {
+        ulong h = HashCore();
+        return (int)h ^ (int)(h >> 32);
+    }
+
+    private unsafe ulong HashCore()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_IdleTimeout_hash(inner);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public int CompareTo(global::AWIroh.Endpoint.IdleTimeout other)
+    {
+        return CompareToCore(other);
+    }
+
+    private unsafe sbyte CompareToCore(global::AWIroh.Endpoint.IdleTimeout @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_IdleTimeout_cmp(inner, @other.inner);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public bool Equals(global::AWIroh.Endpoint.IdleTimeout other)
+    {
+        return EqualsCore(other);
+    }
+
+    private unsafe bool EqualsCore(global::AWIroh.Endpoint.IdleTimeout @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_IdleTimeout_eq(inner, @other.inner);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public static unsafe global::AWIroh.Endpoint.IdleTimeout From(global::AWIroh.Endpoint.VarInt @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_IdleTimeout_from_0(@value.inner);
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Endpoint.IdleTimeout(__r);
+    }
+
+    public static unsafe global::AWIroh.Endpoint.IdleTimeout TryFrom(global::System.TimeSpan @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_IdleTimeout_try_from_0(IrohSys.FromTimeSpan(@value));
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_IdleTimeout_iroh_endpoint_VarIntBoundsExceeded_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_endpoint_IdleTimeout_iroh_endpoint_VarIntBoundsExceeded_ptr(&__r);
+        }
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is global::AWIroh.Endpoint.IdleTimeout other && Equals(other);
+    }
+
+    public static bool operator ==(global::AWIroh.Endpoint.IdleTimeout left, global::AWIroh.Endpoint.IdleTimeout right)
+    {
+        return left.Equals(right);
+    }
+
+    public static bool operator !=(global::AWIroh.Endpoint.IdleTimeout left, global::AWIroh.Endpoint.IdleTimeout right)
+    {
+        return !(left == right);
+    }
+}
+
+public unsafe partial struct StreamInfo
+{
+    internal IrohSys.iroh_endpoint_StreamInfo inner;
+
+    internal StreamInfo(IrohSys.iroh_endpoint_StreamInfo inner)
+    {
+        this.inner = inner;
+    }
+
+    public byte Value
+    {
+        readonly get { return inner.value; }
+        set { inner.value = value; }
+    }
 }
 
