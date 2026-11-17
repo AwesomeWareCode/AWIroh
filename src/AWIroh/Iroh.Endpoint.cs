@@ -12236,3 +12236,177 @@ public unsafe partial struct StreamInfo
     }
 }
 
+public unsafe partial struct DatagramInfo
+{
+    internal IrohSys.iroh_endpoint_DatagramInfo inner;
+
+    internal DatagramInfo(IrohSys.iroh_endpoint_DatagramInfo inner)
+    {
+        this.inner = inner;
+    }
+
+    public byte Value
+    {
+        readonly get { return inner.value; }
+        set { inner.value = value; }
+    }
+}
+
+/// <summary>
+/// The type of direct address.
+/// </summary>
+/// <remarks>
+/// <para>
+/// These are the various sources or origins from which an iroh endpoint might have found a possible <see cref="AWIroh.Endpoint.DirectAddr"/>.
+/// </para>
+/// </remarks>
+public enum DirectAddrType : uint
+{
+    /// <summary>
+    /// Not yet determined..
+    /// </summary>
+    Unknown = IrohSys.iroh_endpoint_DirectAddrType.Unknown,
+    /// <summary>
+    /// A locally bound socket address.
+    /// </summary>
+    Local = IrohSys.iroh_endpoint_DirectAddrType.Local,
+    /// <summary>
+    /// Public internet address discovered via QAD.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// When possible an iroh endpoint will perform QAD to discover which is the address from which it sends data on the public internet.  This can be different from locally bound addresses when the endpoint is on a local network which performs NAT or similar.
+    /// </para>
+    /// </remarks>
+    Qad = IrohSys.iroh_endpoint_DirectAddrType.Qad,
+    /// <summary>
+    /// An address assigned by the router using port mapping.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// When possible an iroh endpoint will request a port mapping from the local router to get a publicly routable direct address.
+    /// </para>
+    /// </remarks>
+    Portmapped = IrohSys.iroh_endpoint_DirectAddrType.Portmapped,
+    /// <summary>
+    /// Hard NAT: QAD'ed IPv4 address + local fixed port.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// It is possible to configure iroh to bound to a specific port and independently configure the router to forward this port to the iroh endpoint.  This indicates a situation like this, which still uses QAD to discover the public address.
+    /// </para>
+    /// </remarks>
+    Qad4LocalPort = IrohSys.iroh_endpoint_DirectAddrType.Qad4LocalPort,
+    /// <summary>
+    /// An address explicitly provided by the user via configuration.
+    /// </summary>
+    Config = IrohSys.iroh_endpoint_DirectAddrType.Config,
+}
+
+public static unsafe partial class DirectAddrTypeImpl
+{
+    public static unsafe string ToDisplayString(this global::AWIroh.Endpoint.DirectAddrType self)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_DirectAddrType_to_string((IrohSys.iroh_endpoint_DirectAddrType)self);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+}
+
+/// <summary>
+/// Information how a transport address is used.
+/// </summary>
+public enum TransportAddrUsage : uint
+{
+    /// <summary>
+    /// The address is in active use.
+    /// </summary>
+    Active = IrohSys.iroh_endpoint_TransportAddrUsage.Active,
+    /// <summary>
+    /// The address is not currently used.
+    /// </summary>
+    Inactive = IrohSys.iroh_endpoint_TransportAddrUsage.Inactive,
+}
+
+/// <summary>
+/// Configuration for the portmapper service (UPnP, PCP, NAT-PMP).
+/// </summary>
+/// <remarks>
+/// <para>
+/// Port mapping asks the local router to open an external port so peers can reach this endpoint directly, improving connectivity behind NATs. The discovery step (UPnP uses SSDP multicast) can, however, trigger firewall prompts on some networks — see <c>PortmapperConfig.Disabled</c>.
+/// </para>
+/// <para>
+/// Used with <c>Builder.PortmapperConfig</c>.
+/// </para>
+/// </remarks>
+public enum PortmapperConfig : uint
+{
+    /// <summary>
+    /// Enable portmapping with default settings.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This is the default.
+    /// </para>
+    /// </remarks>
+    Enabled = IrohSys.iroh_endpoint_PortmapperConfig.Enabled,
+    /// <summary>
+    /// Disable portmapping.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Skips the UPnP/PCP/NAT-PMP gateway probing. Use this to avoid the SSDP multicast discovery that can raise firewall dialogs (notably on macOS), at the cost of potentially worse direct connectivity behind some NATs.
+    /// </para>
+    /// </remarks>
+    Disabled = IrohSys.iroh_endpoint_PortmapperConfig.Disabled,
+}
+
+public static unsafe partial class PortmapperConfigImpl
+{
+    public static unsafe global::AWIroh.Endpoint.PortmapperConfig Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_PortmapperConfig_default();
+        IrohSys.CheckPanic();
+        return (global::AWIroh.Endpoint.PortmapperConfig)__r;
+    }
+}
+
+/// <summary>
+/// Outcome of <c>EndpointHooks.BeforeConnect</c>
+/// </summary>
+public enum BeforeConnectOutcome : uint
+{
+    /// <summary>
+    /// Accept the connect attempt.
+    /// </summary>
+    Accept = IrohSys.iroh_endpoint_BeforeConnectOutcome.Accept,
+    /// <summary>
+    /// Reject the connect attempt.
+    /// </summary>
+    Reject = IrohSys.iroh_endpoint_BeforeConnectOutcome.Reject,
+}
+
+/// <summary>
+/// Whether a stream communicates data in both directions or only from the initiator
+/// </summary>
+public enum Dir : uint
+{
+    /// <summary>
+    /// Data flows in both directions
+    /// </summary>
+    Bi = IrohSys.iroh_endpoint_Dir.Bi,
+    /// <summary>
+    /// Data flows only from the stream's initiator
+    /// </summary>
+    Uni = IrohSys.iroh_endpoint_Dir.Uni,
+}
+
