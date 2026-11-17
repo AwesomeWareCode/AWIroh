@@ -12709,5 +12709,188 @@ public unsafe partial struct PathEvent
     /// </remarks>
     public LaggedBody Lagged;
 
+    internal static global::AWIroh.Endpoint.PathEvent Take(ref IrohSys.iroh_endpoint_PathEvent s)
+    {
+        var r = new global::AWIroh.Endpoint.PathEvent { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_PathEvent_Tag.Opened:
+                r.Opened.Id = new global::AWIroh.Endpoint.PathId(s.u.Opened.id);
+                r.Opened.RemoteAddr = global::AWIroh.TransportAddr.Take(ref s.u.Opened.remote_addr);
+                r.Opened.LocalAddr = global::AWIroh.Endpoint.LocalTransportAddr.Take(ref s.u.Opened.local_addr);
+                break;
+            case IrohSys.iroh_endpoint_PathEvent_Tag.Closed:
+                r.Closed.Id = new global::AWIroh.Endpoint.PathId(s.u.Closed.id);
+                r.Closed.RemoteAddr = global::AWIroh.TransportAddr.Take(ref s.u.Closed.remote_addr);
+                r.Closed.LocalAddr = global::AWIroh.Endpoint.LocalTransportAddr.Take(ref s.u.Closed.local_addr);
+                r.Closed.LastStats = new global::System.Runtime.CompilerServices.StrongBox<global::AWIroh.Endpoint.PathStats>(new global::AWIroh.Endpoint.PathStats((*s.u.Closed.last_stats)));
+                break;
+            case IrohSys.iroh_endpoint_PathEvent_Tag.Selected:
+                r.Selected.Id = new global::AWIroh.Endpoint.PathId(s.u.Selected.id);
+                r.Selected.RemoteAddr = global::AWIroh.TransportAddr.Take(ref s.u.Selected.remote_addr);
+                r.Selected.LocalAddr = global::AWIroh.Endpoint.LocalTransportAddr.Take(ref s.u.Selected.local_addr);
+                break;
+            case IrohSys.iroh_endpoint_PathEvent_Tag.Lagged:
+                r.Lagged.Missed = s.u.Lagged.missed;
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_endpoint_PathEvent ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_PathEvent { tag = (IrohSys.iroh_endpoint_PathEvent_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.Opened:
+                s.u.Opened.id = Opened.Id.inner;
+                s.u.Opened.remote_addr = Opened.RemoteAddr.ToSys(a);
+                s.u.Opened.local_addr = Opened.LocalAddr.ToSys(a);
+                break;
+            case Kind.Closed:
+                s.u.Closed.id = Closed.Id.inner;
+                s.u.Closed.remote_addr = Closed.RemoteAddr.ToSys(a);
+                s.u.Closed.local_addr = Closed.LocalAddr.ToSys(a);
+                s.u.Closed.last_stats = a.Box(Closed.LastStats.Value.inner);
+                break;
+            case Kind.Selected:
+                s.u.Selected.id = Selected.Id.inner;
+                s.u.Selected.remote_addr = Selected.RemoteAddr.ToSys(a);
+                s.u.Selected.local_addr = Selected.LocalAddr.ToSys(a);
+                break;
+            case Kind.Lagged:
+                s.u.Lagged.missed = Lagged.Missed;
+                break;
+        }
+        return s;
+    }
+}
+
+/// <summary>
+/// The local address of a network path.
+/// </summary>
+public unsafe partial struct LocalTransportAddr
+{
+    public enum Kind : uint
+    {
+        /// <summary>
+        /// The local IP.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This is almost always present, only some very old operating systems do not support it.
+        /// </para>
+        /// </remarks>
+        Ip = IrohSys.iroh_endpoint_LocalTransportAddr_Tag.Ip,
+        /// <summary>
+        /// The relay over which this network path is connected.
+        /// </summary>
+        Relay = IrohSys.iroh_endpoint_LocalTransportAddr_Tag.Relay,
+        /// <summary>
+        /// The local custom address, if the transport reports one.
+        /// </summary>
+        Custom = IrohSys.iroh_endpoint_LocalTransportAddr_Tag.Custom,
+    }
+
+    public struct IpBody
+    {
+        public global::System.Net.IPAddress? Item1;
+    }
+
+    public struct RelayBody
+    {
+        public global::AWIroh.RelayUrl Item1;
+    }
+
+    public struct CustomBody
+    {
+        public global::AWIroh.CustomAddr? Item1;
+    }
+
+    public Kind Tag;
+
+    /// <summary>
+    /// The local IP.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This is almost always present, only some very old operating systems do not support it.
+    /// </para>
+    /// </remarks>
+    public IpBody Ip;
+
+    /// <summary>
+    /// The relay over which this network path is connected.
+    /// </summary>
+    public RelayBody Relay;
+
+    /// <summary>
+    /// The local custom address, if the transport reports one.
+    /// </summary>
+    public CustomBody Custom;
+
+    internal static global::AWIroh.Endpoint.LocalTransportAddr Take(ref IrohSys.iroh_endpoint_LocalTransportAddr s)
+    {
+        var r = new global::AWIroh.Endpoint.LocalTransportAddr { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_LocalTransportAddr_Tag.Ip:
+                r.Ip.Item1 = IrohSys.Take_awiroh_Option_std_net_IpAddr(ref s.u.Ip._0);
+                break;
+            case IrohSys.iroh_endpoint_LocalTransportAddr_Tag.Relay:
+                r.Relay.Item1 = global::AWIroh.RelayUrl.Take(ref s.u.Relay._0);
+                break;
+            case IrohSys.iroh_endpoint_LocalTransportAddr_Tag.Custom:
+                r.Custom.Item1 = (s.u.Custom._0 == null ? null : global::AWIroh.CustomAddr.Take(ref s.u.Custom._0));
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_endpoint_LocalTransportAddr ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_LocalTransportAddr { tag = (IrohSys.iroh_endpoint_LocalTransportAddr_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.Ip:
+                s.u.Ip._0 = IrohSys.ToSys_awiroh_Option_std_net_IpAddr(Ip.Item1, a);
+                break;
+            case Kind.Relay:
+                s.u.Relay._0 = a.Keep(Relay.Item1).Ptr;
+                break;
+            case Kind.Custom:
+                s.u.Custom._0 = (Custom.Item1 == null ? null : a.Keep(Custom.Item1).Ptr);
+                break;
+        }
+        return s;
+    }
+}
+
+/// <summary>
+/// The remote address for an incoming connection.
+/// </summary>
+/// <remarks>
+/// <para>
+/// When the incoming connection is a direct connection, this is a SocketAddr. When it is a relay connection, we know both the relay URL and the endpoint ID.
+/// </para>
+/// </remarks>
+public unsafe partial struct IncomingAddr
+{
+    public enum Kind : uint
+    {
+        /// <summary>
+        /// A direct connection from an IP address.
+        /// </summary>
+        Ip = IrohSys.iroh_endpoint_IncomingAddr_Tag.Ip,
+        /// <summary>
+        /// A connection via a relay.
+        /// </summary>
+        Relay = IrohSys.iroh_endpoint_IncomingAddr_Tag.Relay,
+        /// <summary>
+        /// A connection via a custom transport.
+        /// </summary>
+        Custom = IrohSys.iroh_endpoint_IncomingAddr_Tag.Custom,
+    }
+
 }
 
