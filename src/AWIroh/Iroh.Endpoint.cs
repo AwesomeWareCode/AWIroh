@@ -12892,5 +12892,160 @@ public unsafe partial struct IncomingAddr
         Custom = IrohSys.iroh_endpoint_IncomingAddr_Tag.Custom,
     }
 
+    public struct IpBody
+    {
+        public global::System.Net.IPEndPoint Item1;
+    }
+
+    public struct RelayBody
+    {
+        /// <summary>
+        /// The URL of the relay.
+        /// </summary>
+        public global::AWIroh.RelayUrl Url;
+
+        /// <summary>
+        /// The endpoint ID of the remote peer.
+        /// </summary>
+        public global::AWIroh.PublicKey EndpointId;
+    }
+
+    public struct CustomBody
+    {
+        public global::AWIroh.CustomAddr Item1;
+    }
+
+    public Kind Tag;
+
+    /// <summary>
+    /// A direct connection from an IP address.
+    /// </summary>
+    public IpBody Ip;
+
+    /// <summary>
+    /// A connection via a relay.
+    /// </summary>
+    public RelayBody Relay;
+
+    /// <summary>
+    /// A connection via a custom transport.
+    /// </summary>
+    public CustomBody Custom;
+
+    internal static global::AWIroh.Endpoint.IncomingAddr Take(ref IrohSys.iroh_endpoint_IncomingAddr s)
+    {
+        var r = new global::AWIroh.Endpoint.IncomingAddr { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_IncomingAddr_Tag.Ip:
+                r.Ip.Item1 = IrohSys.ToIPEndPoint(s.u.Ip._0);
+                break;
+            case IrohSys.iroh_endpoint_IncomingAddr_Tag.Relay:
+                r.Relay.Url = global::AWIroh.RelayUrl.Take(ref s.u.Relay.url);
+                r.Relay.EndpointId = new global::AWIroh.PublicKey(s.u.Relay.endpoint_id);
+                break;
+            case IrohSys.iroh_endpoint_IncomingAddr_Tag.Custom:
+                r.Custom.Item1 = global::AWIroh.CustomAddr.Take(ref s.u.Custom._0);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_endpoint_IncomingAddr ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_IncomingAddr { tag = (IrohSys.iroh_endpoint_IncomingAddr_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.Ip:
+                s.u.Ip._0 = IrohSys.FromIPEndPoint(Ip.Item1);
+                break;
+            case Kind.Relay:
+                s.u.Relay.url = a.Keep(Relay.Url).Ptr;
+                s.u.Relay.endpoint_id = Relay.EndpointId.inner;
+                break;
+            case Kind.Custom:
+                s.u.Custom._0 = a.Keep(Custom.Item1).Ptr;
+                break;
+        }
+        return s;
+    }
+
+    public static unsafe global::AWIroh.Endpoint.IncomingAddr From(global::AWIroh.Endpoint.IncomingAddr @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_value = @value.ToSys(__a);
+        var __r = IrohSys.iroh_endpoint_IncomingAddr_from_0(&__a_value);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.Endpoint.IncomingAddr.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_endpoint_IncomingAddr(&__r);
+        }
+    }
+}
+
+/// <summary>
+/// Outcome of <c>EndpointHooks.AfterHandshake</c>
+/// </summary>
+public unsafe partial struct AfterHandshakeOutcome
+{
+    public enum Kind : uint
+    {
+        /// <summary>
+        /// Accept the connection.
+        /// </summary>
+        Accept = IrohSys.iroh_endpoint_AfterHandshakeOutcome_Tag.Accept,
+        /// <summary>
+        /// Reject and close the connection.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// See <c>Connection::close</c> for details on <c>error_code</c> and <c>reason</c>.
+        /// </para>
+        /// </remarks>
+        Reject = IrohSys.iroh_endpoint_AfterHandshakeOutcome_Tag.Reject,
+    }
+
+    public struct RejectBody
+    {
+        /// <summary>
+        /// Error code to send with the connection close frame.
+        /// </summary>
+        public global::AWIroh.Endpoint.VarInt ErrorCode;
+
+        /// <summary>
+        /// Close reason to send with the connection close frame.
+        /// </summary>
+        public byte[] Reason;
+    }
+
+    public Kind Tag;
+
+    /// <summary>
+    /// Reject and close the connection.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// See <c>Connection::close</c> for details on <c>error_code</c> and <c>reason</c>.
+    /// </para>
+    /// </remarks>
+    public RejectBody Reject;
+
+    internal static global::AWIroh.Endpoint.AfterHandshakeOutcome Take(ref IrohSys.iroh_endpoint_AfterHandshakeOutcome s)
+    {
+        var r = new global::AWIroh.Endpoint.AfterHandshakeOutcome { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_AfterHandshakeOutcome_Tag.Reject:
+                r.Reject.ErrorCode = new global::AWIroh.Endpoint.VarInt(s.u.Reject.error_code);
+                r.Reject.Reason = IrohSys.Take_awiroh_Vec_byte(ref s.u.Reject.reason);
+                break;
+        }
+        return r;
+    }
+
 }
 
