@@ -12410,3 +12410,125 @@ public enum Dir : uint
     Uni = IrohSys.iroh_endpoint_Dir.Uni,
 }
 
+public static unsafe partial class DirImpl
+{
+    public static unsafe string ToDisplayString(this global::AWIroh.Endpoint.Dir self)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Dir_to_string((IrohSys.iroh_endpoint_Dir)self);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+}
+
+/// <summary>
+/// Whether an endpoint was the initiator of a connection
+/// </summary>
+public enum Side : uint
+{
+    /// <summary>
+    /// The initiator of a connection
+    /// </summary>
+    Client = IrohSys.iroh_endpoint_Side.Client,
+    /// <summary>
+    /// The acceptor of a connection
+    /// </summary>
+    Server = IrohSys.iroh_endpoint_Side.Server,
+}
+
+public static unsafe partial class SideImpl
+{
+    /// <summary>
+    /// Shorthand for <c>self == Side::Client</c>
+    /// </summary>
+    public static unsafe bool IsClient(this global::AWIroh.Endpoint.Side self)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Side_is_client((IrohSys.iroh_endpoint_Side)self);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    /// <summary>
+    /// Shorthand for <c>self == Side::Server</c>
+    /// </summary>
+    public static unsafe bool IsServer(this global::AWIroh.Endpoint.Side self)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Side_is_server((IrohSys.iroh_endpoint_Side)self);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public static unsafe global::AWIroh.Endpoint.Side From(global::AWIroh.Endpoint.Side @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_Side_from_0((IrohSys.iroh_endpoint_Side)@value);
+        IrohSys.CheckPanic();
+        return (global::AWIroh.Endpoint.Side)__r;
+    }
+}
+
+/// <summary>
+/// Configuration of the relay servers for an <see cref="AWIroh.Endpoint.Endpoint"/>.
+/// </summary>
+public unsafe partial struct RelayMode
+{
+    public enum Kind : uint
+    {
+        /// <summary>
+        /// Disable relay servers completely. This means that neither listening nor dialing relays will be available.
+        /// </summary>
+        Disabled = IrohSys.iroh_endpoint_RelayMode_Tag.Disabled,
+        /// <summary>
+        /// Use the default relay map, with production relay servers from n0.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// See <c>prod</c> for the severs used.
+        /// </para>
+        /// </remarks>
+        Default = IrohSys.iroh_endpoint_RelayMode_Tag.Default,
+        /// <summary>
+        /// Use the staging relay servers from n0.
+        /// </summary>
+        Staging = IrohSys.iroh_endpoint_RelayMode_Tag.Staging,
+        /// <summary>
+        /// Use a custom relay map.
+        /// </summary>
+        Custom = IrohSys.iroh_endpoint_RelayMode_Tag.Custom,
+    }
+
+    public struct CustomBody
+    {
+        public global::AWIroh.RelayMap Item1;
+    }
+
+    public Kind Tag;
+
+    /// <summary>
+    /// Use a custom relay map.
+    /// </summary>
+    public CustomBody Custom;
+
+    internal static global::AWIroh.Endpoint.RelayMode Take(ref IrohSys.iroh_endpoint_RelayMode s)
+    {
+        var r = new global::AWIroh.Endpoint.RelayMode { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_RelayMode_Tag.Custom:
+                r.Custom.Item1 = global::AWIroh.RelayMap.Take(ref s.u.Custom._0);
+                break;
+        }
+        return r;
+    }
+
+}
+
