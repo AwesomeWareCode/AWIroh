@@ -13416,5 +13416,180 @@ public unsafe partial struct FrameType
         set { inner.tag = (IrohSys.iroh_endpoint_FrameType_Tag)value; }
     }
 
+    public StreamBody Stream
+    {
+        readonly get { return new StreamBody(inner.u.Stream); }
+        set { inner.u.Stream = value.inner; }
+    }
+
+    public DatagramBody Datagram
+    {
+        readonly get { return new DatagramBody(inner.u.Datagram); }
+        set { inner.u.Datagram = value.inner; }
+    }
+}
+
+/// <summary>
+/// The type used to refer to <see cref="AWIroh.Endpoint.FrameType"/>s in closing and transport errors.
+/// </summary>
+public unsafe partial struct MaybeFrame
+{
+    public enum Kind : uint
+    {
+        /// <summary>
+        /// Not attributed to any particular <see cref="AWIroh.Endpoint.FrameType"/>.
+        /// </summary>
+        None = IrohSys.iroh_endpoint_MaybeFrame_Tag.None,
+        /// <summary>
+        /// Attributed to some frame type this implementation does not recognize.
+        /// </summary>
+        Unknown = IrohSys.iroh_endpoint_MaybeFrame_Tag.Unknown,
+        /// <summary>
+        /// Attributed to a specific <see cref="AWIroh.Endpoint.FrameType"/>, never <c>FrameType.Padding</c>.
+        /// </summary>
+        Known = IrohSys.iroh_endpoint_MaybeFrame_Tag.Known,
+    }
+
+    public unsafe struct UnknownBody
+    {
+        internal IrohSys.iroh_endpoint_MaybeFrame_Unknown_Body inner;
+
+        internal UnknownBody(IrohSys.iroh_endpoint_MaybeFrame_Unknown_Body inner)
+        {
+            this.inner = inner;
+        }
+
+        public ulong Item1
+        {
+            readonly get { return inner._0; }
+            set { inner._0 = value; }
+        }
+    }
+
+    public unsafe struct KnownBody
+    {
+        internal IrohSys.iroh_endpoint_MaybeFrame_Known_Body inner;
+
+        internal KnownBody(IrohSys.iroh_endpoint_MaybeFrame_Known_Body inner)
+        {
+            this.inner = inner;
+        }
+
+        public global::AWIroh.Endpoint.FrameType Item1
+        {
+            readonly get { return new global::AWIroh.Endpoint.FrameType(inner._0); }
+            set { inner._0 = value.inner; }
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_MaybeFrame inner;
+
+    internal MaybeFrame(IrohSys.iroh_endpoint_MaybeFrame inner)
+    {
+        this.inner = inner;
+    }
+
+    public Kind Tag
+    {
+        readonly get { return (Kind)inner.tag; }
+        set { inner.tag = (IrohSys.iroh_endpoint_MaybeFrame_Tag)value; }
+    }
+
+    /// <summary>
+    /// Attributed to some frame type this implementation does not recognize.
+    /// </summary>
+    public UnknownBody Unknown
+    {
+        readonly get { return new UnknownBody(inner.u.Unknown); }
+        set { inner.u.Unknown = value.inner; }
+    }
+
+    /// <summary>
+    /// Attributed to a specific <see cref="AWIroh.Endpoint.FrameType"/>, never <c>FrameType.Padding</c>.
+    /// </summary>
+    public KnownBody Known
+    {
+        readonly get { return new KnownBody(inner.u.Known); }
+        set { inner.u.Known = value.inner; }
+    }
+}
+
+/// <summary>
+/// Errors that arise from reading from a stream.
+/// </summary>
+public unsafe partial struct ReadError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        /// <summary>
+        /// The peer abandoned transmitting data on this stream
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Carries an application-defined error code.
+        /// </para>
+        /// </remarks>
+        Reset = IrohSys.iroh_endpoint_ReadError_Tag.Reset,
+        /// <summary>
+        /// The connection was lost
+        /// </summary>
+        ConnectionLost = IrohSys.iroh_endpoint_ReadError_Tag.ConnectionLost,
+        /// <summary>
+        /// The stream has already been stopped, finished, or reset
+        /// </summary>
+        ClosedStream = IrohSys.iroh_endpoint_ReadError_Tag.ClosedStream,
+        /// <summary>
+        /// This was a 0-RTT stream and the server rejected it
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Can only occur on clients for 0-RTT streams, which can be opened using <c>Connecting::into_0rtt()</c>.
+        /// </para>
+        /// </remarks>
+        ZeroRttRejected = IrohSys.iroh_endpoint_ReadError_Tag.ZeroRttRejected,
+    }
+
+    public struct ResetBody
+    {
+        public global::AWIroh.Endpoint.VarInt Item1;
+    }
+
+    public struct ConnectionLostBody
+    {
+        public global::AWIroh.Endpoint.ConnectionError Item1;
+    }
+
+    public Kind Tag;
+
+    /// <summary>
+    /// The peer abandoned transmitting data on this stream
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Carries an application-defined error code.
+    /// </para>
+    /// </remarks>
+    public ResetBody Reset;
+
+    /// <summary>
+    /// The connection was lost
+    /// </summary>
+    public ConnectionLostBody ConnectionLost;
+
+    internal static global::AWIroh.Endpoint.ReadError Take(ref IrohSys.iroh_endpoint_ReadError s)
+    {
+        var r = new global::AWIroh.Endpoint.ReadError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_ReadError_Tag.Reset:
+                r.Reset.Item1 = new global::AWIroh.Endpoint.VarInt(s.u.Reset._0);
+                break;
+            case IrohSys.iroh_endpoint_ReadError_Tag.ConnectionLost:
+                r.ConnectionLost.Item1 = global::AWIroh.Endpoint.ConnectionError.Take(ref s.u.ConnectionLost._0);
+                break;
+        }
+        return r;
+    }
+
 }
 
