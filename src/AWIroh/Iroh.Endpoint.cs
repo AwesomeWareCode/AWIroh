@@ -13047,5 +13047,190 @@ public unsafe partial struct AfterHandshakeOutcome
         return r;
     }
 
+    internal readonly IrohSys.iroh_endpoint_AfterHandshakeOutcome ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_AfterHandshakeOutcome { tag = (IrohSys.iroh_endpoint_AfterHandshakeOutcome_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.Reject:
+                s.u.Reject.error_code = Reject.ErrorCode.inner;
+                s.u.Reject.reason = IrohSys.ToSys_awiroh_Vec_byte(Reject.Reason, a);
+                break;
+        }
+        return s;
+    }
+
+    /// <summary>
+    /// Returns <see cref="AWIroh.Endpoint.Accept"/>.
+    /// </summary>
+    public static unsafe global::AWIroh.Endpoint.AfterHandshakeOutcome AcceptMethod()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_AfterHandshakeOutcome_accept();
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.Endpoint.AfterHandshakeOutcome.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_endpoint_AfterHandshakeOutcome(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns <c>Reject</c>.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.AfterHandshakeOutcome RejectMethod(global::AWIroh.Endpoint.VarInt @error_code, global::System.ReadOnlySpan<byte> @reason)
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        fixed (byte* __a_reason = @reason)
+        {
+            var __r = IrohSys.iroh_endpoint_AfterHandshakeOutcome_reject(&__self, @error_code.inner, __a_reason, (nuint)@reason.Length);
+            IrohSys.CheckPanic();
+            try
+            {
+                return global::AWIroh.Endpoint.AfterHandshakeOutcome.Take(ref __r);
+            }
+            finally
+            {
+                IrohSys.awiroh_drop_iroh_endpoint_AfterHandshakeOutcome(&__r);
+            }
+        }
+    }
+}
+
+/// <summary>
+/// Returned from <c>OutgoingZeroRttConnection.HandshakeCompleted</c>.
+/// </summary>
+public unsafe partial struct ZeroRttStatus
+{
+    public enum Kind : uint
+    {
+        /// <summary>
+        /// If the 0-RTT data was accepted, you can continue to use any streams that were created before the handshake was completed.
+        /// </summary>
+        Accepted = IrohSys.iroh_endpoint_ZeroRttStatus_Tag.Accepted,
+        /// <summary>
+        /// If the 0-RTT data was rejected, any streams that were created before the handshake was completed will error and any data that was previously sent on those streams will need to be resent.
+        /// </summary>
+        Rejected = IrohSys.iroh_endpoint_ZeroRttStatus_Tag.Rejected,
+    }
+
+    public struct AcceptedBody
+    {
+        public global::AWIroh.Endpoint.Connection Item1;
+    }
+
+    public struct RejectedBody
+    {
+        public global::AWIroh.Endpoint.Connection Item1;
+    }
+
+    public Kind Tag;
+
+    /// <summary>
+    /// If the 0-RTT data was accepted, you can continue to use any streams that were created before the handshake was completed.
+    /// </summary>
+    public AcceptedBody Accepted;
+
+    /// <summary>
+    /// If the 0-RTT data was rejected, any streams that were created before the handshake was completed will error and any data that was previously sent on those streams will need to be resent.
+    /// </summary>
+    public RejectedBody Rejected;
+
+    internal static global::AWIroh.Endpoint.ZeroRttStatus Take(ref IrohSys.iroh_endpoint_ZeroRttStatus s)
+    {
+        var r = new global::AWIroh.Endpoint.ZeroRttStatus { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_ZeroRttStatus_Tag.Accepted:
+                r.Accepted.Item1 = global::AWIroh.Endpoint.Connection.Take(ref s.u.Accepted._0);
+                break;
+            case IrohSys.iroh_endpoint_ZeroRttStatus_Tag.Rejected:
+                r.Rejected.Item1 = global::AWIroh.Endpoint.Connection.Take(ref s.u.Rejected._0);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_endpoint_ZeroRttStatus ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_ZeroRttStatus { tag = (IrohSys.iroh_endpoint_ZeroRttStatus_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.Accepted:
+                s.u.Accepted._0 = a.Keep(Accepted.Item1).Ptr;
+                break;
+            case Kind.Rejected:
+                s.u.Rejected._0 = a.Keep(Rejected.Item1).Ptr;
+                break;
+        }
+        return s;
+    }
+}
+
+/// <summary>
+/// Reasons why a connection might be lost
+/// </summary>
+public unsafe partial struct ConnectionError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        /// <summary>
+        /// The peer doesn't implement any supported version
+        /// </summary>
+        VersionMismatch = IrohSys.iroh_endpoint_ConnectionError_Tag.VersionMismatch,
+        /// <summary>
+        /// The peer violated the QUIC specification as understood by this implementation
+        /// </summary>
+        TransportError = IrohSys.iroh_endpoint_ConnectionError_Tag.TransportError,
+        /// <summary>
+        /// The peer's QUIC stack aborted the connection automatically
+        /// </summary>
+        ConnectionClosed = IrohSys.iroh_endpoint_ConnectionError_Tag.ConnectionClosed,
+        /// <summary>
+        /// The peer closed the connection
+        /// </summary>
+        ApplicationClosed = IrohSys.iroh_endpoint_ConnectionError_Tag.ApplicationClosed,
+        /// <summary>
+        /// The peer is unable to continue processing this connection, usually due to having restarted
+        /// </summary>
+        Reset = IrohSys.iroh_endpoint_ConnectionError_Tag.Reset,
+        /// <summary>
+        /// Communication with the peer has lapsed for longer than the negotiated idle timeout
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// If neither side is sending keep-alives, a connection will time out after a long enough idle period even if the peer is still reachable. See also <c>TransportConfig.MaxIdleTimeout</c> and <c>TransportConfig.KeepAliveInterval</c>.
+        /// </para>
+        /// </remarks>
+        TimedOut = IrohSys.iroh_endpoint_ConnectionError_Tag.TimedOut,
+        /// <summary>
+        /// The local application closed the connection
+        /// </summary>
+        LocallyClosed = IrohSys.iroh_endpoint_ConnectionError_Tag.LocallyClosed,
+        /// <summary>
+        /// The connection could not be created because not enough of the CID space is available
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Try using longer connection IDs.
+        /// </para>
+        /// </remarks>
+        CidsExhausted = IrohSys.iroh_endpoint_ConnectionError_Tag.CidsExhausted,
+    }
+
+    public struct TransportErrorBody
+    {
+        public global::AWIroh.Endpoint.TransportError Item1;
+    }
+
+    public struct ConnectionClosedBody
+    {
+        public global::AWIroh.Endpoint.ConnectionClose Item1;
+    }
+
 }
 
