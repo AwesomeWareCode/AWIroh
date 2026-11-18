@@ -13591,5 +13591,182 @@ public unsafe partial struct ReadError : global::AWIroh.IIrohError
         return r;
     }
 
+    internal readonly IrohSys.iroh_endpoint_ReadError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_ReadError { tag = (IrohSys.iroh_endpoint_ReadError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.Reset:
+                s.u.Reset._0 = Reset.Item1.inner;
+                break;
+            case Kind.ConnectionLost:
+                s.u.ConnectionLost._0 = ConnectionLost.Item1.ToSys(a);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.Reset:
+                return $"stream reset by peer: error {Reset.Item1}";
+            case Kind.ConnectionLost:
+                return $"connection lost";
+            case Kind.ClosedStream:
+                return $"closed stream";
+            case Kind.ZeroRttRejected:
+                return $"0-RTT rejected";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.ConnectionLost:
+                return global::AWIroh.IrohException.From(ConnectionLost.Item1);
+        }
+        return null;
+    }
+}
+
+/// <summary>
+/// Errors that arise from reading from a stream.
+/// </summary>
+public unsafe partial struct ReadExactError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        /// <summary>
+        /// The stream finished before all bytes were read
+        /// </summary>
+        FinishedEarly = IrohSys.iroh_endpoint_ReadExactError_Tag.FinishedEarly,
+        /// <summary>
+        /// A read error occurred
+        /// </summary>
+        ReadError = IrohSys.iroh_endpoint_ReadExactError_Tag.ReadError,
+    }
+
+    public struct FinishedEarlyBody
+    {
+        public nuint Item1;
+    }
+
+    public struct ReadErrorBody
+    {
+        public global::AWIroh.Endpoint.ReadError Item1;
+    }
+
+    public Kind Tag;
+
+    /// <summary>
+    /// The stream finished before all bytes were read
+    /// </summary>
+    public FinishedEarlyBody FinishedEarly;
+
+    /// <summary>
+    /// A read error occurred
+    /// </summary>
+    public ReadErrorBody ReadError;
+
+    internal static global::AWIroh.Endpoint.ReadExactError Take(ref IrohSys.iroh_endpoint_ReadExactError s)
+    {
+        var r = new global::AWIroh.Endpoint.ReadExactError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_ReadExactError_Tag.FinishedEarly:
+                r.FinishedEarly.Item1 = s.u.FinishedEarly._0;
+                break;
+            case IrohSys.iroh_endpoint_ReadExactError_Tag.ReadError:
+                r.ReadError.Item1 = global::AWIroh.Endpoint.ReadError.Take(ref s.u.ReadError._0);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_endpoint_ReadExactError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_ReadExactError { tag = (IrohSys.iroh_endpoint_ReadExactError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.FinishedEarly:
+                s.u.FinishedEarly._0 = FinishedEarly.Item1;
+                break;
+            case Kind.ReadError:
+                s.u.ReadError._0 = ReadError.Item1.ToSys(a);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.FinishedEarly:
+                return $"stream finished early ({FinishedEarly.Item1} bytes read)";
+            case Kind.ReadError:
+                return ReadError.Item1.ToString()!;
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.ReadError:
+                return global::AWIroh.IrohException.From(ReadError.Item1);
+        }
+        return null;
+    }
+}
+
+/// <summary>
+/// Errors from <c>RecvStream.ReadToEnd</c>
+/// </summary>
+public unsafe partial struct ReadToEndError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        /// <summary>
+        /// An error occurred during reading
+        /// </summary>
+        Read = IrohSys.iroh_endpoint_ReadToEndError_Tag.Read,
+        /// <summary>
+        /// The stream is larger than the user-supplied limit
+        /// </summary>
+        TooLong = IrohSys.iroh_endpoint_ReadToEndError_Tag.TooLong,
+    }
+
+    public struct ReadBody
+    {
+        public global::AWIroh.Endpoint.ReadError Item1;
+    }
+
+    public Kind Tag;
+
+    /// <summary>
+    /// An error occurred during reading
+    /// </summary>
+    public ReadBody Read;
+
+    internal static global::AWIroh.Endpoint.ReadToEndError Take(ref IrohSys.iroh_endpoint_ReadToEndError s)
+    {
+        var r = new global::AWIroh.Endpoint.ReadToEndError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_ReadToEndError_Tag.Read:
+                r.Read.Item1 = global::AWIroh.Endpoint.ReadError.Take(ref s.u.Read._0);
+                break;
+        }
+        return r;
+    }
+
 }
 
