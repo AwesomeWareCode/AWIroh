@@ -13232,5 +13232,189 @@ public unsafe partial struct ConnectionError : global::AWIroh.IIrohError
         public global::AWIroh.Endpoint.ConnectionClose Item1;
     }
 
+    public struct ApplicationClosedBody
+    {
+        public global::AWIroh.Endpoint.ApplicationClose Item1;
+    }
+
+    public Kind Tag;
+
+    /// <summary>
+    /// The peer violated the QUIC specification as understood by this implementation
+    /// </summary>
+    public TransportErrorBody TransportError;
+
+    /// <summary>
+    /// The peer's QUIC stack aborted the connection automatically
+    /// </summary>
+    public ConnectionClosedBody ConnectionClosed;
+
+    /// <summary>
+    /// The peer closed the connection
+    /// </summary>
+    public ApplicationClosedBody ApplicationClosed;
+
+    internal static global::AWIroh.Endpoint.ConnectionError Take(ref IrohSys.iroh_endpoint_ConnectionError s)
+    {
+        var r = new global::AWIroh.Endpoint.ConnectionError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_ConnectionError_Tag.TransportError:
+                r.TransportError.Item1 = global::AWIroh.Endpoint.TransportError.Take(ref s.u.TransportError._0);
+                break;
+            case IrohSys.iroh_endpoint_ConnectionError_Tag.ConnectionClosed:
+                r.ConnectionClosed.Item1 = global::AWIroh.Endpoint.ConnectionClose.Take(ref s.u.ConnectionClosed._0);
+                break;
+            case IrohSys.iroh_endpoint_ConnectionError_Tag.ApplicationClosed:
+                r.ApplicationClosed.Item1 = global::AWIroh.Endpoint.ApplicationClose.Take(ref s.u.ApplicationClosed._0);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_endpoint_ConnectionError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_ConnectionError { tag = (IrohSys.iroh_endpoint_ConnectionError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.TransportError:
+                s.u.TransportError._0 = TransportError.Item1.ToSys(a);
+                break;
+            case Kind.ConnectionClosed:
+                s.u.ConnectionClosed._0 = ConnectionClosed.Item1.ToSys(a);
+                break;
+            case Kind.ApplicationClosed:
+                s.u.ApplicationClosed._0 = ApplicationClosed.Item1.ToSys(a);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.VersionMismatch:
+                return $"peer doesn't implement any supported version";
+            case Kind.TransportError:
+                return TransportError.Item1.ToString()!;
+            case Kind.ConnectionClosed:
+                return $"aborted by peer: {ConnectionClosed.Item1}";
+            case Kind.ApplicationClosed:
+                return $"closed by peer: {ApplicationClosed.Item1}";
+            case Kind.Reset:
+                return $"reset by peer";
+            case Kind.TimedOut:
+                return $"timed out";
+            case Kind.LocallyClosed:
+                return $"closed";
+            case Kind.CidsExhausted:
+                return $"CIDs exhausted";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        return null;
+    }
+}
+
+public unsafe partial struct FrameType
+{
+    public enum Kind : uint
+    {
+        Padding = IrohSys.iroh_endpoint_FrameType_Tag.Padding,
+        Ping = IrohSys.iroh_endpoint_FrameType_Tag.Ping,
+        Ack = IrohSys.iroh_endpoint_FrameType_Tag.Ack,
+        AckEcn = IrohSys.iroh_endpoint_FrameType_Tag.AckEcn,
+        ResetStream = IrohSys.iroh_endpoint_FrameType_Tag.ResetStream,
+        StopSending = IrohSys.iroh_endpoint_FrameType_Tag.StopSending,
+        Crypto = IrohSys.iroh_endpoint_FrameType_Tag.Crypto,
+        NewToken = IrohSys.iroh_endpoint_FrameType_Tag.NewToken,
+        Stream = IrohSys.iroh_endpoint_FrameType_Tag.Stream,
+        MaxData = IrohSys.iroh_endpoint_FrameType_Tag.MaxData,
+        MaxStreamData = IrohSys.iroh_endpoint_FrameType_Tag.MaxStreamData,
+        MaxStreamsBidi = IrohSys.iroh_endpoint_FrameType_Tag.MaxStreamsBidi,
+        MaxStreamsUni = IrohSys.iroh_endpoint_FrameType_Tag.MaxStreamsUni,
+        DataBlocked = IrohSys.iroh_endpoint_FrameType_Tag.DataBlocked,
+        StreamDataBlocked = IrohSys.iroh_endpoint_FrameType_Tag.StreamDataBlocked,
+        StreamsBlockedBidi = IrohSys.iroh_endpoint_FrameType_Tag.StreamsBlockedBidi,
+        StreamsBlockedUni = IrohSys.iroh_endpoint_FrameType_Tag.StreamsBlockedUni,
+        NewConnectionId = IrohSys.iroh_endpoint_FrameType_Tag.NewConnectionId,
+        RetireConnectionId = IrohSys.iroh_endpoint_FrameType_Tag.RetireConnectionId,
+        PathChallenge = IrohSys.iroh_endpoint_FrameType_Tag.PathChallenge,
+        PathResponse = IrohSys.iroh_endpoint_FrameType_Tag.PathResponse,
+        ConnectionClose = IrohSys.iroh_endpoint_FrameType_Tag.ConnectionClose,
+        ApplicationClose = IrohSys.iroh_endpoint_FrameType_Tag.ApplicationClose,
+        HandshakeDone = IrohSys.iroh_endpoint_FrameType_Tag.HandshakeDone,
+        AckFrequency = IrohSys.iroh_endpoint_FrameType_Tag.AckFrequency,
+        ImmediateAck = IrohSys.iroh_endpoint_FrameType_Tag.ImmediateAck,
+        Datagram = IrohSys.iroh_endpoint_FrameType_Tag.Datagram,
+        ObservedIpv4Addr = IrohSys.iroh_endpoint_FrameType_Tag.ObservedIpv4Addr,
+        ObservedIpv6Addr = IrohSys.iroh_endpoint_FrameType_Tag.ObservedIpv6Addr,
+        PathAck = IrohSys.iroh_endpoint_FrameType_Tag.PathAck,
+        PathAckEcn = IrohSys.iroh_endpoint_FrameType_Tag.PathAckEcn,
+        PathAbandon = IrohSys.iroh_endpoint_FrameType_Tag.PathAbandon,
+        PathStatusBackup = IrohSys.iroh_endpoint_FrameType_Tag.PathStatusBackup,
+        PathStatusAvailable = IrohSys.iroh_endpoint_FrameType_Tag.PathStatusAvailable,
+        PathNewConnectionId = IrohSys.iroh_endpoint_FrameType_Tag.PathNewConnectionId,
+        PathRetireConnectionId = IrohSys.iroh_endpoint_FrameType_Tag.PathRetireConnectionId,
+        MaxPathId = IrohSys.iroh_endpoint_FrameType_Tag.MaxPathId,
+        PathsBlocked = IrohSys.iroh_endpoint_FrameType_Tag.PathsBlocked,
+        PathCidsBlocked = IrohSys.iroh_endpoint_FrameType_Tag.PathCidsBlocked,
+        AddIpv4Address = IrohSys.iroh_endpoint_FrameType_Tag.AddIpv4Address,
+        AddIpv6Address = IrohSys.iroh_endpoint_FrameType_Tag.AddIpv6Address,
+        ReachOutAtIpv4 = IrohSys.iroh_endpoint_FrameType_Tag.ReachOutAtIpv4,
+        ReachOutAtIpv6 = IrohSys.iroh_endpoint_FrameType_Tag.ReachOutAtIpv6,
+        RemoveAddress = IrohSys.iroh_endpoint_FrameType_Tag.RemoveAddress,
+    }
+
+    public unsafe struct StreamBody
+    {
+        internal IrohSys.iroh_endpoint_FrameType_Stream_Body inner;
+
+        internal StreamBody(IrohSys.iroh_endpoint_FrameType_Stream_Body inner)
+        {
+            this.inner = inner;
+        }
+
+        public global::AWIroh.Endpoint.StreamInfo Item1
+        {
+            readonly get { return new global::AWIroh.Endpoint.StreamInfo(inner._0); }
+            set { inner._0 = value.inner; }
+        }
+    }
+
+    public unsafe struct DatagramBody
+    {
+        internal IrohSys.iroh_endpoint_FrameType_Datagram_Body inner;
+
+        internal DatagramBody(IrohSys.iroh_endpoint_FrameType_Datagram_Body inner)
+        {
+            this.inner = inner;
+        }
+
+        public global::AWIroh.Endpoint.DatagramInfo Item1
+        {
+            readonly get { return new global::AWIroh.Endpoint.DatagramInfo(inner._0); }
+            set { inner._0 = value.inner; }
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_FrameType inner;
+
+    internal FrameType(IrohSys.iroh_endpoint_FrameType inner)
+    {
+        this.inner = inner;
+    }
+
+    public Kind Tag
+    {
+        readonly get { return (Kind)inner.tag; }
+        set { inner.tag = (IrohSys.iroh_endpoint_FrameType_Tag)value; }
+    }
+
 }
 
