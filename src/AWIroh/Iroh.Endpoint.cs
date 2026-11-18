@@ -13768,5 +13768,189 @@ public unsafe partial struct ReadToEndError : global::AWIroh.IIrohError
         return r;
     }
 
+    internal readonly IrohSys.iroh_endpoint_ReadToEndError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_ReadToEndError { tag = (IrohSys.iroh_endpoint_ReadToEndError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.Read:
+                s.u.Read._0 = Read.Item1.ToSys(a);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.Read:
+                return $"read error: {Read.Item1}";
+            case Kind.TooLong:
+                return $"stream too long";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.Read:
+                return global::AWIroh.IrohException.From(Read.Item1);
+        }
+        return null;
+    }
+}
+
+/// <summary>
+/// Errors that arise while waiting for a stream to be reset
+/// </summary>
+public unsafe partial struct ResetError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        /// <summary>
+        /// The connection was lost
+        /// </summary>
+        ConnectionLost = IrohSys.iroh_endpoint_ResetError_Tag.ConnectionLost,
+        /// <summary>
+        /// This was a 0-RTT stream and the server rejected it
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Can only occur on clients for 0-RTT streams, which can be opened using <c>Connecting::into_0rtt()</c>.
+        /// </para>
+        /// </remarks>
+        ZeroRttRejected = IrohSys.iroh_endpoint_ResetError_Tag.ZeroRttRejected,
+    }
+
+    public struct ConnectionLostBody
+    {
+        public global::AWIroh.Endpoint.ConnectionError Item1;
+    }
+
+    public Kind Tag;
+
+    /// <summary>
+    /// The connection was lost
+    /// </summary>
+    public ConnectionLostBody ConnectionLost;
+
+    internal static global::AWIroh.Endpoint.ResetError Take(ref IrohSys.iroh_endpoint_ResetError s)
+    {
+        var r = new global::AWIroh.Endpoint.ResetError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_ResetError_Tag.ConnectionLost:
+                r.ConnectionLost.Item1 = global::AWIroh.Endpoint.ConnectionError.Take(ref s.u.ConnectionLost._0);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_endpoint_ResetError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_ResetError { tag = (IrohSys.iroh_endpoint_ResetError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.ConnectionLost:
+                s.u.ConnectionLost._0 = ConnectionLost.Item1.ToSys(a);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.ConnectionLost:
+                return $"connection lost";
+            case Kind.ZeroRttRejected:
+                return $"0-RTT rejected";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.ConnectionLost:
+                return global::AWIroh.IrohException.From(ConnectionLost.Item1);
+        }
+        return null;
+    }
+}
+
+/// <summary>
+/// Errors that can arise when sending a datagram
+/// </summary>
+public unsafe partial struct SendDatagramError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        /// <summary>
+        /// The peer does not support receiving datagram frames
+        /// </summary>
+        UnsupportedByPeer = IrohSys.iroh_endpoint_SendDatagramError_Tag.UnsupportedByPeer,
+        /// <summary>
+        /// Datagram support is disabled locally
+        /// </summary>
+        Disabled = IrohSys.iroh_endpoint_SendDatagramError_Tag.Disabled,
+        /// <summary>
+        /// The datagram is larger than the connection can currently accommodate
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Indicates that the path MTU minus overhead or the limit advertised by the peer has been exceeded.
+        /// </para>
+        /// </remarks>
+        TooLarge = IrohSys.iroh_endpoint_SendDatagramError_Tag.TooLarge,
+        /// <summary>
+        /// The connection was lost
+        /// </summary>
+        ConnectionLost = IrohSys.iroh_endpoint_SendDatagramError_Tag.ConnectionLost,
+    }
+
+    public struct ConnectionLostBody
+    {
+        public global::AWIroh.Endpoint.ConnectionError Item1;
+    }
+
+    public Kind Tag;
+
+    /// <summary>
+    /// The connection was lost
+    /// </summary>
+    public ConnectionLostBody ConnectionLost;
+
+    internal static global::AWIroh.Endpoint.SendDatagramError Take(ref IrohSys.iroh_endpoint_SendDatagramError s)
+    {
+        var r = new global::AWIroh.Endpoint.SendDatagramError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_SendDatagramError_Tag.ConnectionLost:
+                r.ConnectionLost.Item1 = global::AWIroh.Endpoint.ConnectionError.Take(ref s.u.ConnectionLost._0);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_endpoint_SendDatagramError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_SendDatagramError { tag = (IrohSys.iroh_endpoint_SendDatagramError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.ConnectionLost:
+                s.u.ConnectionLost._0 = ConnectionLost.Item1.ToSys(a);
+                break;
+        }
+        return s;
+    }
+
 }
 
