@@ -13952,5 +13952,177 @@ public unsafe partial struct SendDatagramError : global::AWIroh.IIrohError
         return s;
     }
 
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.UnsupportedByPeer:
+                return $"datagrams not supported by peer";
+            case Kind.Disabled:
+                return $"datagram support disabled";
+            case Kind.TooLarge:
+                return $"datagram too large";
+            case Kind.ConnectionLost:
+                return $"connection lost";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.ConnectionLost:
+                return global::AWIroh.IrohException.From(ConnectionLost.Item1);
+        }
+        return null;
+    }
+}
+
+/// <summary>
+/// Errors that arise while monitoring for a send stream stop from the peer
+/// </summary>
+public unsafe partial struct StoppedError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        /// <summary>
+        /// The connection was lost
+        /// </summary>
+        ConnectionLost = IrohSys.iroh_endpoint_StoppedError_Tag.ConnectionLost,
+        /// <summary>
+        /// This was a 0-RTT stream and the server rejected it
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Can only occur on clients for 0-RTT streams, which can be opened using <c>Connecting::into_0rtt()</c>.
+        /// </para>
+        /// </remarks>
+        ZeroRttRejected = IrohSys.iroh_endpoint_StoppedError_Tag.ZeroRttRejected,
+    }
+
+    public struct ConnectionLostBody
+    {
+        public global::AWIroh.Endpoint.ConnectionError Item1;
+    }
+
+    public Kind Tag;
+
+    /// <summary>
+    /// The connection was lost
+    /// </summary>
+    public ConnectionLostBody ConnectionLost;
+
+    internal static global::AWIroh.Endpoint.StoppedError Take(ref IrohSys.iroh_endpoint_StoppedError s)
+    {
+        var r = new global::AWIroh.Endpoint.StoppedError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_StoppedError_Tag.ConnectionLost:
+                r.ConnectionLost.Item1 = global::AWIroh.Endpoint.ConnectionError.Take(ref s.u.ConnectionLost._0);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_endpoint_StoppedError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_StoppedError { tag = (IrohSys.iroh_endpoint_StoppedError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.ConnectionLost:
+                s.u.ConnectionLost._0 = ConnectionLost.Item1.ToSys(a);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.ConnectionLost:
+                return $"connection lost";
+            case Kind.ZeroRttRejected:
+                return $"0-RTT rejected";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.ConnectionLost:
+                return global::AWIroh.IrohException.From(ConnectionLost.Item1);
+        }
+        return null;
+    }
+}
+
+/// <summary>
+/// Errors that arise from writing to a stream
+/// </summary>
+public unsafe partial struct WriteError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        /// <summary>
+        /// The peer is no longer accepting data on this stream
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Carries an application-defined error code.
+        /// </para>
+        /// </remarks>
+        Stopped = IrohSys.iroh_endpoint_WriteError_Tag.Stopped,
+        /// <summary>
+        /// The connection was lost
+        /// </summary>
+        ConnectionLost = IrohSys.iroh_endpoint_WriteError_Tag.ConnectionLost,
+        /// <summary>
+        /// The stream has already been finished or reset
+        /// </summary>
+        ClosedStream = IrohSys.iroh_endpoint_WriteError_Tag.ClosedStream,
+        /// <summary>
+        /// This was a 0-RTT stream and the server rejected it
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Can only occur on clients for 0-RTT streams, which can be opened using <c>Connecting::into_0rtt()</c>.
+        /// </para>
+        /// </remarks>
+        ZeroRttRejected = IrohSys.iroh_endpoint_WriteError_Tag.ZeroRttRejected,
+    }
+
+    public struct StoppedBody
+    {
+        public global::AWIroh.Endpoint.VarInt Item1;
+    }
+
+    public struct ConnectionLostBody
+    {
+        public global::AWIroh.Endpoint.ConnectionError Item1;
+    }
+
+    public Kind Tag;
+
+    /// <summary>
+    /// The peer is no longer accepting data on this stream
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Carries an application-defined error code.
+    /// </para>
+    /// </remarks>
+    public StoppedBody Stopped;
+
+    /// <summary>
+    /// The connection was lost
+    /// </summary>
+    public ConnectionLostBody ConnectionLost;
+
 }
 
