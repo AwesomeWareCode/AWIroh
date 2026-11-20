@@ -14925,5 +14925,188 @@ public unsafe partial struct ConnectWithOptsError : global::AWIroh.IIrohError
         return s;
     }
 
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.SelfConnect:
+                return $"Connecting to ourself is not supported";
+            case Kind.NoAddress:
+                return $"No addressing information available";
+            case Kind.Noq:
+                return $"Unable to connect to remote";
+            case Kind.InternalConsistencyError:
+                return $"Internal consistency error";
+            case Kind.LocallyRejected:
+                return $"Connection was rejected locally";
+            case Kind.EndpointClosed:
+                return $"Endpoint is closed";
+            case Kind.InvalidAlpn:
+                return $"Invalid ALPN";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.NoAddress:
+                return global::AWIroh.IrohException.From(NoAddress.Source);
+            case Kind.Noq:
+                return global::AWIroh.IrohException.From(Noq.Source);
+            case Kind.InternalConsistencyError:
+                return new global::AWIroh.IrohException(InternalConsistencyError.Source);
+        }
+        return null;
+    }
+
+    public static unsafe global::AWIroh.Endpoint.ConnectWithOptsError From(global::AWIroh.Endpoint.QuicConnectError @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_value = @value.ToSys(__a);
+        var __r = IrohSys.iroh_endpoint_ConnectWithOptsError_from_2(&__a_value);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.Endpoint.ConnectWithOptsError.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_endpoint_ConnectWithOptsError(&__r);
+        }
+    }
+}
+
+public unsafe partial struct ConnectError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        Connect = IrohSys.iroh_endpoint_ConnectError_Tag.Connect,
+        Connecting = IrohSys.iroh_endpoint_ConnectError_Tag.Connecting,
+        Connection = IrohSys.iroh_endpoint_ConnectError_Tag.Connection,
+    }
+
+    public struct ConnectBody
+    {
+        public global::AWIroh.Endpoint.ConnectWithOptsError Source;
+    }
+
+    public struct ConnectingBody
+    {
+        public global::AWIroh.Endpoint.ConnectingError Source;
+    }
+
+    public struct ConnectionBody
+    {
+        public global::AWIroh.Endpoint.ConnectionError Source;
+    }
+
+    public Kind Tag;
+
+    public ConnectBody Connect;
+
+    public ConnectingBody Connecting;
+
+    public ConnectionBody Connection;
+
+    internal static global::AWIroh.Endpoint.ConnectError Take(ref IrohSys.iroh_endpoint_ConnectError s)
+    {
+        var r = new global::AWIroh.Endpoint.ConnectError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_ConnectError_Tag.Connect:
+                r.Connect.Source = global::AWIroh.Endpoint.ConnectWithOptsError.Take(ref s.u.Connect.source);
+                break;
+            case IrohSys.iroh_endpoint_ConnectError_Tag.Connecting:
+                r.Connecting.Source = global::AWIroh.Endpoint.ConnectingError.Take(ref s.u.Connecting.source);
+                break;
+            case IrohSys.iroh_endpoint_ConnectError_Tag.Connection:
+                r.Connection.Source = global::AWIroh.Endpoint.ConnectionError.Take(ref s.u.Connection.source);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_endpoint_ConnectError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_ConnectError { tag = (IrohSys.iroh_endpoint_ConnectError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.Connect:
+                s.u.Connect.source = Connect.Source.ToSys(a);
+                break;
+            case Kind.Connecting:
+                s.u.Connecting.source = Connecting.Source.ToSys(a);
+                break;
+            case Kind.Connection:
+                s.u.Connection.source = Connection.Source.ToSys(a);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.Connect:
+                return Connect.Source.ToString()!;
+            case Kind.Connecting:
+                return Connecting.Source.ToString()!;
+            case Kind.Connection:
+                return Connection.Source.ToString()!;
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.Connect:
+                return global::AWIroh.IrohException.From(Connect.Source);
+            case Kind.Connecting:
+                return global::AWIroh.IrohException.From(Connecting.Source);
+            case Kind.Connection:
+                return global::AWIroh.IrohException.From(Connection.Source);
+        }
+        return null;
+    }
+}
+
+public unsafe partial struct EndpointError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        Closed = IrohSys.iroh_endpoint_EndpointError_Tag.Closed,
+    }
+
+    internal IrohSys.iroh_endpoint_EndpointError inner;
+
+    internal EndpointError(IrohSys.iroh_endpoint_EndpointError inner)
+    {
+        this.inner = inner;
+    }
+
+    public Kind Tag
+    {
+        readonly get { return (Kind)inner.tag; }
+        set { inner.tag = (IrohSys.iroh_endpoint_EndpointError_Tag)value; }
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.Closed:
+                return $"Endpoint is closed";
+            default:
+                return Tag.ToString();
+        }
+    }
+
 }
 
