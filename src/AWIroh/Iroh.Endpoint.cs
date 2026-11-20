@@ -14124,5 +14124,178 @@ public unsafe partial struct WriteError : global::AWIroh.IIrohError
     /// </summary>
     public ConnectionLostBody ConnectionLost;
 
+    internal static global::AWIroh.Endpoint.WriteError Take(ref IrohSys.iroh_endpoint_WriteError s)
+    {
+        var r = new global::AWIroh.Endpoint.WriteError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_WriteError_Tag.Stopped:
+                r.Stopped.Item1 = new global::AWIroh.Endpoint.VarInt(s.u.Stopped._0);
+                break;
+            case IrohSys.iroh_endpoint_WriteError_Tag.ConnectionLost:
+                r.ConnectionLost.Item1 = global::AWIroh.Endpoint.ConnectionError.Take(ref s.u.ConnectionLost._0);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_endpoint_WriteError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_WriteError { tag = (IrohSys.iroh_endpoint_WriteError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.Stopped:
+                s.u.Stopped._0 = Stopped.Item1.inner;
+                break;
+            case Kind.ConnectionLost:
+                s.u.ConnectionLost._0 = ConnectionLost.Item1.ToSys(a);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.Stopped:
+                return $"sending stopped by peer: error {Stopped.Item1}";
+            case Kind.ConnectionLost:
+                return $"connection lost";
+            case Kind.ClosedStream:
+                return $"closed stream";
+            case Kind.ZeroRttRejected:
+                return $"0-RTT rejected";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.ConnectionLost:
+                return global::AWIroh.IrohException.From(ConnectionLost.Item1);
+        }
+        return null;
+    }
+
+    public static unsafe global::AWIroh.Endpoint.WriteError From(global::AWIroh.Endpoint.ClosedStream @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_WriteError_from_1(@value.Release());
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.Endpoint.WriteError.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_endpoint_WriteError(&__r);
+        }
+    }
+}
+
+/// <summary>
+/// Errors in the parameters being used to create a new connection
+/// </summary>
+/// <remarks>
+/// <para>
+/// These arise before any I/O has been performed.
+/// </para>
+/// </remarks>
+public unsafe partial struct QuicConnectError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        /// <summary>
+        /// The endpoint can no longer create new connections
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Indicates that a necessary component of the endpoint has been dropped or otherwise disabled.
+        /// </para>
+        /// </remarks>
+        EndpointStopping = IrohSys.iroh_endpoint_QuicConnectError_Tag.EndpointStopping,
+        /// <summary>
+        /// The connection could not be created because not enough of the CID space is available
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Try using longer connection IDs
+        /// </para>
+        /// </remarks>
+        CidsExhausted = IrohSys.iroh_endpoint_QuicConnectError_Tag.CidsExhausted,
+        /// <summary>
+        /// The given server name was malformed
+        /// </summary>
+        InvalidServerName = IrohSys.iroh_endpoint_QuicConnectError_Tag.InvalidServerName,
+        /// <summary>
+        /// The remote <c>SocketAddr</c> supplied was malformed
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Examples include attempting to connect to port 0, or using an inappropriate address family.
+        /// </para>
+        /// </remarks>
+        InvalidRemoteAddress = IrohSys.iroh_endpoint_QuicConnectError_Tag.InvalidRemoteAddress,
+        /// <summary>
+        /// No default client configuration was set up
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Use <c>Endpoint::connect_with</c> to specify a client configuration.
+        /// </para>
+        /// </remarks>
+        NoDefaultClientConfig = IrohSys.iroh_endpoint_QuicConnectError_Tag.NoDefaultClientConfig,
+        /// <summary>
+        /// The local endpoint does not support the QUIC version specified in the client configuration
+        /// </summary>
+        UnsupportedVersion = IrohSys.iroh_endpoint_QuicConnectError_Tag.UnsupportedVersion,
+    }
+
+    public struct InvalidServerNameBody
+    {
+        public string Item1;
+    }
+
+    public struct InvalidRemoteAddressBody
+    {
+        public global::System.Net.IPEndPoint Item1;
+    }
+
+    public Kind Tag;
+
+    /// <summary>
+    /// The given server name was malformed
+    /// </summary>
+    public InvalidServerNameBody InvalidServerName;
+
+    /// <summary>
+    /// The remote <c>SocketAddr</c> supplied was malformed
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Examples include attempting to connect to port 0, or using an inappropriate address family.
+    /// </para>
+    /// </remarks>
+    public InvalidRemoteAddressBody InvalidRemoteAddress;
+
+    internal static global::AWIroh.Endpoint.QuicConnectError Take(ref IrohSys.iroh_endpoint_QuicConnectError s)
+    {
+        var r = new global::AWIroh.Endpoint.QuicConnectError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_QuicConnectError_Tag.InvalidServerName:
+                r.InvalidServerName.Item1 = IrohSys.ToManagedString(s.u.InvalidServerName._0);
+                break;
+            case IrohSys.iroh_endpoint_QuicConnectError_Tag.InvalidRemoteAddress:
+                r.InvalidRemoteAddress.Item1 = IrohSys.ToIPEndPoint(s.u.InvalidRemoteAddress._0);
+                break;
+        }
+        return r;
+    }
+
 }
 
