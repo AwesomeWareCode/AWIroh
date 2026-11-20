@@ -14746,3 +14746,184 @@ public unsafe partial struct AuthenticationError : global::AWIroh.IIrohError
     }
 }
 
+public unsafe partial struct ConnectingError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        ConnectionError = IrohSys.iroh_endpoint_ConnectingError_Tag.ConnectionError,
+        HandshakeFailure = IrohSys.iroh_endpoint_ConnectingError_Tag.HandshakeFailure,
+        InternalConsistencyError = IrohSys.iroh_endpoint_ConnectingError_Tag.InternalConsistencyError,
+        LocallyRejected = IrohSys.iroh_endpoint_ConnectingError_Tag.LocallyRejected,
+    }
+
+    public struct ConnectionErrorBody
+    {
+        public global::AWIroh.Endpoint.ConnectionError Source;
+    }
+
+    public struct HandshakeFailureBody
+    {
+        public global::AWIroh.Endpoint.AuthenticationError Source;
+    }
+
+    public struct InternalConsistencyErrorBody
+    {
+        /// <summary>
+        /// Private source type, cannot be created publicly.
+        /// </summary>
+        public string Source;
+    }
+
+    public Kind Tag;
+
+    public ConnectionErrorBody ConnectionError;
+
+    public HandshakeFailureBody HandshakeFailure;
+
+    public InternalConsistencyErrorBody InternalConsistencyError;
+
+    internal static global::AWIroh.Endpoint.ConnectingError Take(ref IrohSys.iroh_endpoint_ConnectingError s)
+    {
+        var r = new global::AWIroh.Endpoint.ConnectingError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_ConnectingError_Tag.ConnectionError:
+                r.ConnectionError.Source = global::AWIroh.Endpoint.ConnectionError.Take(ref s.u.ConnectionError.source);
+                break;
+            case IrohSys.iroh_endpoint_ConnectingError_Tag.HandshakeFailure:
+                r.HandshakeFailure.Source = global::AWIroh.Endpoint.AuthenticationError.Take(ref s.u.HandshakeFailure.source);
+                break;
+            case IrohSys.iroh_endpoint_ConnectingError_Tag.InternalConsistencyError:
+                r.InternalConsistencyError.Source = IrohSys.ToManagedString(s.u.InternalConsistencyError.source);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_endpoint_ConnectingError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_ConnectingError { tag = (IrohSys.iroh_endpoint_ConnectingError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.ConnectionError:
+                s.u.ConnectionError.source = ConnectionError.Source.ToSys(a);
+                break;
+            case Kind.HandshakeFailure:
+                s.u.HandshakeFailure.source = HandshakeFailure.Source.ToSys(a);
+                break;
+            case Kind.InternalConsistencyError:
+                s.u.InternalConsistencyError.source = a.String(InternalConsistencyError.Source);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.ConnectionError:
+                return ConnectionError.Source.ToString()!;
+            case Kind.HandshakeFailure:
+                return $"Failure finalizing the handshake";
+            case Kind.InternalConsistencyError:
+                return $"internal consistency error";
+            case Kind.LocallyRejected:
+                return $"Connection was rejected locally";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.ConnectionError:
+                return global::AWIroh.IrohException.From(ConnectionError.Source);
+            case Kind.HandshakeFailure:
+                return global::AWIroh.IrohException.From(HandshakeFailure.Source);
+            case Kind.InternalConsistencyError:
+                return new global::AWIroh.IrohException(InternalConsistencyError.Source);
+        }
+        return null;
+    }
+}
+
+public unsafe partial struct ConnectWithOptsError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        SelfConnect = IrohSys.iroh_endpoint_ConnectWithOptsError_Tag.SelfConnect,
+        NoAddress = IrohSys.iroh_endpoint_ConnectWithOptsError_Tag.NoAddress,
+        Noq = IrohSys.iroh_endpoint_ConnectWithOptsError_Tag.Noq,
+        InternalConsistencyError = IrohSys.iroh_endpoint_ConnectWithOptsError_Tag.InternalConsistencyError,
+        LocallyRejected = IrohSys.iroh_endpoint_ConnectWithOptsError_Tag.LocallyRejected,
+        EndpointClosed = IrohSys.iroh_endpoint_ConnectWithOptsError_Tag.EndpointClosed,
+        InvalidAlpn = IrohSys.iroh_endpoint_ConnectWithOptsError_Tag.InvalidAlpn,
+    }
+
+    public struct NoAddressBody
+    {
+        public global::AWIroh.AddressLookup.AddressLookupFailed Source;
+    }
+
+    public struct NoqBody
+    {
+        public global::AWIroh.Endpoint.QuicConnectError Source;
+    }
+
+    public struct InternalConsistencyErrorBody
+    {
+        /// <summary>
+        /// Private source type, cannot be created publicly.
+        /// </summary>
+        public string Source;
+    }
+
+    public Kind Tag;
+
+    public NoAddressBody NoAddress;
+
+    public NoqBody Noq;
+
+    public InternalConsistencyErrorBody InternalConsistencyError;
+
+    internal static global::AWIroh.Endpoint.ConnectWithOptsError Take(ref IrohSys.iroh_endpoint_ConnectWithOptsError s)
+    {
+        var r = new global::AWIroh.Endpoint.ConnectWithOptsError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_ConnectWithOptsError_Tag.NoAddress:
+                r.NoAddress.Source = global::AWIroh.AddressLookup.AddressLookupFailed.Take(ref s.u.NoAddress.source);
+                break;
+            case IrohSys.iroh_endpoint_ConnectWithOptsError_Tag.Noq:
+                r.Noq.Source = global::AWIroh.Endpoint.QuicConnectError.Take(ref s.u.Noq.source);
+                break;
+            case IrohSys.iroh_endpoint_ConnectWithOptsError_Tag.InternalConsistencyError:
+                r.InternalConsistencyError.Source = IrohSys.ToManagedString(s.u.InternalConsistencyError.source);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_endpoint_ConnectWithOptsError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_ConnectWithOptsError { tag = (IrohSys.iroh_endpoint_ConnectWithOptsError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.NoAddress:
+                s.u.NoAddress.source = NoAddress.Source.ToSys(a);
+                break;
+            case Kind.Noq:
+                s.u.Noq.source = Noq.Source.ToSys(a);
+                break;
+            case Kind.InternalConsistencyError:
+                s.u.InternalConsistencyError.source = a.String(InternalConsistencyError.Source);
+                break;
+        }
+        return s;
+    }
+
+}
+
