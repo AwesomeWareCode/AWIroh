@@ -14466,5 +14466,135 @@ public unsafe partial struct BindError : global::AWIroh.IIrohError
         return s;
     }
 
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.Sockets:
+                return $"Failed to bind sockets";
+            case Kind.CreateQuicEndpoint:
+                return $"Failed to create internal QUIC endpoint";
+            case Kind.CreateNetmonMonitor:
+                return $"Failed to create netmon monitor";
+            case Kind.InvalidTransportConfig:
+                return $"Invalid transport configuration";
+            case Kind.InvalidCaRootConfig:
+                return $"Invalid CA root configuration";
+            case Kind.AddressLookup:
+                return $"Failed to create an address lookup service";
+            case Kind.InvalidCryptoProvider:
+                return $"Missing or incompatible rustls crypto provider configured";
+            case Kind.TlsConfigError:
+                return $"Error constructing TLS configuration";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.Sockets:
+                return new global::AWIroh.IrohException(Sockets.Source);
+            case Kind.CreateQuicEndpoint:
+                return new global::AWIroh.IrohException(CreateQuicEndpoint.Source);
+            case Kind.CreateNetmonMonitor:
+                return new global::AWIroh.IrohException(CreateNetmonMonitor.Source);
+            case Kind.InvalidCaRootConfig:
+                return new global::AWIroh.IrohException(InvalidCaRootConfig.Source);
+            case Kind.AddressLookup:
+                return global::AWIroh.IrohException.From(AddressLookup.Source);
+            case Kind.TlsConfigError:
+                return global::AWIroh.IrohException.From(TlsConfigError.Source);
+        }
+        return null;
+    }
+}
+
+public unsafe partial struct InvalidSocketAddr : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        AddrParse = IrohSys.iroh_endpoint_InvalidSocketAddr_Tag.AddrParse,
+        InvalidPrefixLength = IrohSys.iroh_endpoint_InvalidSocketAddr_Tag.InvalidPrefixLength,
+        Infallible = IrohSys.iroh_endpoint_InvalidSocketAddr_Tag.Infallible,
+        DuplicateDefaultAddr = IrohSys.iroh_endpoint_InvalidSocketAddr_Tag.DuplicateDefaultAddr,
+    }
+
+    public struct AddrParseBody
+    {
+        public string Source;
+    }
+
+    public struct InfallibleBody
+    {
+        public string Source;
+    }
+
+    public Kind Tag;
+
+    public AddrParseBody AddrParse;
+
+    public InfallibleBody Infallible;
+
+    internal static global::AWIroh.Endpoint.InvalidSocketAddr Take(ref IrohSys.iroh_endpoint_InvalidSocketAddr s)
+    {
+        var r = new global::AWIroh.Endpoint.InvalidSocketAddr { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_InvalidSocketAddr_Tag.AddrParse:
+                r.AddrParse.Source = IrohSys.ToManagedString(s.u.AddrParse.source);
+                break;
+            case IrohSys.iroh_endpoint_InvalidSocketAddr_Tag.Infallible:
+                r.Infallible.Source = IrohSys.ToManagedString(s.u.Infallible.source);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_endpoint_InvalidSocketAddr ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_InvalidSocketAddr { tag = (IrohSys.iroh_endpoint_InvalidSocketAddr_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.AddrParse:
+                s.u.AddrParse.source = a.String(AddrParse.Source);
+                break;
+            case Kind.Infallible:
+                s.u.Infallible.source = a.String(Infallible.Source);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.AddrParse:
+                return AddrParse.Source.ToString()!;
+            case Kind.InvalidPrefixLength:
+                return $"Invalid IP prefix length";
+            case Kind.Infallible:
+                return Infallible.Source.ToString()!;
+            case Kind.DuplicateDefaultAddr:
+                return $"Only a single default address can be set per IP family";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.AddrParse:
+                return new global::AWIroh.IrohException(AddrParse.Source);
+            case Kind.Infallible:
+                return new global::AWIroh.IrohException(Infallible.Source);
+        }
+        return null;
+    }
 }
 
