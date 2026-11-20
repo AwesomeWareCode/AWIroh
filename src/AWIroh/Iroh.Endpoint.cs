@@ -14598,3 +14598,151 @@ public unsafe partial struct InvalidSocketAddr : global::AWIroh.IIrohError
     }
 }
 
+public unsafe partial struct AlpnError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        ConnectionError = IrohSys.iroh_endpoint_AlpnError_Tag.ConnectionError,
+        Unavailable = IrohSys.iroh_endpoint_AlpnError_Tag.Unavailable,
+        UnknownHandshake = IrohSys.iroh_endpoint_AlpnError_Tag.UnknownHandshake,
+    }
+
+    public struct ConnectionErrorBody
+    {
+        public global::AWIroh.Endpoint.ConnectionError Source;
+    }
+
+    public Kind Tag;
+
+    public ConnectionErrorBody ConnectionError;
+
+    internal static global::AWIroh.Endpoint.AlpnError Take(ref IrohSys.iroh_endpoint_AlpnError s)
+    {
+        var r = new global::AWIroh.Endpoint.AlpnError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_AlpnError_Tag.ConnectionError:
+                r.ConnectionError.Source = global::AWIroh.Endpoint.ConnectionError.Take(ref s.u.ConnectionError.source);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_endpoint_AlpnError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_AlpnError { tag = (IrohSys.iroh_endpoint_AlpnError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.ConnectionError:
+                s.u.ConnectionError.source = ConnectionError.Source.ToSys(a);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.ConnectionError:
+                return ConnectionError.Source.ToString()!;
+            case Kind.Unavailable:
+                return $"No ALPN available";
+            case Kind.UnknownHandshake:
+                return $"Unknown handshake type";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.ConnectionError:
+                return global::AWIroh.IrohException.From(ConnectionError.Source);
+        }
+        return null;
+    }
+}
+
+public unsafe partial struct AuthenticationError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        RemoteId = IrohSys.iroh_endpoint_AuthenticationError_Tag.RemoteId,
+        NoAlpn = IrohSys.iroh_endpoint_AuthenticationError_Tag.NoAlpn,
+    }
+
+    public struct RemoteIdBody
+    {
+        public global::AWIroh.Endpoint.RemoteEndpointIdError Source;
+    }
+
+    public Kind Tag;
+
+    public RemoteIdBody RemoteId;
+
+    internal static global::AWIroh.Endpoint.AuthenticationError Take(ref IrohSys.iroh_endpoint_AuthenticationError s)
+    {
+        var r = new global::AWIroh.Endpoint.AuthenticationError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_AuthenticationError_Tag.RemoteId:
+                r.RemoteId.Source = global::AWIroh.Endpoint.RemoteEndpointIdError.Take(ref s.u.RemoteId.source);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_endpoint_AuthenticationError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_AuthenticationError { tag = (IrohSys.iroh_endpoint_AuthenticationError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.RemoteId:
+                s.u.RemoteId.source = a.Keep(RemoteId.Source).Ptr;
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.RemoteId:
+                return RemoteId.Source.ToString()!;
+            case Kind.NoAlpn:
+                return $"no ALPN provided";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.RemoteId:
+                return new global::AWIroh.IrohException<global::AWIroh.Endpoint.RemoteEndpointIdError>(RemoteId.Source, RemoteId.Source.ToString()!);
+        }
+        return null;
+    }
+
+    public static unsafe global::AWIroh.Endpoint.AuthenticationError From(global::AWIroh.Endpoint.RemoteEndpointIdError @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_AuthenticationError_from_1(@value.Release());
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.Endpoint.AuthenticationError.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_endpoint_AuthenticationError(&__r);
+        }
+    }
+}
+
