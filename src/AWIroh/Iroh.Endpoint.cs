@@ -14297,5 +14297,174 @@ public unsafe partial struct QuicConnectError : global::AWIroh.IIrohError
         return r;
     }
 
+    internal readonly IrohSys.iroh_endpoint_QuicConnectError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_QuicConnectError { tag = (IrohSys.iroh_endpoint_QuicConnectError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.InvalidServerName:
+                s.u.InvalidServerName._0 = a.String(InvalidServerName.Item1);
+                break;
+            case Kind.InvalidRemoteAddress:
+                s.u.InvalidRemoteAddress._0 = IrohSys.FromIPEndPoint(InvalidRemoteAddress.Item1);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.EndpointStopping:
+                return $"endpoint stopping";
+            case Kind.CidsExhausted:
+                return $"CIDs exhausted";
+            case Kind.InvalidServerName:
+                return $"invalid server name: {InvalidServerName.Item1}";
+            case Kind.InvalidRemoteAddress:
+                return $"invalid remote address: {InvalidRemoteAddress.Item1}";
+            case Kind.NoDefaultClientConfig:
+                return $"no default client config";
+            case Kind.UnsupportedVersion:
+                return $"unsupported QUIC version";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        return null;
+    }
+
+    public static unsafe global::AWIroh.Endpoint.QuicConnectError From(global::AWIroh.Endpoint.UnsupportedVersion @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_QuicConnectError_from_0(@value.Release());
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.Endpoint.QuicConnectError.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_endpoint_QuicConnectError(&__r);
+        }
+    }
+}
+
+public unsafe partial struct BindError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        Sockets = IrohSys.iroh_endpoint_BindError_Tag.Sockets,
+        CreateQuicEndpoint = IrohSys.iroh_endpoint_BindError_Tag.CreateQuicEndpoint,
+        CreateNetmonMonitor = IrohSys.iroh_endpoint_BindError_Tag.CreateNetmonMonitor,
+        InvalidTransportConfig = IrohSys.iroh_endpoint_BindError_Tag.InvalidTransportConfig,
+        InvalidCaRootConfig = IrohSys.iroh_endpoint_BindError_Tag.InvalidCaRootConfig,
+        AddressLookup = IrohSys.iroh_endpoint_BindError_Tag.AddressLookup,
+        InvalidCryptoProvider = IrohSys.iroh_endpoint_BindError_Tag.InvalidCryptoProvider,
+        TlsConfigError = IrohSys.iroh_endpoint_BindError_Tag.TlsConfigError,
+    }
+
+    public struct SocketsBody
+    {
+        public string Source;
+    }
+
+    public struct CreateQuicEndpointBody
+    {
+        public string Source;
+    }
+
+    public struct CreateNetmonMonitorBody
+    {
+        public string Source;
+    }
+
+    public struct InvalidCaRootConfigBody
+    {
+        public string Source;
+    }
+
+    public struct AddressLookupBody
+    {
+        public global::AWIroh.AddressLookup.AddressLookupBuilderError Source;
+    }
+
+    public struct TlsConfigErrorBody
+    {
+        public global::AWIroh.Tls.TlsConfigError Source;
+    }
+
+    public Kind Tag;
+
+    public SocketsBody Sockets;
+
+    public CreateQuicEndpointBody CreateQuicEndpoint;
+
+    public CreateNetmonMonitorBody CreateNetmonMonitor;
+
+    public InvalidCaRootConfigBody InvalidCaRootConfig;
+
+    public AddressLookupBody AddressLookup;
+
+    public TlsConfigErrorBody TlsConfigError;
+
+    internal static global::AWIroh.Endpoint.BindError Take(ref IrohSys.iroh_endpoint_BindError s)
+    {
+        var r = new global::AWIroh.Endpoint.BindError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_endpoint_BindError_Tag.Sockets:
+                r.Sockets.Source = IrohSys.ToManagedString(s.u.Sockets.source);
+                break;
+            case IrohSys.iroh_endpoint_BindError_Tag.CreateQuicEndpoint:
+                r.CreateQuicEndpoint.Source = IrohSys.ToManagedString(s.u.CreateQuicEndpoint.source);
+                break;
+            case IrohSys.iroh_endpoint_BindError_Tag.CreateNetmonMonitor:
+                r.CreateNetmonMonitor.Source = IrohSys.ToManagedString(s.u.CreateNetmonMonitor.source);
+                break;
+            case IrohSys.iroh_endpoint_BindError_Tag.InvalidCaRootConfig:
+                r.InvalidCaRootConfig.Source = IrohSys.ToManagedString(s.u.InvalidCaRootConfig.source);
+                break;
+            case IrohSys.iroh_endpoint_BindError_Tag.AddressLookup:
+                r.AddressLookup.Source = global::AWIroh.AddressLookup.AddressLookupBuilderError.Take(ref s.u.AddressLookup.source);
+                break;
+            case IrohSys.iroh_endpoint_BindError_Tag.TlsConfigError:
+                r.TlsConfigError.Source = global::AWIroh.Tls.TlsConfigError.Take(ref s.u.TlsConfigError.source);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_endpoint_BindError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_endpoint_BindError { tag = (IrohSys.iroh_endpoint_BindError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.Sockets:
+                s.u.Sockets.source = a.String(Sockets.Source);
+                break;
+            case Kind.CreateQuicEndpoint:
+                s.u.CreateQuicEndpoint.source = a.String(CreateQuicEndpoint.Source);
+                break;
+            case Kind.CreateNetmonMonitor:
+                s.u.CreateNetmonMonitor.source = a.String(CreateNetmonMonitor.Source);
+                break;
+            case Kind.InvalidCaRootConfig:
+                s.u.InvalidCaRootConfig.source = a.String(InvalidCaRootConfig.Source);
+                break;
+            case Kind.AddressLookup:
+                s.u.AddressLookup.source = AddressLookup.Source.ToSys(a);
+                break;
+            case Kind.TlsConfigError:
+                s.u.TlsConfigError.source = TlsConfigError.Source.ToSys(a);
+                break;
+        }
+        return s;
+    }
+
 }
 
