@@ -15502,5 +15502,185 @@ public sealed unsafe class EndpointHooksAdapter
         }
     }
 
+    private static void Ok_AfterHandshake(nint reply, global::AWIroh.Endpoint.AfterHandshakeOutcome v)
+    {
+        using var __a = new IrohSys.Arena();
+        var __raw = v.ToSys(__a);
+        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, &__raw, null);
+    }
+}
+
+/// <summary>
+/// Common interface for different congestion controllers
+/// </summary>
+public interface Controller
+{
+    /// <summary>
+    /// One or more packets were just sent
+    /// </summary>
+    void OnSent(global::System.TimeSpan @now, ulong @bytes, ulong @largest_pn) => global::AWIroh.Endpoint.ControllerAdapter.DefaultOnSent(@now, @bytes, @largest_pn);
+
+    /// <summary>
+    /// One packet was just sent
+    /// </summary>
+    void OnPacketSent(global::System.TimeSpan @now, ushort @bytes, ulong @pn) => global::AWIroh.Endpoint.ControllerAdapter.DefaultOnPacketSent(@now, @bytes, @pn);
+
+    /// <summary>
+    /// The connection had data to send but was blocked by the congestion window
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Reports the spec's <c>C.is_cwnd_limited</c> signal to the controller: the sender fully utilized the congestion window at this point in the current round trip.
+    /// </para>
+    /// </remarks>
+    void OnCwndLimited() => global::AWIroh.Endpoint.ControllerAdapter.DefaultOnCwndLimited();
+
+    /// <summary>
+    /// Packet deliveries were confirmed
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <c>app_limited</c> indicates whether the connection was blocked on outgoing application data prior to receiving these acknowledgements.
+    /// </para>
+    /// </remarks>
+    void OnAck(global::System.TimeSpan @now, global::System.TimeSpan @sent, ulong @bytes, ulong @pn, bool @app_limited, global::AWIroh.Endpoint.RttEstimator @rtt) => global::AWIroh.Endpoint.ControllerAdapter.DefaultOnAck(@now, @sent, @bytes, @pn, @app_limited, @rtt);
+
+    /// <summary>
+    /// Packets are acked in batches, all with the same <c>now</c> argument. This indicates one of those batches has completed.
+    /// </summary>
+    void OnEndAcks(global::System.TimeSpan @now, ulong @in_flight, bool @app_limited, ulong? @largest_packet_num_acked) => global::AWIroh.Endpoint.ControllerAdapter.DefaultOnEndAcks(@now, @in_flight, @app_limited, @largest_packet_num_acked);
+
+    /// <summary>
+    /// Packets were deemed lost or marked congested
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <c>in_persistent_congestion</c> indicates whether all packets sent within the persistent congestion threshold period ending when the most recent packet in this batch was sent were lost. <c>lost_bytes</c> indicates how many bytes were lost. This value will be 0 for ECN triggers. <c>largest_lost_pn</c> indicates the packet number of the packet with the highest packet number in the congestion event.
+    /// </para>
+    /// </remarks>
+    void OnCongestionEvent(global::System.TimeSpan @now, global::System.TimeSpan @sent, bool @is_persistent_congestion, bool @is_ecn, ulong @lost_bytes, ulong @largest_lost_pn);
+
+    /// <summary>
+    /// One packet was just lost
+    /// </summary>
+    void OnPacketLost(ushort @lost_bytes, ulong @pn, global::System.TimeSpan @now) => global::AWIroh.Endpoint.ControllerAdapter.DefaultOnPacketLost(@lost_bytes, @pn, @now);
+
+    /// <summary>
+    /// Packets were incorrectly deemed lost
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This function is called when all packets that were deemed lost (for instance because of packet reordering) are acknowledged after the congestion event was raised.
+    /// </para>
+    /// </remarks>
+    void OnSpuriousCongestionEvent() => global::AWIroh.Endpoint.ControllerAdapter.DefaultOnSpuriousCongestionEvent();
+
+    /// <summary>
+    /// The known MTU for the current network path has been updated
+    /// </summary>
+    void OnMtuUpdate(ushort @new_mtu);
+
+    /// <summary>
+    /// The peer's ACK-frequency parameters have changed
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <c>ack_eliciting_threshold</c> is the number of ack-eliciting packets the peer may receive before being required to send an immediate ACK (per the QUIC ACK frequency extension). <c>requested_max_ack_delay</c> is the maximum delay we asked the peer to wait before sending an ACK when the threshold hasn't been reached.
+    /// </para>
+    /// <para>
+    /// Controllers can use this to refine estimates that depend on peer ACK behavior (e.g. BBR's offload budget).
+    /// </para>
+    /// </remarks>
+    void OnAckFrequencyUpdate(ulong @ack_eliciting_threshold, global::System.TimeSpan @requested_max_ack_delay) => global::AWIroh.Endpoint.ControllerAdapter.DefaultOnAckFrequencyUpdate(@ack_eliciting_threshold, @requested_max_ack_delay);
+
+    /// <summary>
+    /// Number of ack-eliciting bytes that may be in flight
+    /// </summary>
+    ulong Window();
+
+    /// <summary>
+    /// Retrieve implementation-specific metrics used to populate connection statistics and <c>qlog</c> traces when they are enabled. This is also used to alter the pacing of the connection with <c>pacing_rate</c> and <c>send_quantum</c>.
+    /// </summary>
+    global::AWIroh.Endpoint.ControllerMetrics Metrics();
+
+    /// <summary>
+    /// Duplicate the controller's state
+    /// </summary>
+    global::AWIroh.Endpoint.Controller CloneBox();
+
+    /// <summary>
+    /// Initial congestion window
+    /// </summary>
+    ulong InitialWindow();
+}
+
+public sealed unsafe class ControllerAdapter
+{
+    public ControllerAdapter(global::AWIroh.Endpoint.Controller implementation)
+    {
+        Implementation = implementation ?? throw new global::System.ArgumentNullException(nameof(implementation));
+    }
+
+    public global::AWIroh.Endpoint.Controller Implementation { get; }
+
+    internal IrohSys.iroh_endpoint_Controller_VTable ToSys()
+    {
+        return new IrohSys.iroh_endpoint_Controller_VTable
+        {
+            user = IrohSys.Callbacks.NewUser(Implementation),
+            drop = &IrohSys.Callbacks.Drop,
+            on_sent = &Cb_OnSent,
+            on_packet_sent = &Cb_OnPacketSent,
+            on_cwnd_limited = &Cb_OnCwndLimited,
+            on_ack = &Cb_OnAck,
+            on_end_acks = &Cb_OnEndAcks,
+            on_congestion_event = &Cb_OnCongestionEvent,
+            on_packet_lost = &Cb_OnPacketLost,
+            on_spurious_congestion_event = &Cb_OnSpuriousCongestionEvent,
+            on_mtu_update = &Cb_OnMtuUpdate,
+            on_ack_frequency_update = &Cb_OnAckFrequencyUpdate,
+            window = &Cb_Window,
+            metrics = &Cb_Metrics,
+            clone_box = &Cb_CloneBox,
+            initial_window = &Cb_InitialWindow,
+        };
+    }
+
+    public static unsafe void DefaultOnSent(global::System.TimeSpan @now, ulong @bytes, ulong @largest_pn)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Controller_default_on_sent(IrohSys.FromTimeSpan(@now), @bytes, @largest_pn);
+        IrohSys.CheckPanic();
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_OnSent(void* user, IrohSys.std_time_Duration* now, ulong* bytes, ulong* largest_pn, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Endpoint.Controller>(user);
+            ref var __now_raw = ref *now;
+            var __now = IrohSys.ToTimeSpan(__now_raw);
+            ref var __bytes_raw = ref *bytes;
+            var __bytes = __bytes_raw;
+            ref var __largest_pn_raw = ref *largest_pn;
+            var __largest_pn = __largest_pn_raw;
+            return IrohSys.Callbacks.Sync(__reply, false, () => __impl.OnSent(__now, __bytes, __largest_pn));
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    public static unsafe void DefaultOnPacketSent(global::System.TimeSpan @now, ushort @bytes, ulong @pn)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Controller_default_on_packet_sent(IrohSys.FromTimeSpan(@now), @bytes, @pn);
+        IrohSys.CheckPanic();
+    }
+
 }
 
