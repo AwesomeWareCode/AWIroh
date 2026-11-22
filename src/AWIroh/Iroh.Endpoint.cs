@@ -15857,5 +15857,167 @@ public sealed unsafe class ControllerAdapter
         IrohSys.CheckPanic();
     }
 
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_OnSpuriousCongestionEvent(void* user, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Endpoint.Controller>(user);
+            return IrohSys.Callbacks.Sync(__reply, false, () => __impl.OnSpuriousCongestionEvent());
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_OnMtuUpdate(void* user, ushort* new_mtu, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Endpoint.Controller>(user);
+            ref var __new_mtu_raw = ref *new_mtu;
+            var __new_mtu = __new_mtu_raw;
+            return IrohSys.Callbacks.Sync(__reply, false, () => __impl.OnMtuUpdate(__new_mtu));
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    public static unsafe void DefaultOnAckFrequencyUpdate(ulong @ack_eliciting_threshold, global::System.TimeSpan @requested_max_ack_delay)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Controller_default_on_ack_frequency_update(@ack_eliciting_threshold, IrohSys.FromTimeSpan(@requested_max_ack_delay));
+        IrohSys.CheckPanic();
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_OnAckFrequencyUpdate(void* user, ulong* ack_eliciting_threshold, IrohSys.std_time_Duration* requested_max_ack_delay, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Endpoint.Controller>(user);
+            ref var __ack_eliciting_threshold_raw = ref *ack_eliciting_threshold;
+            var __ack_eliciting_threshold = __ack_eliciting_threshold_raw;
+            ref var __requested_max_ack_delay_raw = ref *requested_max_ack_delay;
+            var __requested_max_ack_delay = IrohSys.ToTimeSpan(__requested_max_ack_delay_raw);
+            return IrohSys.Callbacks.Sync(__reply, false, () => __impl.OnAckFrequencyUpdate(__ack_eliciting_threshold, __requested_max_ack_delay));
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_Window(void* user, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Endpoint.Controller>(user);
+            return IrohSys.Callbacks.Sync<ulong>(__reply, false, () => __impl.Window(), &Ok_Window);
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    private static void Ok_Window(nint reply, ulong v)
+    {
+        using var __a = new IrohSys.Arena();
+        var __raw = v;
+        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, &__raw, null);
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_Metrics(void* user, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Endpoint.Controller>(user);
+            return IrohSys.Callbacks.Sync<global::AWIroh.Endpoint.ControllerMetrics>(__reply, false, () => __impl.Metrics(), &Ok_Metrics);
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    private static void Ok_Metrics(nint reply, global::AWIroh.Endpoint.ControllerMetrics v)
+    {
+        using var __a = new IrohSys.Arena();
+        var __raw = v.inner;
+        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, &__raw, null);
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_CloneBox(void* user, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Endpoint.Controller>(user);
+            return IrohSys.Callbacks.Sync<global::AWIroh.Endpoint.Controller>(__reply, false, () => __impl.CloneBox(), &Ok_CloneBox);
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    private static void Ok_CloneBox(nint reply, global::AWIroh.Endpoint.Controller v)
+    {
+        var __vt = new global::AWIroh.Endpoint.ControllerAdapter(v).ToSys();
+        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, &__vt, null);
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_InitialWindow(void* user, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Endpoint.Controller>(user);
+            return IrohSys.Callbacks.Sync<ulong>(__reply, false, () => __impl.InitialWindow(), &Ok_InitialWindow);
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    private static void Ok_InitialWindow(nint reply, ulong v)
+    {
+        using var __a = new IrohSys.Arena();
+        var __raw = v;
+        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, &__raw, null);
+    }
+}
+
+/// <summary>
+/// Constructs controllers on demand
+/// </summary>
+public interface ControllerFactory
+{
+    /// <summary>
+    /// Construct a fresh <c>Controller</c>
+    /// </summary>
+    global::AWIroh.Endpoint.Controller Build(global::System.TimeSpan @now, ushort @current_mtu);
 }
 
