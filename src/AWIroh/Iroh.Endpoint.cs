@@ -15682,5 +15682,180 @@ public sealed unsafe class ControllerAdapter
         IrohSys.CheckPanic();
     }
 
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_OnPacketSent(void* user, IrohSys.std_time_Duration* now, ushort* bytes, ulong* pn, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Endpoint.Controller>(user);
+            ref var __now_raw = ref *now;
+            var __now = IrohSys.ToTimeSpan(__now_raw);
+            ref var __bytes_raw = ref *bytes;
+            var __bytes = __bytes_raw;
+            ref var __pn_raw = ref *pn;
+            var __pn = __pn_raw;
+            return IrohSys.Callbacks.Sync(__reply, false, () => __impl.OnPacketSent(__now, __bytes, __pn));
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    public static unsafe void DefaultOnCwndLimited()
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Controller_default_on_cwnd_limited();
+        IrohSys.CheckPanic();
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_OnCwndLimited(void* user, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Endpoint.Controller>(user);
+            return IrohSys.Callbacks.Sync(__reply, false, () => __impl.OnCwndLimited());
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    public static unsafe void DefaultOnAck(global::System.TimeSpan @now, global::System.TimeSpan @sent, ulong @bytes, ulong @pn, bool @app_limited, global::AWIroh.Endpoint.RttEstimator @rtt)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Controller_default_on_ack(IrohSys.FromTimeSpan(@now), IrohSys.FromTimeSpan(@sent), @bytes, @pn, @app_limited, __a.Keep(@rtt).Ptr);
+        IrohSys.CheckPanic();
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_OnAck(void* user, IrohSys.std_time_Duration* now, IrohSys.std_time_Duration* sent, ulong* bytes, ulong* pn, bool* app_limited, IrohSys.iroh_endpoint_RttEstimator** rtt, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Endpoint.Controller>(user);
+            ref var __now_raw = ref *now;
+            var __now = IrohSys.ToTimeSpan(__now_raw);
+            ref var __sent_raw = ref *sent;
+            var __sent = IrohSys.ToTimeSpan(__sent_raw);
+            ref var __bytes_raw = ref *bytes;
+            var __bytes = __bytes_raw;
+            ref var __pn_raw = ref *pn;
+            var __pn = __pn_raw;
+            ref var __app_limited_raw = ref *app_limited;
+            var __app_limited = __app_limited_raw;
+            ref var __rtt_raw = ref *rtt;
+            var __rtt = global::AWIroh.Endpoint.RttEstimator.Take(ref __rtt_raw);
+            return IrohSys.Callbacks.Sync(__reply, false, () => __impl.OnAck(__now, __sent, __bytes, __pn, __app_limited, __rtt));
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    public static unsafe void DefaultOnEndAcks(global::System.TimeSpan @now, ulong @in_flight, bool @app_limited, ulong? @largest_packet_num_acked)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Controller_default_on_end_acks(IrohSys.FromTimeSpan(@now), @in_flight, @app_limited, IrohSys.ToSys_awiroh_Option_ulong(@largest_packet_num_acked, __a));
+        IrohSys.CheckPanic();
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_OnEndAcks(void* user, IrohSys.std_time_Duration* now, ulong* in_flight, bool* app_limited, IrohSys.awiroh_Option_ulong* largest_packet_num_acked, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Endpoint.Controller>(user);
+            ref var __now_raw = ref *now;
+            var __now = IrohSys.ToTimeSpan(__now_raw);
+            ref var __in_flight_raw = ref *in_flight;
+            var __in_flight = __in_flight_raw;
+            ref var __app_limited_raw = ref *app_limited;
+            var __app_limited = __app_limited_raw;
+            ref var __largest_packet_num_acked_raw = ref *largest_packet_num_acked;
+            var __largest_packet_num_acked = IrohSys.Take_awiroh_Option_ulong(ref __largest_packet_num_acked_raw);
+            return IrohSys.Callbacks.Sync(__reply, false, () => __impl.OnEndAcks(__now, __in_flight, __app_limited, __largest_packet_num_acked));
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_OnCongestionEvent(void* user, IrohSys.std_time_Duration* now, IrohSys.std_time_Duration* sent, bool* is_persistent_congestion, bool* is_ecn, ulong* lost_bytes, ulong* largest_lost_pn, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Endpoint.Controller>(user);
+            ref var __now_raw = ref *now;
+            var __now = IrohSys.ToTimeSpan(__now_raw);
+            ref var __sent_raw = ref *sent;
+            var __sent = IrohSys.ToTimeSpan(__sent_raw);
+            ref var __is_persistent_congestion_raw = ref *is_persistent_congestion;
+            var __is_persistent_congestion = __is_persistent_congestion_raw;
+            ref var __is_ecn_raw = ref *is_ecn;
+            var __is_ecn = __is_ecn_raw;
+            ref var __lost_bytes_raw = ref *lost_bytes;
+            var __lost_bytes = __lost_bytes_raw;
+            ref var __largest_lost_pn_raw = ref *largest_lost_pn;
+            var __largest_lost_pn = __largest_lost_pn_raw;
+            return IrohSys.Callbacks.Sync(__reply, false, () => __impl.OnCongestionEvent(__now, __sent, __is_persistent_congestion, __is_ecn, __lost_bytes, __largest_lost_pn));
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    public static unsafe void DefaultOnPacketLost(ushort @lost_bytes, ulong @pn, global::System.TimeSpan @now)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Controller_default_on_packet_lost(@lost_bytes, @pn, IrohSys.FromTimeSpan(@now));
+        IrohSys.CheckPanic();
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_OnPacketLost(void* user, ushort* lost_bytes, ulong* pn, IrohSys.std_time_Duration* now, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Endpoint.Controller>(user);
+            ref var __lost_bytes_raw = ref *lost_bytes;
+            var __lost_bytes = __lost_bytes_raw;
+            ref var __pn_raw = ref *pn;
+            var __pn = __pn_raw;
+            ref var __now_raw = ref *now;
+            var __now = IrohSys.ToTimeSpan(__now_raw);
+            return IrohSys.Callbacks.Sync(__reply, false, () => __impl.OnPacketLost(__lost_bytes, __pn, __now));
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    public static unsafe void DefaultOnSpuriousCongestionEvent()
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_Controller_default_on_spurious_congestion_event();
+        IrohSys.CheckPanic();
+    }
+
 }
 
