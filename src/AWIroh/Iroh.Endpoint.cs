@@ -15359,5 +15359,148 @@ public sealed unsafe partial class DynController : global::System.IDisposable, g
         return __r;
     }
 
+    global::AWIroh.Endpoint.Controller global::AWIroh.Endpoint.Controller.CloneBox() => CloneBox();
+}
+
+/// <summary>
+/// EndpointHooks intercept the connection establishment process of an <see cref="AWIroh.Endpoint.Endpoint"/>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Use <c>Builder::hooks</c> to install hooks onto an endpoint.
+/// </para>
+/// <para>
+/// For each hook, all installed hooks are invoked in the order they were installed on the endpoint builder. If a hook returns <c>Accept</c>, processing continues with the next hook. If a hook returns <c>Reject</c>, processing is aborted and further hooks are not invoked for this hook point.
+/// </para>
+/// <para>
+/// <b>Notes to implementers</b>
+/// </para>
+/// <para>
+/// As hooks are stored on the endpoint, you must make sure to never store an <see cref="AWIroh.Endpoint.Endpoint"/> on the hook struct itself, as this would create reference counting loop and cause the endpoint to never be dropped, leaking memory.
+/// </para>
+/// </remarks>
+public interface EndpointHooks
+{
+    /// <summary>
+    /// Intercept outgoing connections before they are started.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This is called whenever a new outgoing connection is initiated via <c>Endpoint::connect</c> or <c>Endpoint::connect_with_opts</c>.
+    /// </para>
+    /// <para>
+    /// If any hook returns <c>BeforeConnectOutcome.Reject</c>, the connection attempt is aborted before any packets are sent to the remote.
+    /// </para>
+    /// </remarks>
+    global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.BeforeConnectOutcome> BeforeConnect(global::AWIroh.EndpointAddr @remote_addr, byte[] @alpn, global::System.Threading.CancellationToken cancellationToken) => global::AWIroh.Endpoint.EndpointHooksAdapter.DefaultBeforeConnect(@remote_addr, @alpn, cancellationToken);
+
+    /// <summary>
+    /// Intercept both incoming and outgoing connections once the TLS handshake has completed.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// At this point in time, we know the remote's endpoint id and ALPN. If any hook returns <c>AfterHandshakeOutcome.Reject</c>, the connection is closed with the provided error code and reason.
+    /// </para>
+    /// <para>
+    /// NAT traversal starts before this hook runs, so a remote that a hook rejects may already have received this endpoint's direct addresses. A rejection keeps the connection from the application, but does not hide those addresses from the remote.
+    /// </para>
+    /// <para>
+    /// The hook receives the <see cref="AWIroh.Endpoint.Connection"/> by reference so that implementations can read any information they need synchronously. Do not clone the <see cref="AWIroh.Endpoint.Connection"/> out of the hook: holding a strong <see cref="AWIroh.Endpoint.Connection"/> handle keeps the connection alive and disables close-on-drop, which the primary use sites of the connection might rely on. If you need to keep a reference for later (for example to wait for the connection to close, or to look up the connection in a map), call <c>Connection.WeakHandle</c> and store the resulting <see cref="AWIroh.Endpoint.WeakConnectionHandle"/> instead.
+    /// </para>
+    /// </remarks>
+    global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.AfterHandshakeOutcome> AfterHandshake(global::AWIroh.Endpoint.Connection @conn, global::System.Threading.CancellationToken cancellationToken) => global::AWIroh.Endpoint.EndpointHooksAdapter.DefaultAfterHandshake(@conn, cancellationToken);
+}
+
+public sealed unsafe class EndpointHooksAdapter
+{
+    public EndpointHooksAdapter(global::AWIroh.Endpoint.EndpointHooks implementation)
+    {
+        Implementation = implementation ?? throw new global::System.ArgumentNullException(nameof(implementation));
+    }
+
+    public global::AWIroh.Endpoint.EndpointHooks Implementation { get; }
+
+    internal IrohSys.iroh_endpoint_EndpointHooks_VTable ToSys()
+    {
+        return new IrohSys.iroh_endpoint_EndpointHooks_VTable
+        {
+            user = IrohSys.Callbacks.NewUser(Implementation),
+            drop = &IrohSys.Callbacks.Drop,
+            before_connect = &Cb_BeforeConnect,
+            after_handshake = &Cb_AfterHandshake,
+        };
+    }
+
+    public static unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.BeforeConnectOutcome> DefaultBeforeConnect(global::AWIroh.EndpointAddr @_remote_addr, global::System.ReadOnlyMemory<byte> @_alpn, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.BeforeConnectOutcome>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.iroh_endpoint_BeforeConnectOutcome*)__r;
+            return (global::AWIroh.Endpoint.BeforeConnectOutcome)__v;
+        }, cancellationToken);
+        var __a__remote_addr = @_remote_addr.ToSys(__a);
+        byte* __a__alpn = __op.Pin(@_alpn);
+        __op.Start(IrohSys.iroh_endpoint_EndpointHooks_default_before_connect(&__a__remote_addr, __a__alpn, (nuint)@_alpn.Length, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_BeforeConnect(void* user, IrohSys.iroh_EndpointAddr* remote_addr, IrohSys.awiroh_Vec_byte* alpn, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Endpoint.EndpointHooks>(user);
+            ref var __remote_addr_raw = ref *remote_addr;
+            var __remote_addr = global::AWIroh.EndpointAddr.Take(ref __remote_addr_raw);
+            ref var __alpn_raw = ref *alpn;
+            var __alpn = IrohSys.Take_awiroh_Vec_byte(ref __alpn_raw);
+            return IrohSys.Callbacks.Async<global::AWIroh.Endpoint.BeforeConnectOutcome>(__reply, false, __ct => __impl.BeforeConnect(__remote_addr, __alpn, __ct), &Ok_BeforeConnect);
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    private static void Ok_BeforeConnect(nint reply, global::AWIroh.Endpoint.BeforeConnectOutcome v)
+    {
+        using var __a = new IrohSys.Arena();
+        var __raw = (IrohSys.iroh_endpoint_BeforeConnectOutcome)v;
+        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, &__raw, null);
+    }
+
+    public static unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.AfterHandshakeOutcome> DefaultAfterHandshake(global::AWIroh.Endpoint.Connection @_conn, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.AfterHandshakeOutcome>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.iroh_endpoint_AfterHandshakeOutcome*)__r;
+            return global::AWIroh.Endpoint.AfterHandshakeOutcome.Take(ref __v);
+        }, cancellationToken);
+        __op.Start(IrohSys.iroh_endpoint_EndpointHooks_default_after_handshake(__op.Keep(@_conn).Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_AfterHandshake(void* user, IrohSys.iroh_endpoint_Connection** conn, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Endpoint.EndpointHooks>(user);
+            ref var __conn_raw = ref *conn;
+            var __conn = global::AWIroh.Endpoint.Connection.Take(ref __conn_raw);
+            return IrohSys.Callbacks.Async<global::AWIroh.Endpoint.AfterHandshakeOutcome>(__reply, false, __ct => __impl.AfterHandshake(__conn, __ct), &Ok_AfterHandshake);
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
 }
 
