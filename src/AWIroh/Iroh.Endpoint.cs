@@ -15108,5 +15108,79 @@ public unsafe partial struct EndpointError : global::AWIroh.IIrohError
         }
     }
 
+    public readonly global::System.Exception? ToInnerException()
+    {
+        return null;
+    }
+}
+
+/// <summary>
+/// A congestion controller implemented in Rust, such as one built by a &lt;see cref="ControllerFactory"/&gt;.
+/// </summary>
+public sealed unsafe partial class DynController : global::System.IDisposable, global::AWIroh.Endpoint.Controller
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal DynController(IrohSys.iroh_endpoint_DynController* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~DynController()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_DynController_free((IrohSys.iroh_endpoint_DynController*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_DynController* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(DynController));
+            return (IrohSys.iroh_endpoint_DynController*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_DynController* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This DynController is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(DynController));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_DynController*)h;
+    }
+
+    internal static global::AWIroh.Endpoint.DynController Take(ref IrohSys.iroh_endpoint_DynController* p)
+    {
+        var r = new global::AWIroh.Endpoint.DynController(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.Endpoint.DynController Borrow(IrohSys.iroh_endpoint_DynController* p)
+    {
+        var r = new global::AWIroh.Endpoint.DynController(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
 }
 
