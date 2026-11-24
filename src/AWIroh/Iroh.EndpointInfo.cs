@@ -595,4 +595,186 @@ public sealed unsafe partial class UserData : global::System.IDisposable, global
         return __r;
     }
 
+    public int CompareTo(global::AWIroh.EndpointInfo.UserData? other)
+    {
+        return other is null ? 1 : CompareToCore(other);
+    }
+
+    private unsafe sbyte CompareToCore(global::AWIroh.EndpointInfo.UserData @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_UserData_cmp(Ptr, __a.Keep(@other).Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public override int GetHashCode()
+    {
+        ulong h = HashCore();
+        return (int)h ^ (int)(h >> 32);
+    }
+
+    private unsafe ulong HashCore()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_UserData_hash(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public static unsafe global::AWIroh.EndpointInfo.UserData TryFrom(string @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_value = __a.String(@value);
+        var __r = IrohSys.iroh_endpoint_info_UserData_try_from_0(&__a_value);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_info_UserData_ptr_iroh_endpoint_info_MaxLengthExceededError_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_endpoint_info_UserData_ptr_iroh_endpoint_info_MaxLengthExceededError_ptr(&__r);
+        }
+    }
+
+    public static unsafe global::AWIroh.EndpointInfo.UserData Parse(string @s)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_s = __a.String(@s);
+        var __r = IrohSys.iroh_endpoint_info_UserData_from_str(&__a_s);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_info_UserData_ptr_iroh_endpoint_info_MaxLengthExceededError_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_endpoint_info_UserData_ptr_iroh_endpoint_info_MaxLengthExceededError_ptr(&__r);
+        }
+    }
+
+    public override unsafe string ToString()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_UserData_to_string(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is global::AWIroh.EndpointInfo.UserData other && Equals(other);
+    }
+
+    public static bool operator ==(global::AWIroh.EndpointInfo.UserData? left, global::AWIroh.EndpointInfo.UserData? right)
+    {
+        return left is null ? right is null : right is not null && left.Equals(right);
+    }
+
+    public static bool operator !=(global::AWIroh.EndpointInfo.UserData? left, global::AWIroh.EndpointInfo.UserData? right)
+    {
+        return !(left == right);
+    }
+}
+
+/// <summary>
+/// Error returned when an input value is too long for <see cref="AWIroh.EndpointInfo.UserData"/>.
+/// </summary>
+public sealed unsafe partial class MaxLengthExceededError : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal MaxLengthExceededError(IrohSys.iroh_endpoint_info_MaxLengthExceededError* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~MaxLengthExceededError()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_info_MaxLengthExceededError_free((IrohSys.iroh_endpoint_info_MaxLengthExceededError*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_info_MaxLengthExceededError* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(MaxLengthExceededError));
+            return (IrohSys.iroh_endpoint_info_MaxLengthExceededError*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_info_MaxLengthExceededError* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This MaxLengthExceededError is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(MaxLengthExceededError));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_info_MaxLengthExceededError*)h;
+    }
+
+    internal static global::AWIroh.EndpointInfo.MaxLengthExceededError Take(ref IrohSys.iroh_endpoint_info_MaxLengthExceededError* p)
+    {
+        var r = new global::AWIroh.EndpointInfo.MaxLengthExceededError(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.EndpointInfo.MaxLengthExceededError Borrow(IrohSys.iroh_endpoint_info_MaxLengthExceededError* p)
+    {
+        var r = new global::AWIroh.EndpointInfo.MaxLengthExceededError(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Creates a new <see cref="AWIroh.EndpointInfo.MaxLengthExceededError"/> error.
+    /// </summary>
+    public static unsafe global::AWIroh.EndpointInfo.MaxLengthExceededError New()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_MaxLengthExceededError_new();
+        IrohSys.CheckPanic();
+        return global::AWIroh.EndpointInfo.MaxLengthExceededError.Take(ref __r);
+    }
+
+    public static unsafe global::AWIroh.EndpointInfo.MaxLengthExceededError From(global::AWIroh.EndpointInfo.MaxLengthExceededError @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_MaxLengthExceededError_from_0(@value.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.EndpointInfo.MaxLengthExceededError.Take(ref __r);
+    }
+
 }
