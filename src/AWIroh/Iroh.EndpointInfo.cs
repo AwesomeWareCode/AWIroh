@@ -78,4 +78,186 @@ public sealed unsafe partial class EndpointData : global::System.IDisposable, gl
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Creates a new <see cref="AWIroh.EndpointInfo.EndpointData"/> with given list of transport addresses.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The address order is preserved, so it can encode priority for address lookup services, should they not fit into e.g. a single DNS packet otherwise.
+    /// </para>
+    /// <para>
+    /// If the addresses contain duplicate entries, those entries are removed.
+    /// </para>
+    /// </remarks>
+    public static unsafe global::AWIroh.EndpointInfo.EndpointData New(global::AWIroh.TransportAddr[] @addrs)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_addrs = IrohSys.ToSys_awiroh_Vec_iroh_TransportAddr(@addrs, __a);
+        var __r = IrohSys.iroh_endpoint_info_EndpointData_new(&__a_addrs);
+        IrohSys.CheckPanic();
+        return global::AWIroh.EndpointInfo.EndpointData.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Sets the user-defined data and returns the updated endpoint info.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Useful for calling on construction after <c>EndpointData.New</c> or <c>EndpointData.FromIter</c>.
+    /// </para>
+    /// <para>
+    /// See also <c>SetUserData</c>.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.EndpointInfo.EndpointData WithUserData(global::AWIroh.EndpointInfo.UserData @user_data)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_EndpointData_with_user_data(Release(), @user_data.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.EndpointInfo.EndpointData.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Adds the relay URL to the end of the endpoint data, unless it already existed.
+    /// </summary>
+    public unsafe void AddRelayUrl(global::AWIroh.RelayUrl @relay_url)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_info_EndpointData_add_relay_url(Ptr, @relay_url.Release());
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Adds addresses in order with duplicates or already existing addresses filtered out.
+    /// </summary>
+    public unsafe void AddIpAddrs(global::System.Net.IPEndPoint[] @addresses)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_addresses = IrohSys.ToSys_awiroh_Vec_std_net_SocketAddr(@addresses, __a);
+        IrohSys.iroh_endpoint_info_EndpointData_add_ip_addrs(Ptr, &__a_addresses);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Adds addresses to the endpoint data in the given order, but with duplicates filtered.
+    /// </summary>
+    public unsafe void AddAddrs(global::AWIroh.TransportAddr[] @addrs)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_addrs = IrohSys.ToSys_awiroh_Vec_iroh_TransportAddr(@addrs, __a);
+        IrohSys.iroh_endpoint_info_EndpointData_add_addrs(Ptr, &__a_addrs);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Sets the user-defined data.
+    /// </summary>
+    public unsafe void SetUserData(global::AWIroh.EndpointInfo.UserData? @user_data)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_info_EndpointData_set_user_data(Ptr, (@user_data == null ? null : __a.Keep(@user_data).Ptr));
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Removes all direct addresses from the endpoint data.
+    /// </summary>
+    public unsafe void ClearIpAddrs()
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_info_EndpointData_clear_ip_addrs(Ptr);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Removes all relay URLs from the endpoint data.
+    /// </summary>
+    public unsafe void ClearRelayUrls()
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_endpoint_info_EndpointData_clear_relay_urls(Ptr);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Returns the relay URL of the endpoint.
+    /// </summary>
+    public unsafe global::AWIroh.RelayUrl[] RelayUrls()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_EndpointData_relay_urls(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_iroh_RelayUrl_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_iroh_RelayUrl_ptr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns the optional user-defined data of the endpoint.
+    /// </summary>
+    public unsafe global::AWIroh.EndpointInfo.UserData? UserData()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_EndpointData_user_data(Ptr);
+        IrohSys.CheckPanic();
+        return (__r == null ? null : global::AWIroh.EndpointInfo.UserData.Take(ref __r));
+    }
+
+    /// <summary>
+    /// Returns the direct addresses of the endpoint.
+    /// </summary>
+    public unsafe global::System.Net.IPEndPoint[] IpAddrs()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_EndpointData_ip_addrs(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_std_net_SocketAddr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_std_net_SocketAddr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns the full list of all known addresses.
+    /// </summary>
+    public unsafe global::AWIroh.TransportAddr[] Addrs()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_EndpointData_addrs(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_iroh_TransportAddr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_iroh_TransportAddr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns whether this has any addresses.
+    /// </summary>
+    public unsafe bool HasAddrs()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_EndpointData_has_addrs(Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
 }
