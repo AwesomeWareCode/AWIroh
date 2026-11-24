@@ -260,4 +260,157 @@ public sealed unsafe partial class EndpointData : global::System.IDisposable, gl
         return __r;
     }
 
+    public unsafe global::AWIroh.EndpointInfo.EndpointData Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_EndpointData_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.EndpointInfo.EndpointData.Take(ref __r);
+    }
+
+    public static unsafe global::AWIroh.EndpointInfo.EndpointData Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_EndpointData_default();
+        IrohSys.CheckPanic();
+        return global::AWIroh.EndpointInfo.EndpointData.Take(ref __r);
+    }
+
+    public bool Equals(global::AWIroh.EndpointInfo.EndpointData? other)
+    {
+        return other is not null && EqualsCore(other);
+    }
+
+    private unsafe bool EqualsCore(global::AWIroh.EndpointInfo.EndpointData @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_EndpointData_eq(Ptr, __a.Keep(@other).Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
+    public static unsafe global::AWIroh.EndpointInfo.EndpointData From(global::AWIroh.TransportAddr[] @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_value = IrohSys.ToSys_awiroh_Vec_iroh_TransportAddr(@value, __a);
+        var __r = IrohSys.iroh_endpoint_info_EndpointData_from_0(&__a_value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.EndpointInfo.EndpointData.Take(ref __r);
+    }
+
+    public static unsafe global::AWIroh.EndpointInfo.EndpointData From(global::System.Net.IPEndPoint[] @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_value = IrohSys.ToSys_awiroh_Vec_std_net_SocketAddr(@value, __a);
+        var __r = IrohSys.iroh_endpoint_info_EndpointData_from_1(&__a_value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.EndpointInfo.EndpointData.Take(ref __r);
+    }
+
+    public static unsafe global::AWIroh.EndpointInfo.EndpointData From(global::AWIroh.EndpointAddr @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_value = @value.ToSys(__a);
+        var __r = IrohSys.iroh_endpoint_info_EndpointData_from_2(&__a_value);
+        IrohSys.CheckPanic();
+        return global::AWIroh.EndpointInfo.EndpointData.Take(ref __r);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is global::AWIroh.EndpointInfo.EndpointData other && Equals(other);
+    }
+
+    public static bool operator ==(global::AWIroh.EndpointInfo.EndpointData? left, global::AWIroh.EndpointInfo.EndpointData? right)
+    {
+        return left is null ? right is null : right is not null && left.Equals(right);
+    }
+
+    public static bool operator !=(global::AWIroh.EndpointInfo.EndpointData? left, global::AWIroh.EndpointInfo.EndpointData? right)
+    {
+        return !(left == right);
+    }
+
+    public override int GetHashCode()
+    {
+        return 0;
+    }
+}
+
+/// <summary>
+/// A filter and/or reordering function applied to transport addresses, typically used by AddressLookup services in iroh before publishing.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Takes the full set of transport addresses and returns them as an ordered <c>Vec</c>, allowing both filtering (by omitting addresses) and reordering (by controlling the output order). A <c>BTreeSet</c> cannot preserve a custom order, so the return type is <c>Vec</c> to make reordering possible.
+/// </para>
+/// <para>
+/// See the documentation for each address lookup implementation for details on what additional filtering the implementation may perform on top.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class AddrFilter : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal AddrFilter(IrohSys.iroh_endpoint_info_AddrFilter* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~AddrFilter()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_info_AddrFilter_free((IrohSys.iroh_endpoint_info_AddrFilter*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_info_AddrFilter* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(AddrFilter));
+            return (IrohSys.iroh_endpoint_info_AddrFilter*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_info_AddrFilter* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This AddrFilter is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(AddrFilter));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_info_AddrFilter*)h;
+    }
+
+    internal static global::AWIroh.EndpointInfo.AddrFilter Take(ref IrohSys.iroh_endpoint_info_AddrFilter* p)
+    {
+        var r = new global::AWIroh.EndpointInfo.AddrFilter(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.EndpointInfo.AddrFilter Borrow(IrohSys.iroh_endpoint_info_AddrFilter* p)
+    {
+        var r = new global::AWIroh.EndpointInfo.AddrFilter(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
 }
