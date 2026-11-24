@@ -16021,3 +16021,48 @@ public interface ControllerFactory
     global::AWIroh.Endpoint.Controller Build(global::System.TimeSpan @now, ushort @current_mtu);
 }
 
+public sealed unsafe class ControllerFactoryAdapter
+{
+    public ControllerFactoryAdapter(global::AWIroh.Endpoint.ControllerFactory implementation)
+    {
+        Implementation = implementation ?? throw new global::System.ArgumentNullException(nameof(implementation));
+    }
+
+    public global::AWIroh.Endpoint.ControllerFactory Implementation { get; }
+
+    internal IrohSys.iroh_endpoint_ControllerFactory_VTable ToSys()
+    {
+        return new IrohSys.iroh_endpoint_ControllerFactory_VTable
+        {
+            user = IrohSys.Callbacks.NewUser(Implementation),
+            drop = &IrohSys.Callbacks.Drop,
+            build = &Cb_Build,
+        };
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_Build(void* user, IrohSys.std_time_Duration* now, ushort* current_mtu, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Endpoint.ControllerFactory>(user);
+            ref var __now_raw = ref *now;
+            var __now = IrohSys.ToTimeSpan(__now_raw);
+            ref var __current_mtu_raw = ref *current_mtu;
+            var __current_mtu = __current_mtu_raw;
+            return IrohSys.Callbacks.Sync<global::AWIroh.Endpoint.Controller>(__reply, false, () => __impl.Build(__now, __current_mtu), &Ok_Build);
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+
+    private static void Ok_Build(nint reply, global::AWIroh.Endpoint.Controller v)
+    {
+        var __vt = new global::AWIroh.Endpoint.ControllerAdapter(v).ToSys();
+        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, &__vt, null);
+    }
+}
