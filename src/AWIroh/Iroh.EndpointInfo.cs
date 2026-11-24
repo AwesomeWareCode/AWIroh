@@ -413,4 +413,186 @@ public sealed unsafe partial class AddrFilter : global::System.IDisposable
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Create a new <see cref="AWIroh.EndpointInfo.AddrFilter"/>
+    /// </summary>
+    public static unsafe global::AWIroh.EndpointInfo.AddrFilter New(global::System.Func<global::AWIroh.TransportAddr[], global::AWIroh.TransportAddr[]> @f)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_f = global::AWIroh.Closure_iroh_endpoint_info_AddrFilter_new_f.ToSys(@f);
+        var __r = IrohSys.iroh_endpoint_info_AddrFilter_new(&__a_f);
+        IrohSys.CheckPanic();
+        return global::AWIroh.EndpointInfo.AddrFilter.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Constructs a filter that doesn't filter addresses and passes all through.
+    /// </summary>
+    public static unsafe global::AWIroh.EndpointInfo.AddrFilter Unfiltered()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_AddrFilter_unfiltered();
+        IrohSys.CheckPanic();
+        return global::AWIroh.EndpointInfo.AddrFilter.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Only keep relay addresses.
+    /// </summary>
+    public static unsafe global::AWIroh.EndpointInfo.AddrFilter RelayOnly()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_AddrFilter_relay_only();
+        IrohSys.CheckPanic();
+        return global::AWIroh.EndpointInfo.AddrFilter.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Only keep direct IP addresses.
+    /// </summary>
+    public static unsafe global::AWIroh.EndpointInfo.AddrFilter IpOnly()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_AddrFilter_ip_only();
+        IrohSys.CheckPanic();
+        return global::AWIroh.EndpointInfo.AddrFilter.Take(ref __r);
+    }
+
+    public unsafe global::AWIroh.EndpointInfo.AddrFilter Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_AddrFilter_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.EndpointInfo.AddrFilter.Take(ref __r);
+    }
+
+    public static unsafe global::AWIroh.EndpointInfo.AddrFilter Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_AddrFilter_default();
+        IrohSys.CheckPanic();
+        return global::AWIroh.EndpointInfo.AddrFilter.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// User-defined data that can be published and resolved through endpoint discovery.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Under the hood this is a UTF-8 string no longer than <c>UserData.MAX_LENGTH</c> bytes.
+/// </para>
+/// <para>
+/// Iroh does not keep track of or examine the user-defined data.
+/// </para>
+/// <para>
+/// <c>UserData</c> implements <c>FromStr</c> and <c>TryFrom&lt;String&gt;</c>, so you can convert <c>&amp;str</c> and <c>String</c> into <c>UserData</c> easily.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class UserData : global::System.IDisposable, global::System.IComparable<global::AWIroh.EndpointInfo.UserData>, global::System.IEquatable<global::AWIroh.EndpointInfo.UserData>
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal UserData(IrohSys.iroh_endpoint_info_UserData* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~UserData()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_endpoint_info_UserData_free((IrohSys.iroh_endpoint_info_UserData*)h);
+    }
+
+    internal IrohSys.iroh_endpoint_info_UserData* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(UserData));
+            return (IrohSys.iroh_endpoint_info_UserData*)h;
+        }
+    }
+
+    internal IrohSys.iroh_endpoint_info_UserData* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This UserData is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(UserData));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_endpoint_info_UserData*)h;
+    }
+
+    internal static global::AWIroh.EndpointInfo.UserData Take(ref IrohSys.iroh_endpoint_info_UserData* p)
+    {
+        var r = new global::AWIroh.EndpointInfo.UserData(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.EndpointInfo.UserData Borrow(IrohSys.iroh_endpoint_info_UserData* p)
+    {
+        var r = new global::AWIroh.EndpointInfo.UserData(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// The max byte length allowed for user-defined data.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// In DNS discovery services, the user-defined data is stored in a TXT record character string, which has a max length of 255 bytes. We need to subtract the <c>user-data=</c> prefix, which leaves 245 bytes for the actual user-defined data.
+    /// </para>
+    /// </remarks>
+    public const nuint MaxLength = IrohSys.iroh_endpoint_info_UserData_MAX_LENGTH;
+
+    public unsafe global::AWIroh.EndpointInfo.UserData Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_UserData_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.EndpointInfo.UserData.Take(ref __r);
+    }
+
+    public bool Equals(global::AWIroh.EndpointInfo.UserData? other)
+    {
+        return other is not null && EqualsCore(other);
+    }
+
+    private unsafe bool EqualsCore(global::AWIroh.EndpointInfo.UserData @other)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_UserData_eq(Ptr, __a.Keep(@other).Ptr);
+        IrohSys.CheckPanic();
+        return __r;
+    }
+
 }
