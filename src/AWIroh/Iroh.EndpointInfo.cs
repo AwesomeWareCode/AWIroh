@@ -822,4 +822,234 @@ public sealed unsafe partial record EndpointInfo
         };
     }
 
+    internal IrohSys.iroh_endpoint_info_EndpointInfo ToSys(IrohSys.Arena a)
+    {
+        var r = new IrohSys.iroh_endpoint_info_EndpointInfo
+        {
+            endpoint_id = EndpointId.inner,
+            data = a.Keep(Data).Ptr,
+        };
+        return r;
+    }
+
+    /// <summary>
+    /// Creates a new <see cref="AWIroh.EndpointInfo.EndpointInfo"/> with an empty <see cref="AWIroh.EndpointInfo.EndpointData"/>.
+    /// </summary>
+    public static unsafe global::AWIroh.EndpointInfo.EndpointInfo New(global::AWIroh.PublicKey @endpoint_id)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_EndpointInfo_new(@endpoint_id.inner);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.EndpointInfo.EndpointInfo.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_endpoint_info_EndpointInfo(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Creates a new <see cref="AWIroh.EndpointInfo.EndpointInfo"/> from its parts.
+    /// </summary>
+    public static unsafe global::AWIroh.EndpointInfo.EndpointInfo FromParts(global::AWIroh.PublicKey @endpoint_id, global::AWIroh.EndpointInfo.EndpointData @data)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_EndpointInfo_from_parts(@endpoint_id.inner, @data.Release());
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.EndpointInfo.EndpointInfo.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_endpoint_info_EndpointInfo(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Adds the relay URL and returns the updated endpoint info.
+    /// </summary>
+    public unsafe global::AWIroh.EndpointInfo.EndpointInfo WithRelayUrl(global::AWIroh.RelayUrl @relay_url)
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __r = IrohSys.iroh_endpoint_info_EndpointInfo_with_relay_url(&__self, @relay_url.Release());
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.EndpointInfo.EndpointInfo.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_endpoint_info_EndpointInfo(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Sets the IP based addresses and returns the updated endpoint info.
+    /// </summary>
+    public unsafe global::AWIroh.EndpointInfo.EndpointInfo WithIpAddrs(global::System.Net.IPEndPoint[] @addrs)
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __a_addrs = IrohSys.ToSys_awiroh_Vec_std_net_SocketAddr(@addrs, __a);
+        var __r = IrohSys.iroh_endpoint_info_EndpointInfo_with_ip_addrs(&__self, &__a_addrs);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.EndpointInfo.EndpointInfo.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_endpoint_info_EndpointInfo(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Sets the user-defined data and returns the updated endpoint info.
+    /// </summary>
+    public unsafe global::AWIroh.EndpointInfo.EndpointInfo WithUserData(global::AWIroh.EndpointInfo.UserData? @user_data)
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __r = IrohSys.iroh_endpoint_info_EndpointInfo_with_user_data(&__self, (@user_data == null ? null : __a.Keep(@user_data).Ptr));
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.EndpointInfo.EndpointInfo.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_endpoint_info_EndpointInfo(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Converts into a <see cref="AWIroh.EndpointAddr"/> by cloning the needed fields.
+    /// </summary>
+    public unsafe global::AWIroh.EndpointAddr ToEndpointAddr()
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __r = IrohSys.iroh_endpoint_info_EndpointInfo_to_endpoint_addr(&__self);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.EndpointAddr.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_EndpointAddr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Converts into a <see cref="AWIroh.EndpointAddr"/>.
+    /// </summary>
+    public unsafe global::AWIroh.EndpointAddr IntoEndpointAddr()
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __r = IrohSys.iroh_endpoint_info_EndpointInfo_into_endpoint_addr(&__self);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.EndpointAddr.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_EndpointAddr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns the transport addr information.
+    /// </summary>
+    public unsafe global::AWIroh.TransportAddr[] Addrs()
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __r = IrohSys.iroh_endpoint_info_EndpointInfo_addrs(&__self);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_iroh_TransportAddr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_iroh_TransportAddr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns the relay URL of the endpoint.
+    /// </summary>
+    public unsafe global::AWIroh.RelayUrl[] RelayUrls()
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __r = IrohSys.iroh_endpoint_info_EndpointInfo_relay_urls(&__self);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_iroh_RelayUrl_ptr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_iroh_RelayUrl_ptr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Returns user data information, if set.
+    /// </summary>
+    public unsafe global::AWIroh.EndpointInfo.UserData? UserData()
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __r = IrohSys.iroh_endpoint_info_EndpointInfo_user_data(&__self);
+        IrohSys.CheckPanic();
+        return (__r == null ? null : global::AWIroh.EndpointInfo.UserData.Take(ref __r));
+    }
+
+    /// <summary>
+    /// Returns the direct addresses of the endpoint.
+    /// </summary>
+    public unsafe global::System.Net.IPEndPoint[] IpAddrs()
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __r = IrohSys.iroh_endpoint_info_EndpointInfo_ip_addrs(&__self);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_std_net_SocketAddr(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_std_net_SocketAddr(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Converts into a list of <c>{key}={value}</c> strings.
+    /// </summary>
+    public unsafe string[] ToTxtStrings()
+    {
+        using var __a = new IrohSys.Arena();
+        var __self = ToSys(__a);
+        var __r = IrohSys.iroh_endpoint_info_EndpointInfo_to_txt_strings(&__self);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Vec_awiroh_String(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Vec_awiroh_String(&__r);
+        }
+    }
+
 }
