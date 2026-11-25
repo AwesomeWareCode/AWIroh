@@ -1052,4 +1052,35 @@ public sealed unsafe partial record EndpointInfo
         }
     }
 
+    public static unsafe global::AWIroh.EndpointInfo.EndpointInfo From(global::AWIroh.EndpointInfo.EndpointInfo @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_value = @value.ToSys(__a);
+        var __r = IrohSys.iroh_endpoint_info_EndpointInfo_from_0(&__a_value);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.EndpointInfo.EndpointInfo.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_endpoint_info_EndpointInfo(&__r);
+        }
+    }
+
+    public static unsafe global::AWIroh.EndpointInfo.EndpointInfo From(global::AWIroh.EndpointAddr @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_value = @value.ToSys(__a);
+        var __r = IrohSys.iroh_endpoint_info_EndpointInfo_from_1(&__a_value);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.EndpointInfo.EndpointInfo.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_endpoint_info_EndpointInfo(&__r);
+        }
+    }
 }
