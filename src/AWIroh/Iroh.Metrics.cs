@@ -499,4 +499,64 @@ public unsafe partial struct SocketMetrics
         set { inner.actor_tick_other = value; }
     }
 
+    public static unsafe global::AWIroh.Metrics.SocketMetrics Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_metrics_SocketMetrics_default();
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Metrics.SocketMetrics(__r);
+    }
+}
+
+/// <summary>
+/// Metrics collected by an <see cref="AWIroh.Endpoint.Endpoint"/>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// See <see cref="AWIroh.Endpoint.Endpoint"/> for details.
+/// </para>
+/// </remarks>
+public unsafe partial struct EndpointMetrics
+{
+    internal IrohSys.iroh_metrics_EndpointMetrics inner;
+
+    internal EndpointMetrics(IrohSys.iroh_metrics_EndpointMetrics inner)
+    {
+        this.inner = inner;
+    }
+
+    /// <summary>
+    /// Metrics collected by the endpoint's socket.
+    /// </summary>
+    public global::AWIroh.Metrics.SocketMetrics Socket
+    {
+        readonly get { return new global::AWIroh.Metrics.SocketMetrics(inner.socket); }
+        set { inner.socket = value.inner; }
+    }
+
+    /// <summary>
+    /// Metrics collected by net reports.
+    /// </summary>
+    public global::AWIroh.Metrics.NetReportMetrics NetReport
+    {
+        readonly get { return new global::AWIroh.Metrics.NetReportMetrics(inner.net_report); }
+        set { inner.net_report = value.inner; }
+    }
+
+    /// <summary>
+    /// Metrics collected by address lookup.
+    /// </summary>
+    public global::AWIroh.Metrics.AddressLookupMetrics AddressLookup
+    {
+        readonly get { return new global::AWIroh.Metrics.AddressLookupMetrics(inner.address_lookup); }
+        set { inner.address_lookup = value.inner; }
+    }
+
+    public static unsafe global::AWIroh.Metrics.EndpointMetrics Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_metrics_EndpointMetrics_default();
+        IrohSys.CheckPanic();
+        return new global::AWIroh.Metrics.EndpointMetrics(__r);
+    }
 }
