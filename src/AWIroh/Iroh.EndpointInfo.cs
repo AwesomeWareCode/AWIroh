@@ -777,4 +777,49 @@ public sealed unsafe partial class MaxLengthExceededError : global::System.IDisp
         return global::AWIroh.EndpointInfo.MaxLengthExceededError.Take(ref __r);
     }
 
+    public override unsafe string ToString()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_endpoint_info_MaxLengthExceededError_to_string(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
+}
+
+/// <summary>
+/// Information about an endpoint that may be published to and resolved from discovery services.
+/// </summary>
+/// <remarks>
+/// <para>
+/// This struct couples a <c>EndpointId</c> with its associated <see cref="AWIroh.EndpointInfo.EndpointData"/>.
+/// </para>
+/// </remarks>
+public sealed unsafe partial record EndpointInfo
+{
+    /// <summary>
+    /// The <c>EndpointId</c> of the endpoint this is about.
+    /// </summary>
+    public required global::AWIroh.PublicKey EndpointId { get; init; }
+
+    /// <summary>
+    /// The information published about the endpoint.
+    /// </summary>
+    public required global::AWIroh.EndpointInfo.EndpointData Data { get; init; }
+
+    internal static global::AWIroh.EndpointInfo.EndpointInfo Take(ref IrohSys.iroh_endpoint_info_EndpointInfo s)
+    {
+        return new global::AWIroh.EndpointInfo.EndpointInfo
+        {
+            EndpointId = new global::AWIroh.PublicKey(s.endpoint_id),
+            Data = global::AWIroh.EndpointInfo.EndpointData.Take(ref s.data),
+        };
+    }
+
 }
