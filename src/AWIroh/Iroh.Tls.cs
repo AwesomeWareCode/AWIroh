@@ -116,3 +116,82 @@ public sealed unsafe partial class CaTlsConfig : global::System.IDisposable
     }
 }
 
+public unsafe partial struct TlsConfigError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        CryptoProviderNoInitialCipherSuite = IrohSys.iroh_tls_TlsConfigError_Tag.CryptoProviderNoInitialCipherSuite,
+        CryptoProviderIncompatible = IrohSys.iroh_tls_TlsConfigError_Tag.CryptoProviderIncompatible,
+    }
+
+    public struct CryptoProviderNoInitialCipherSuiteBody
+    {
+        public string Source;
+    }
+
+    public struct CryptoProviderIncompatibleBody
+    {
+        public string Source;
+    }
+
+    public Kind Tag;
+
+    public CryptoProviderNoInitialCipherSuiteBody CryptoProviderNoInitialCipherSuite;
+
+    public CryptoProviderIncompatibleBody CryptoProviderIncompatible;
+
+    internal static global::AWIroh.Tls.TlsConfigError Take(ref IrohSys.iroh_tls_TlsConfigError s)
+    {
+        var r = new global::AWIroh.Tls.TlsConfigError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_tls_TlsConfigError_Tag.CryptoProviderNoInitialCipherSuite:
+                r.CryptoProviderNoInitialCipherSuite.Source = IrohSys.ToManagedString(s.u.CryptoProviderNoInitialCipherSuite.source);
+                break;
+            case IrohSys.iroh_tls_TlsConfigError_Tag.CryptoProviderIncompatible:
+                r.CryptoProviderIncompatible.Source = IrohSys.ToManagedString(s.u.CryptoProviderIncompatible.source);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_tls_TlsConfigError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_tls_TlsConfigError { tag = (IrohSys.iroh_tls_TlsConfigError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.CryptoProviderNoInitialCipherSuite:
+                s.u.CryptoProviderNoInitialCipherSuite.source = a.String(CryptoProviderNoInitialCipherSuite.Source);
+                break;
+            case Kind.CryptoProviderIncompatible:
+                s.u.CryptoProviderIncompatible.source = a.String(CryptoProviderIncompatible.Source);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.CryptoProviderNoInitialCipherSuite:
+                return $"The configured crypto provider is missing support for TLS13_AES_128_GCM_SHA256, which is required for QUIC initial packets.";
+            case Kind.CryptoProviderIncompatible:
+                return $"The configured crypto provider is incompatible with iroh and QUIC encryption";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.CryptoProviderNoInitialCipherSuite:
+                return new global::AWIroh.IrohException(CryptoProviderNoInitialCipherSuite.Source);
+            case Kind.CryptoProviderIncompatible:
+                return new global::AWIroh.IrohException(CryptoProviderIncompatible.Source);
+        }
+        return null;
+    }
+}
