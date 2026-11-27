@@ -495,5 +495,93 @@ public unsafe partial struct AcceptError : global::AWIroh.IIrohError
         }
     }
 
+    public static unsafe global::AWIroh.Protocol.AcceptError From(global::AWIroh.Endpoint.ClosedStream @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_protocol_AcceptError_from_6(@value.Release());
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.Protocol.AcceptError.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_protocol_AcceptError(&__r);
+        }
+    }
+}
+
+/// <summary>
+/// Handler for incoming connections.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A router accepts connections for arbitrary ALPN protocols.
+/// </para>
+/// <para>
+/// With this trait, you can handle incoming connections for any protocol.
+/// </para>
+/// <para>
+/// Implement this trait on a struct that should handle incoming connections. The protocol handler must then be registered on the endpoint for an ALPN protocol with <c>RouterBuilder.Accept</c>.
+/// </para>
+/// <para>
+/// See the module documentation for an example.
+/// </para>
+/// </remarks>
+public interface ProtocolHandler
+{
+    /// <summary>
+    /// Optional interception point to handle the <c>Accepting</c> state.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Can be implemented as <c>async fn on_accepting(&amp;self, accepting: Accepting) -&gt; Result&lt;Connection&gt;</c>.
+    /// </para>
+    /// <para>
+    /// Typically, this method is used as an early interception point to accept or reject a connection.
+    /// </para>
+    /// <para>
+    /// However, this method can also be used to implement the accept side of a 0-RTT connection.
+    /// </para>
+    /// <para>
+    /// <b>0-RTT</b>
+    /// </para>
+    /// <para>
+    /// <c>ProtocolHandler::on_accepting</c> allows you to take over the connection state machine early in the handshake processes, by calling <c>Accepting.Into0rtt</c>.
+    /// </para>
+    /// <para>
+    /// When working with 0-RTT, you may want to implement all of your protocol logic in <c>on_accepting</c>. This is fine because <c>on_accepting</c> can handle long-running processes. In this case, the <c>ProtocolHandler.Accept</c> method can simply return <c>Ok(())</c>.
+    /// </para>
+    /// </remarks>
+    global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.Connection> OnAccepting(global::AWIroh.Endpoint.Accepting @accepting, global::System.Threading.CancellationToken cancellationToken) => global::AWIroh.Protocol.ProtocolHandlerAdapter.DefaultOnAccepting(@accepting, cancellationToken);
+
+    /// <summary>
+    /// Handle an incoming connection.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Can be implemented as <c>async fn accept(&amp;self, connection: Connection) -&gt; Result&lt;()&gt;</c>.
+    /// </para>
+    /// <para>
+    /// The returned future runs on a freshly spawned tokio task so it can be long-running. Once <c>accept()</c> returns, the connection is dropped. This means that it will be closed if there are no other clones of the connection.  If there is a protocol error, you can use <c>Connection.Close</c> to send an error code to the remote peer. Returning an <c>Err&lt;AcceptError&gt;</c> will also drop the connection and log a warning, but no dedicated error code will be sent to the peer, so it's recommended to explicitly close the connection within your accept handler.
+    /// </para>
+    /// <para>
+    /// When <c>Router.Shutdown</c> is called, no further connections will be accepted, and the futures returned by <c>accept</c> will be aborted after the future returned from <c>ProtocolHandler.Shutdown</c> completes.
+    /// </para>
+    /// </remarks>
+    global::System.Threading.Tasks.Task Accept(global::AWIroh.Endpoint.Connection @connection, global::System.Threading.CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Called when the router shuts down.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Can be implemented as <c>async fn shutdown(&amp;self)</c>.
+    /// </para>
+    /// <para>
+    /// This is called from <c>Router.Shutdown</c>. The returned future is awaited before the router closes the endpoint.
+    /// </para>
+    /// </remarks>
+    global::System.Threading.Tasks.Task Shutdown(global::System.Threading.CancellationToken cancellationToken) => global::AWIroh.Protocol.ProtocolHandlerAdapter.DefaultShutdown(cancellationToken);
 }
 
