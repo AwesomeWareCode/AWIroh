@@ -362,3 +362,138 @@ public enum IncomingFilterOutcome : uint
     Ignore = IrohSys.iroh_protocol_IncomingFilterOutcome.Ignore,
 }
 
+public unsafe partial struct AcceptError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        Connecting = IrohSys.iroh_protocol_AcceptError_Tag.Connecting,
+        Connection = IrohSys.iroh_protocol_AcceptError_Tag.Connection,
+        MissingRemoteEndpointId = IrohSys.iroh_protocol_AcceptError_Tag.MissingRemoteEndpointId,
+        NotAllowed = IrohSys.iroh_protocol_AcceptError_Tag.NotAllowed,
+        User = IrohSys.iroh_protocol_AcceptError_Tag.User,
+    }
+
+    public struct ConnectingBody
+    {
+        public global::AWIroh.Endpoint.ConnectingError Source;
+    }
+
+    public struct ConnectionBody
+    {
+        public global::AWIroh.Endpoint.ConnectionError Source;
+    }
+
+    public struct MissingRemoteEndpointIdBody
+    {
+        public global::AWIroh.Endpoint.RemoteEndpointIdError Source;
+    }
+
+    public struct UserBody
+    {
+        public string Source;
+    }
+
+    public Kind Tag;
+
+    public ConnectingBody Connecting;
+
+    public ConnectionBody Connection;
+
+    public MissingRemoteEndpointIdBody MissingRemoteEndpointId;
+
+    public UserBody User;
+
+    internal static global::AWIroh.Protocol.AcceptError Take(ref IrohSys.iroh_protocol_AcceptError s)
+    {
+        var r = new global::AWIroh.Protocol.AcceptError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_protocol_AcceptError_Tag.Connecting:
+                r.Connecting.Source = global::AWIroh.Endpoint.ConnectingError.Take(ref s.u.Connecting.source);
+                break;
+            case IrohSys.iroh_protocol_AcceptError_Tag.Connection:
+                r.Connection.Source = global::AWIroh.Endpoint.ConnectionError.Take(ref s.u.Connection.source);
+                break;
+            case IrohSys.iroh_protocol_AcceptError_Tag.MissingRemoteEndpointId:
+                r.MissingRemoteEndpointId.Source = global::AWIroh.Endpoint.RemoteEndpointIdError.Take(ref s.u.MissingRemoteEndpointId.source);
+                break;
+            case IrohSys.iroh_protocol_AcceptError_Tag.User:
+                r.User.Source = IrohSys.ToManagedString(s.u.User.source);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_protocol_AcceptError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_protocol_AcceptError { tag = (IrohSys.iroh_protocol_AcceptError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.Connecting:
+                s.u.Connecting.source = Connecting.Source.ToSys(a);
+                break;
+            case Kind.Connection:
+                s.u.Connection.source = Connection.Source.ToSys(a);
+                break;
+            case Kind.MissingRemoteEndpointId:
+                s.u.MissingRemoteEndpointId.source = a.Keep(MissingRemoteEndpointId.Source).Ptr;
+                break;
+            case Kind.User:
+                s.u.User.source = a.String(User.Source);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.Connecting:
+                return Connecting.Source.ToString()!;
+            case Kind.Connection:
+                return Connection.Source.ToString()!;
+            case Kind.MissingRemoteEndpointId:
+                return MissingRemoteEndpointId.Source.ToString()!;
+            case Kind.NotAllowed:
+                return $"Not allowed.";
+            case Kind.User:
+                return User.Source.ToString()!;
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.Connecting:
+                return global::AWIroh.IrohException.From(Connecting.Source);
+            case Kind.Connection:
+                return global::AWIroh.IrohException.From(Connection.Source);
+            case Kind.MissingRemoteEndpointId:
+                return new global::AWIroh.IrohException<global::AWIroh.Endpoint.RemoteEndpointIdError>(MissingRemoteEndpointId.Source, MissingRemoteEndpointId.Source.ToString()!);
+            case Kind.User:
+                return new global::AWIroh.IrohException(User.Source);
+        }
+        return null;
+    }
+
+    public static unsafe global::AWIroh.Protocol.AcceptError From(global::AWIroh.Endpoint.RemoteEndpointIdError @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_protocol_AcceptError_from_3(@value.Release());
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIroh.Protocol.AcceptError.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_protocol_AcceptError(&__r);
+        }
+    }
+
+}
+
