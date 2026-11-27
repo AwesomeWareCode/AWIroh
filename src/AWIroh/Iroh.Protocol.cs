@@ -585,3 +585,104 @@ public interface ProtocolHandler
     global::System.Threading.Tasks.Task Shutdown(global::System.Threading.CancellationToken cancellationToken) => global::AWIroh.Protocol.ProtocolHandlerAdapter.DefaultShutdown(cancellationToken);
 }
 
+public sealed unsafe class ProtocolHandlerAdapter
+{
+    public ProtocolHandlerAdapter(global::AWIroh.Protocol.ProtocolHandler implementation)
+    {
+        Implementation = implementation ?? throw new global::System.ArgumentNullException(nameof(implementation));
+    }
+
+    public global::AWIroh.Protocol.ProtocolHandler Implementation { get; }
+
+    internal IrohSys.iroh_protocol_ProtocolHandler_VTable ToSys()
+    {
+        return new IrohSys.iroh_protocol_ProtocolHandler_VTable
+        {
+            user = IrohSys.Callbacks.NewUser(Implementation),
+            drop = &IrohSys.Callbacks.Drop,
+            on_accepting = &Cb_OnAccepting,
+            accept = &Cb_Accept,
+            shutdown = &Cb_Shutdown,
+        };
+    }
+
+    public static unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.Connection> DefaultOnAccepting(global::AWIroh.Endpoint.Accepting @accepting, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIroh.Endpoint.Connection>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_iroh_endpoint_Connection_ptr_iroh_protocol_AcceptError*)__r;
+            return IrohSys.Take_awiroh_Result_iroh_endpoint_Connection_ptr_iroh_protocol_AcceptError(ref __v);
+        }, cancellationToken);
+        __op.Start(IrohSys.iroh_protocol_ProtocolHandler_default_on_accepting(@accepting.Release(), &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_OnAccepting(void* user, IrohSys.iroh_endpoint_Accepting** accepting, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Protocol.ProtocolHandler>(user);
+            ref var __accepting_raw = ref *accepting;
+            var __accepting = global::AWIroh.Endpoint.Accepting.Take(ref __accepting_raw);
+            return IrohSys.Callbacks.Async<global::AWIroh.Endpoint.Connection>(__reply, true, __ct => __impl.OnAccepting(__accepting, __ct), &Ok_OnAccepting);
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, true, __e);
+            return null;
+        }
+    }
+
+    private static void Ok_OnAccepting(nint reply, global::AWIroh.Endpoint.Connection v)
+    {
+        IrohSys.awiroh_reply((void*)reply, IrohSys.AWIROH_REPLY_OK, v.Release(), null);
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_Accept(void* user, IrohSys.iroh_endpoint_Connection** connection, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Protocol.ProtocolHandler>(user);
+            ref var __connection_raw = ref *connection;
+            var __connection = global::AWIroh.Endpoint.Connection.Take(ref __connection_raw);
+            return IrohSys.Callbacks.Async(__reply, true, __ct => __impl.Accept(__connection, __ct));
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, true, __e);
+            return null;
+        }
+    }
+
+    public static unsafe global::System.Threading.Tasks.Task DefaultShutdown(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<object?>(static __r =>
+        {
+            return null;
+        }, cancellationToken);
+        __op.Start(IrohSys.iroh_protocol_ProtocolHandler_default_shutdown(&IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    [global::System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static void* Cb_Shutdown(void* user, void* reply)
+    {
+        nint __reply = (nint)reply;
+        try
+        {
+            var __impl = IrohSys.Callbacks.Get<global::AWIroh.Protocol.ProtocolHandler>(user);
+            return IrohSys.Callbacks.Async(__reply, false, __ct => __impl.Shutdown(__ct));
+        }
+        catch (global::System.Exception __e)
+        {
+            IrohSys.Callbacks.Fail(__reply, false, __e);
+            return null;
+        }
+    }
+}
