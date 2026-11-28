@@ -176,4 +176,90 @@ public sealed unsafe partial class DnsAddressLookupBuilder : global::System.IDis
     private nint handle;
     private bool borrowed;
 
+    internal DnsAddressLookupBuilder(IrohSys.iroh_address_lookup_dns_DnsAddressLookupBuilder* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~DnsAddressLookupBuilder()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_address_lookup_dns_DnsAddressLookupBuilder_free((IrohSys.iroh_address_lookup_dns_DnsAddressLookupBuilder*)h);
+    }
+
+    internal IrohSys.iroh_address_lookup_dns_DnsAddressLookupBuilder* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(DnsAddressLookupBuilder));
+            return (IrohSys.iroh_address_lookup_dns_DnsAddressLookupBuilder*)h;
+        }
+    }
+
+    internal IrohSys.iroh_address_lookup_dns_DnsAddressLookupBuilder* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This DnsAddressLookupBuilder is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(DnsAddressLookupBuilder));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_address_lookup_dns_DnsAddressLookupBuilder*)h;
+    }
+
+    internal static global::AWIroh.AddressLookup.Dns.DnsAddressLookupBuilder Take(ref IrohSys.iroh_address_lookup_dns_DnsAddressLookupBuilder* p)
+    {
+        var r = new global::AWIroh.AddressLookup.Dns.DnsAddressLookupBuilder(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.AddressLookup.Dns.DnsAddressLookupBuilder Borrow(IrohSys.iroh_address_lookup_dns_DnsAddressLookupBuilder* p)
+    {
+        var r = new global::AWIroh.AddressLookup.Dns.DnsAddressLookupBuilder(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Sets the DNS resolver to use.
+    /// </summary>
+    public unsafe global::AWIroh.AddressLookup.Dns.DnsAddressLookupBuilder DnsResolver(global::AWIroh.Dns.DnsResolver @dns_resolver)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_address_lookup_dns_DnsAddressLookupBuilder_dns_resolver(Release(), @dns_resolver.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.AddressLookup.Dns.DnsAddressLookupBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Builds a <see cref="AWIroh.AddressLookup.Dns.DnsAddressLookup"/> with the passed <see cref="AWIroh.Dns.DnsResolver"/>.
+    /// </summary>
+    public unsafe global::AWIroh.AddressLookup.Dns.DnsAddressLookup Build()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_address_lookup_dns_DnsAddressLookupBuilder_build(Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.AddressLookup.Dns.DnsAddressLookup.Take(ref __r);
+    }
 }
