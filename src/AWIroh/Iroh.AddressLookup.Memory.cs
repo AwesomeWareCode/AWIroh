@@ -107,4 +107,165 @@ public sealed unsafe partial class MemoryLookup : global::System.IDisposable, gl
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// The provenance string for this Address Lookup implementation.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This is mostly used for debugging information and allows understanding the origin of addressing information used by an iroh <see cref="AWIroh.Endpoint.Endpoint"/>.
+    /// </para>
+    /// </remarks>
+    public const string Provenance = IrohSys.iroh_address_lookup_memory_MemoryLookup_PROVENANCE;
+
+    /// <summary>
+    /// Creates a new empty Memory Lookup instance.
+    /// </summary>
+    public static unsafe global::AWIroh.AddressLookup.Memory.MemoryLookup New()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_address_lookup_memory_MemoryLookup_new();
+        IrohSys.CheckPanic();
+        return global::AWIroh.AddressLookup.Memory.MemoryLookup.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Creates a new Memory Lookup instance with the provided <c>provenance</c>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The provenance is part of <see cref="AWIroh.AddressLookup.Item">address_lookup::Item</see>s returned from <c>resolve</c>. It is mostly used for debugging information and allows understanding the origin of addressing information used by an iroh <see cref="AWIroh.Endpoint.Endpoint"/>.
+    /// </para>
+    /// </remarks>
+    public static unsafe global::AWIroh.AddressLookup.Memory.MemoryLookup WithProvenance(string @provenance)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_provenance = __a.String(@provenance);
+        var __r = IrohSys.iroh_address_lookup_memory_MemoryLookup_with_provenance(&__a_provenance);
+        IrohSys.CheckPanic();
+        return global::AWIroh.AddressLookup.Memory.MemoryLookup.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Creates a Memory Lookup instance from endpoint addresses.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>Examples</b>
+    /// </para>
+    /// <code>
+    /// use std::{net::SocketAddr, str::FromStr};
+    ///
+    /// use iroh::{Endpoint, EndpointAddr, address_lookup::memory::MemoryLookup, endpoint::presets};
+    ///
+    /// // get addrs from somewhere
+    /// let addrs = get_addrs();
+    ///
+    /// // create a MemoryLookup from the list of addrs.
+    /// let address_lookup = MemoryLookup::from_endpoint_info(addrs);
+    /// // create an endpoint with the memory lookup address_lookup
+    /// let endpoint = Endpoint::builder(presets::N0)
+    ///     .address_lookup(address_lookup)
+    ///     .bind()
+    ///     .await?;
+    /// </code>
+    /// </remarks>
+    public static unsafe global::AWIroh.AddressLookup.Memory.MemoryLookup FromEndpointInfo(global::AWIroh.EndpointInfo.EndpointInfo[] @infos)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_infos = IrohSys.ToSys_awiroh_Vec_iroh_endpoint_info_EndpointInfo(@infos, __a);
+        var __r = IrohSys.iroh_address_lookup_memory_MemoryLookup_from_endpoint_info(&__a_infos);
+        IrohSys.CheckPanic();
+        return global::AWIroh.AddressLookup.Memory.MemoryLookup.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Sets endpoint addressing information for the given endpoint ID.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This will completely overwrite any existing info for the endpoint.
+    /// </para>
+    /// <para>
+    /// Returns the <see cref="AWIroh.EndpointInfo.EndpointData"/> of the previous entry, or <c>None</c> if there was no previous entry for this endpoint ID.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.EndpointInfo.EndpointData? SetEndpointInfo(global::AWIroh.EndpointInfo.EndpointInfo @endpoint_info)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_endpoint_info = @endpoint_info.ToSys(__a);
+        var __r = IrohSys.iroh_address_lookup_memory_MemoryLookup_set_endpoint_info(Ptr, &__a_endpoint_info);
+        IrohSys.CheckPanic();
+        return (__r == null ? null : global::AWIroh.EndpointInfo.EndpointData.Take(ref __r));
+    }
+
+    /// <summary>
+    /// Augments endpoint addressing information for the given endpoint ID.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The provided addressing information is combined with the existing info in the memory lookup.  Any new direct addresses are added to those already present while the relay URL is overwritten.
+    /// </para>
+    /// </remarks>
+    public unsafe void AddEndpointInfo(global::AWIroh.EndpointInfo.EndpointInfo @endpoint_info)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_endpoint_info = @endpoint_info.ToSys(__a);
+        IrohSys.iroh_address_lookup_memory_MemoryLookup_add_endpoint_info(Ptr, &__a_endpoint_info);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Returns endpoint addressing information for the given endpoint ID.
+    /// </summary>
+    public unsafe global::AWIroh.EndpointInfo.EndpointInfo? GetEndpointInfo(global::AWIroh.PublicKey @endpoint_id)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_address_lookup_memory_MemoryLookup_get_endpoint_info(Ptr, @endpoint_id.inner);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Option_iroh_endpoint_info_EndpointInfo(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Option_iroh_endpoint_info_EndpointInfo(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Removes all endpoint addressing information for the given endpoint ID.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Any removed information is returned.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIroh.EndpointInfo.EndpointInfo? RemoveEndpointInfo(global::AWIroh.PublicKey @endpoint_id)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_address_lookup_memory_MemoryLookup_remove_endpoint_info(Ptr, @endpoint_id.inner);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Option_iroh_endpoint_info_EndpointInfo(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Option_iroh_endpoint_info_EndpointInfo(&__r);
+        }
+    }
+
+    public unsafe global::AWIroh.AddressLookup.Memory.MemoryLookup Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_address_lookup_memory_MemoryLookup_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.AddressLookup.Memory.MemoryLookup.Take(ref __r);
+    }
+
 }
