@@ -268,4 +268,45 @@ public sealed unsafe partial class MemoryLookup : global::System.IDisposable, gl
         return global::AWIroh.AddressLookup.Memory.MemoryLookup.Take(ref __r);
     }
 
+    public static unsafe global::AWIroh.AddressLookup.Memory.MemoryLookup Default()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_address_lookup_memory_MemoryLookup_default();
+        IrohSys.CheckPanic();
+        return global::AWIroh.AddressLookup.Memory.MemoryLookup.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Publishes the given <see cref="AWIroh.EndpointInfo.EndpointData"/> to the Address Lookup mechanism.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This is fire and forget, since the <see cref="AWIroh.Endpoint.Endpoint"/> can not wait for successful publishing. If publishing is async, the implementation should start its own task.
+    /// </para>
+    /// <para>
+    /// This will be called from a tokio task, so it is safe to spawn new tasks. These tasks will be run on the runtime of the <see cref="AWIroh.Endpoint.Endpoint"/>.
+    /// </para>
+    /// </remarks>
+    public unsafe void Publish(global::AWIroh.EndpointInfo.EndpointData @_data)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_address_lookup_memory_MemoryLookup_AddressLookup_publish(Ptr, __a.Keep(@_data).Ptr);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Resolves the <see cref="AWIroh.AddressLookup.Item"/> for the given <c>EndpointId</c>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Once the returned <c>BoxStream</c> is dropped, the service should stop any pending work.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Collections.Generic.IAsyncEnumerable<global::AWIroh.AddressLookup.Item>? Resolve(global::AWIroh.PublicKey @_endpoint_id)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_address_lookup_memory_MemoryLookup_AddressLookup_resolve(Ptr, @_endpoint_id.inner);
+        IrohSys.CheckPanic();
+        return (__r == null ? null : global::AWIroh.RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr.Take(ref __r));
+    }
 }
