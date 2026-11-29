@@ -435,5 +435,190 @@ public sealed unsafe partial class PkarrResolverBuilder : global::System.IDispos
         return r;
     }
 
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Sets the DNS resolver to use for resolving the pkarr relay URL.
+    /// </summary>
+    public unsafe global::AWIroh.AddressLookup.Pkarr.PkarrResolverBuilder DnsResolver(global::AWIroh.Dns.DnsResolver @dns_resolver)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_address_lookup_pkarr_PkarrResolverBuilder_dns_resolver(Release(), @dns_resolver.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.AddressLookup.Pkarr.PkarrResolverBuilder.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// Resolver of address lookup information from a <see href="https://pkarr.org">pkarr</see> relay.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The resolver uses HTTP to query address lookup information from a pkarr relay server, see the module docs for details.
+/// </para>
+/// <para>
+/// This implements the <c>AddressLookup</c> trait to be used as an address lookup service.  Note that it only resolves address lookup information, for the corresponding publisher use the <see cref="AWIroh.AddressLookup.Pkarr.PkarrPublisher"/> together with <see cref="AWIroh.AddressLookup.AddressLookupServices"/>.
+/// </para>
+/// </remarks>
+public sealed unsafe partial class PkarrResolver : global::System.IDisposable, global::AWIroh.AddressLookup.AddressLookup
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal PkarrResolver(IrohSys.iroh_address_lookup_pkarr_PkarrResolver* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~PkarrResolver()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_address_lookup_pkarr_PkarrResolver_free((IrohSys.iroh_address_lookup_pkarr_PkarrResolver*)h);
+    }
+
+    internal IrohSys.iroh_address_lookup_pkarr_PkarrResolver* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(PkarrResolver));
+            return (IrohSys.iroh_address_lookup_pkarr_PkarrResolver*)h;
+        }
+    }
+
+    internal IrohSys.iroh_address_lookup_pkarr_PkarrResolver* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This PkarrResolver is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(PkarrResolver));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_address_lookup_pkarr_PkarrResolver*)h;
+    }
+
+    internal static global::AWIroh.AddressLookup.Pkarr.PkarrResolver Take(ref IrohSys.iroh_address_lookup_pkarr_PkarrResolver* p)
+    {
+        var r = new global::AWIroh.AddressLookup.Pkarr.PkarrResolver(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.AddressLookup.Pkarr.PkarrResolver Borrow(IrohSys.iroh_address_lookup_pkarr_PkarrResolver* p)
+    {
+        var r = new global::AWIroh.AddressLookup.Pkarr.PkarrResolver(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Creates a new resolver builder using the pkarr relay server at the URL.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The builder implements <c>AddressLookupBuilder</c>.
+    /// </para>
+    /// </remarks>
+    public static unsafe global::AWIroh.AddressLookup.Pkarr.PkarrResolverBuilder Builder(string @pkarr_relay)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_pkarr_relay = __a.String(@pkarr_relay);
+        var __r = IrohSys.iroh_address_lookup_pkarr_PkarrResolver_builder(&__a_pkarr_relay);
+        IrohSys.CheckPanic();
+        return global::AWIroh.AddressLookup.Pkarr.PkarrResolverBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Creates a pkarr resolver builder which uses the <see href="https://n0.computer">number 0</see> pkarr relay server.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This uses the pkarr relay server operated by <see href="https://n0.computer">number 0</see> at <c>N0_DNS_PKARR_RELAY_PROD</c>.
+    /// </para>
+    /// <para>
+    /// When running with the environment variable <c>IROH_FORCE_STAGING_RELAYS</c> set to any non empty value <c>N0_DNS_PKARR_RELAY_STAGING</c> server is used instead.
+    /// </para>
+    /// </remarks>
+    public static unsafe global::AWIroh.AddressLookup.Pkarr.PkarrResolverBuilder N0Dns()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_address_lookup_pkarr_PkarrResolver_n0_dns();
+        IrohSys.CheckPanic();
+        return global::AWIroh.AddressLookup.Pkarr.PkarrResolverBuilder.Take(ref __r);
+    }
+
+    public unsafe global::AWIroh.AddressLookup.Pkarr.PkarrResolver Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_address_lookup_pkarr_PkarrResolver_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.AddressLookup.Pkarr.PkarrResolver.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Publishes the given <see cref="AWIroh.EndpointInfo.EndpointData"/> to the Address Lookup mechanism.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This is fire and forget, since the <see cref="AWIroh.Endpoint.Endpoint"/> can not wait for successful publishing. If publishing is async, the implementation should start its own task.
+    /// </para>
+    /// <para>
+    /// This will be called from a tokio task, so it is safe to spawn new tasks. These tasks will be run on the runtime of the <see cref="AWIroh.Endpoint.Endpoint"/>.
+    /// </para>
+    /// </remarks>
+    public unsafe void Publish(global::AWIroh.EndpointInfo.EndpointData @_data)
+    {
+        using var __a = new IrohSys.Arena();
+        IrohSys.iroh_address_lookup_pkarr_PkarrResolver_AddressLookup_publish(Ptr, __a.Keep(@_data).Ptr);
+        IrohSys.CheckPanic();
+    }
+
+    /// <summary>
+    /// Resolves the <see cref="AWIroh.AddressLookup.Item"/> for the given <c>EndpointId</c>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Once the returned <c>BoxStream</c> is dropped, the service should stop any pending work.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Collections.Generic.IAsyncEnumerable<global::AWIroh.AddressLookup.Item>? Resolve(global::AWIroh.PublicKey @_endpoint_id)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_address_lookup_pkarr_PkarrResolver_AddressLookup_resolve(Ptr, @_endpoint_id.inner);
+        IrohSys.CheckPanic();
+        return (__r == null ? null : global::AWIroh.RStream_awiroh_Result_iroh_address_lookup_Item_ptr_iroh_address_lookup_Error_ptr.Take(ref __r));
+    }
+}
+
+/// <summary>
+/// A <see href="https://pkarr.org">pkarr</see> client to publish <c>SignedPacket</c>s to a pkarr relay.
+/// </summary>
+public sealed unsafe partial class PkarrRelayClient : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
 }
 
