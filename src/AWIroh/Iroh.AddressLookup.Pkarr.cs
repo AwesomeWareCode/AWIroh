@@ -620,5 +620,189 @@ public sealed unsafe partial class PkarrRelayClient : global::System.IDisposable
     private nint handle;
     private bool borrowed;
 
+    internal PkarrRelayClient(IrohSys.iroh_address_lookup_pkarr_PkarrRelayClient* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~PkarrRelayClient()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_address_lookup_pkarr_PkarrRelayClient_free((IrohSys.iroh_address_lookup_pkarr_PkarrRelayClient*)h);
+    }
+
+    internal IrohSys.iroh_address_lookup_pkarr_PkarrRelayClient* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(PkarrRelayClient));
+            return (IrohSys.iroh_address_lookup_pkarr_PkarrRelayClient*)h;
+        }
+    }
+
+    internal IrohSys.iroh_address_lookup_pkarr_PkarrRelayClient* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This PkarrRelayClient is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(PkarrRelayClient));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_address_lookup_pkarr_PkarrRelayClient*)h;
+    }
+
+    internal static global::AWIroh.AddressLookup.Pkarr.PkarrRelayClient Take(ref IrohSys.iroh_address_lookup_pkarr_PkarrRelayClient* p)
+    {
+        var r = new global::AWIroh.AddressLookup.Pkarr.PkarrRelayClient(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.AddressLookup.Pkarr.PkarrRelayClient Borrow(IrohSys.iroh_address_lookup_pkarr_PkarrRelayClient* p)
+    {
+        var r = new global::AWIroh.AddressLookup.Pkarr.PkarrRelayClient(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    public unsafe global::AWIroh.AddressLookup.Pkarr.PkarrRelayClient Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_address_lookup_pkarr_PkarrRelayClient_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.AddressLookup.Pkarr.PkarrRelayClient.Take(ref __r);
+    }
 }
 
+/// <summary>
+/// A builder for the <see cref="AWIroh.AddressLookup.Pkarr.PkarrRelayClient"/>
+/// </summary>
+public sealed unsafe partial class PkarrRelayClientBuilder : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal PkarrRelayClientBuilder(IrohSys.iroh_address_lookup_pkarr_PkarrRelayClientBuilder* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~PkarrRelayClientBuilder()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_address_lookup_pkarr_PkarrRelayClientBuilder_free((IrohSys.iroh_address_lookup_pkarr_PkarrRelayClientBuilder*)h);
+    }
+
+    internal IrohSys.iroh_address_lookup_pkarr_PkarrRelayClientBuilder* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(PkarrRelayClientBuilder));
+            return (IrohSys.iroh_address_lookup_pkarr_PkarrRelayClientBuilder*)h;
+        }
+    }
+
+    internal IrohSys.iroh_address_lookup_pkarr_PkarrRelayClientBuilder* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This PkarrRelayClientBuilder is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(PkarrRelayClientBuilder));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_address_lookup_pkarr_PkarrRelayClientBuilder*)h;
+    }
+
+    internal static global::AWIroh.AddressLookup.Pkarr.PkarrRelayClientBuilder Take(ref IrohSys.iroh_address_lookup_pkarr_PkarrRelayClientBuilder* p)
+    {
+        var r = new global::AWIroh.AddressLookup.Pkarr.PkarrRelayClientBuilder(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIroh.AddressLookup.Pkarr.PkarrRelayClientBuilder Borrow(IrohSys.iroh_address_lookup_pkarr_PkarrRelayClientBuilder* p)
+    {
+        var r = new global::AWIroh.AddressLookup.Pkarr.PkarrRelayClientBuilder(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Build a <see cref="AWIroh.AddressLookup.Pkarr.PkarrRelayClient"/>.
+    /// </summary>
+    public unsafe global::AWIroh.AddressLookup.Pkarr.PkarrRelayClient Build()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_address_lookup_pkarr_PkarrRelayClientBuilder_build(Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.AddressLookup.Pkarr.PkarrRelayClient.Take(ref __r);
+    }
+
+    public unsafe global::AWIroh.AddressLookup.Pkarr.PkarrRelayClientBuilder Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_address_lookup_pkarr_PkarrRelayClientBuilder_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIroh.AddressLookup.Pkarr.PkarrRelayClientBuilder.Take(ref __r);
+    }
+}
+
+public unsafe partial struct PkarrError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        PublicKey = IrohSys.iroh_address_lookup_pkarr_PkarrError_Tag.PublicKey,
+        Verify = IrohSys.iroh_address_lookup_pkarr_PkarrError_Tag.Verify,
+        InvalidRelayUrl = IrohSys.iroh_address_lookup_pkarr_PkarrError_Tag.InvalidRelayUrl,
+        HttpSend = IrohSys.iroh_address_lookup_pkarr_PkarrError_Tag.HttpSend,
+        HttpRequest = IrohSys.iroh_address_lookup_pkarr_PkarrError_Tag.HttpRequest,
+        HttpPayload = IrohSys.iroh_address_lookup_pkarr_PkarrError_Tag.HttpPayload,
+        Encoding = IrohSys.iroh_address_lookup_pkarr_PkarrError_Tag.Encoding,
+    }
+
+    public struct PublicKeyBody
+    {
+        public global::AWIroh.KeyParsingError Source;
+    }
+
+}
