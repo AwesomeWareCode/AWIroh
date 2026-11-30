@@ -805,4 +805,150 @@ public unsafe partial struct PkarrError : global::AWIroh.IIrohError
         public global::AWIroh.KeyParsingError Source;
     }
 
+    public struct VerifyBody
+    {
+        public string Source;
+    }
+
+    public struct InvalidRelayUrlBody
+    {
+        public global::AWIroh.RelayUrl Url;
+    }
+
+    public struct HttpSendBody
+    {
+        public string Source;
+    }
+
+    public struct HttpRequestBody
+    {
+        public ushort Status;
+    }
+
+    public struct HttpPayloadBody
+    {
+        public string Source;
+    }
+
+    public struct EncodingBody
+    {
+        public string Source;
+    }
+
+    public Kind Tag;
+
+    public PublicKeyBody PublicKey;
+
+    public VerifyBody Verify;
+
+    public InvalidRelayUrlBody InvalidRelayUrl;
+
+    public HttpSendBody HttpSend;
+
+    public HttpRequestBody HttpRequest;
+
+    public HttpPayloadBody HttpPayload;
+
+    public EncodingBody Encoding;
+
+    internal static global::AWIroh.AddressLookup.Pkarr.PkarrError Take(ref IrohSys.iroh_address_lookup_pkarr_PkarrError s)
+    {
+        var r = new global::AWIroh.AddressLookup.Pkarr.PkarrError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_address_lookup_pkarr_PkarrError_Tag.PublicKey:
+                r.PublicKey.Source = new global::AWIroh.KeyParsingError(s.u.PublicKey.source);
+                break;
+            case IrohSys.iroh_address_lookup_pkarr_PkarrError_Tag.Verify:
+                r.Verify.Source = IrohSys.ToManagedString(s.u.Verify.source);
+                break;
+            case IrohSys.iroh_address_lookup_pkarr_PkarrError_Tag.InvalidRelayUrl:
+                r.InvalidRelayUrl.Url = global::AWIroh.RelayUrl.Take(ref s.u.InvalidRelayUrl.url);
+                break;
+            case IrohSys.iroh_address_lookup_pkarr_PkarrError_Tag.HttpSend:
+                r.HttpSend.Source = IrohSys.ToManagedString(s.u.HttpSend.source);
+                break;
+            case IrohSys.iroh_address_lookup_pkarr_PkarrError_Tag.HttpRequest:
+                r.HttpRequest.Status = s.u.HttpRequest.status;
+                break;
+            case IrohSys.iroh_address_lookup_pkarr_PkarrError_Tag.HttpPayload:
+                r.HttpPayload.Source = IrohSys.ToManagedString(s.u.HttpPayload.source);
+                break;
+            case IrohSys.iroh_address_lookup_pkarr_PkarrError_Tag.Encoding:
+                r.Encoding.Source = IrohSys.ToManagedString(s.u.Encoding.source);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_address_lookup_pkarr_PkarrError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_address_lookup_pkarr_PkarrError { tag = (IrohSys.iroh_address_lookup_pkarr_PkarrError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.PublicKey:
+                s.u.PublicKey.source = PublicKey.Source.inner;
+                break;
+            case Kind.Verify:
+                s.u.Verify.source = a.String(Verify.Source);
+                break;
+            case Kind.InvalidRelayUrl:
+                s.u.InvalidRelayUrl.url = a.Keep(InvalidRelayUrl.Url).Ptr;
+                break;
+            case Kind.HttpSend:
+                s.u.HttpSend.source = a.String(HttpSend.Source);
+                break;
+            case Kind.HttpRequest:
+                s.u.HttpRequest.status = HttpRequest.Status;
+                break;
+            case Kind.HttpPayload:
+                s.u.HttpPayload.source = a.String(HttpPayload.Source);
+                break;
+            case Kind.Encoding:
+                s.u.Encoding.source = a.String(Encoding.Source);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.PublicKey:
+                return $"Invalid public key";
+            case Kind.Verify:
+                return $"Packet failed to verify";
+            case Kind.InvalidRelayUrl:
+                return $"Invalid relay URL";
+            case Kind.HttpSend:
+                return $"Error sending http request";
+            case Kind.HttpRequest:
+                return $"Error resolving http request";
+            case Kind.HttpPayload:
+                return $"Http payload error";
+            case Kind.Encoding:
+                return $"EncodingError";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.PublicKey:
+                return global::AWIroh.IrohException.From(PublicKey.Source);
+            case Kind.Verify:
+                return new global::AWIroh.IrohException(Verify.Source);
+            case Kind.HttpSend:
+                return new global::AWIroh.IrohException(HttpSend.Source);
+            case Kind.HttpPayload:
+                return new global::AWIroh.IrohException(HttpPayload.Source);
+            case Kind.Encoding:
+                return new global::AWIroh.IrohException(Encoding.Source);
+        }
+        return null;
+    }
 }
