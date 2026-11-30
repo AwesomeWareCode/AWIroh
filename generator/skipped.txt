@@ -1,0 +1,215 @@
+AWIroh.Dns::install_android_jni_context: type raw_pointer
+AWIroh.Tls::default_provider: type rustls::crypto::CryptoProvider
+iroh::CustomAddr::from: parameter value: tuple can't be built from C#
+iroh::CustomAddr::from_str: type CustomAddrParseError
+iroh::KeyParsingError::from: parameter value: KeyParsingError can't be built from C#
+iroh::RelayConfig::from: parameter value: RelayConfig can't be built from C#
+iroh::RelayConfig::to_string: self: RelayConfig can't be built from C#
+iroh::RelayConfig::with_auth_token: self: RelayConfig can't be built from C#
+iroh::RelayMap::from: parameter value: RelayConfig can't be built from C#
+iroh::RelayMap::insert: parameter endpoint: Arc can't be built from C#
+iroh::RelayMap::relays: type generic
+iroh::RelayMap::urls: type generic
+iroh::RelayProtocolVersion::all_as_header_value: type HeaderValue
+iroh::RelayProtocolVersion::from_str: type UnsupportedRelayProtocolVersion
+iroh::RelayProtocolVersion::to_header_value: type HeaderValue
+iroh::RelayProtocolVersion::try_from: type UnsupportedRelayProtocolVersion
+iroh::RelayUrlParseError::new: parameter _0: ParseError can't be built from C#
+iroh::SecretKey::from: C# overload clash for From
+iroh::Signature::try_from: type SignatureParsingError
+iroh::address_lookup::AddressLookupBuilderError::from: parameter value: AddressLookupBuilderError can't be built from C#
+iroh::address_lookup::AddressLookupBuilderError::from: parameter value: AddressLookupBuilderError can't be built from C#
+iroh::address_lookup::AddressLookupBuilderError::from: parameter value: AnyError can't be built from C#
+iroh::address_lookup::AddressLookupBuilderError::from: parameter value: EndpointError can't be built from C#
+iroh::address_lookup::AddressLookupBuilderError::from_err: parameter source: Error+Send+Sync
+iroh::address_lookup::AddressLookupBuilderError::from_err_box: parameter source: Box can't be built from C#
+iroh::address_lookup::AddressLookupFailed::from: parameter value: AddressLookupFailed can't be built from C#
+iroh::address_lookup::AddressLookupFailed::from: parameter value: AddressLookupFailed can't be built from C#
+iroh::address_lookup::Error::from: parameter value: PkarrError can't be built from C#
+iroh::address_lookup::Error::from_err: parameter source: Error+Send+Sync
+iroh::address_lookup::Error::from_err_any: parameter source: AnyError can't be built from C#
+iroh::address_lookup::Error::from_err_box: parameter source: Box can't be built from C#
+iroh::address_lookup::Error::new: parameter source: Arc can't be built from C#
+iroh::address_lookup::ParseError::from: parameter value: KeyParsingError can't be built from C#
+iroh::address_lookup::ParseError::from: parameter value: ParseError can't be built from C#
+iroh::address_lookup::ParseError::from: parameter value: ParseError can't be built from C#
+iroh::address_lookup::ParseError::from: parameter value: Utf8Error can't be built from C#
+iroh::address_lookup::dns::DnsAddressLookupBuilder::into_address_lookup: return impl AddressLookup
+iroh::address_lookup::pkarr::PkarrError::from: parameter value: PkarrError can't be built from C#
+iroh::address_lookup::pkarr::PkarrError::from: parameter value: PkarrError can't be built from C#
+iroh::address_lookup::pkarr::PkarrPublisherBuilder::build: type rustls::ClientConfig
+iroh::address_lookup::pkarr::PkarrPublisherBuilder::into_address_lookup: return impl AddressLookup
+iroh::address_lookup::pkarr::PkarrRelayClient::new: type rustls::ClientConfig
+iroh::address_lookup::pkarr::PkarrRelayClient::publish: type SignedPacket
+iroh::address_lookup::pkarr::PkarrRelayClient::resolve: type SignedPacket
+iroh::address_lookup::pkarr::PkarrResolverBuilder::build: type rustls::ClientConfig
+iroh::address_lookup::pkarr::PkarrResolverBuilder::into_address_lookup: return impl AddressLookup
+iroh::dns::Builder::tls_client_config: type rustls::ClientConfig
+iroh::dns::DnsError::from: parameter value: AnyError can't be built from C#
+iroh::dns::DnsError::from: parameter value: DnsError can't be built from C#
+iroh::dns::DnsError::from: parameter value: DnsError can't be built from C#
+iroh::dns::DnsResolver::lookup_endpoint_by_domain_name_staggered: StaggeredError<LookupError>
+iroh::dns::DnsResolver::lookup_endpoint_by_id_staggered: StaggeredError<LookupError>
+iroh::dns::LookupError::from: parameter value: DnsError can't be built from C#
+iroh::dns::LookupError::from: parameter value: LookupError can't be built from C#
+iroh::dns::LookupError::from: parameter value: ParseError can't be built from C#
+iroh::dns::StaggeredError::iter: type generic
+iroh::dns::StaggeredError::new: type generic
+iroh::endpoint::Accepting::handshake_data: dyn Any
+iroh::endpoint::Accepting::into_0rtt: Connection<IncomingZeroRtt>
+iroh::endpoint::AlpnError::from: parameter value: AlpnError can't be built from C#
+iroh::endpoint::AlpnError::from: parameter value: ConnectionError can't be built from C#
+iroh::endpoint::AuthenticationError::from: parameter value: AuthenticationError can't be built from C#
+iroh::endpoint::AuthenticationError::from: parameter value: AuthenticationError can't be built from C#
+iroh::endpoint::BindError::from: parameter value: AddressLookupBuilderError can't be built from C#
+iroh::endpoint::BindError::from: parameter value: BindError can't be built from C#
+iroh::endpoint::BindError::from: parameter value: TlsConfigError can't be built from C#
+iroh::endpoint::Builder::add_custom_transport: behind a disabled cargo feature
+iroh::endpoint::Builder::crypto_provider: type rustls::crypto::CryptoProvider
+iroh::endpoint::Builder::path_selector: behind a disabled cargo feature
+iroh::endpoint::Builder::portmapper_config: parameter config: PortmapperConfig can't be built from C#
+iroh::endpoint::ConnectError::from: parameter value: ConnectError can't be built from C#
+iroh::endpoint::ConnectError::from: parameter value: ConnectWithOptsError can't be built from C#
+iroh::endpoint::ConnectError::from: parameter value: ConnectingError can't be built from C#
+iroh::endpoint::ConnectError::from: parameter value: ConnectionError can't be built from C#
+iroh::endpoint::ConnectWithOptsError::from: parameter value: AddressLookupFailed can't be built from C#
+iroh::endpoint::ConnectWithOptsError::from: parameter value: ConnectWithOptsError can't be built from C#
+iroh::endpoint::ConnectWithOptsError::from: parameter value: ConnectWithOptsError can't be built from C#
+iroh::endpoint::Connecting::handshake_data: dyn Any
+iroh::endpoint::Connecting::into_0rtt: Connection<OutgoingZeroRtt>
+iroh::endpoint::ConnectingError::from: parameter value: AuthenticationError can't be built from C#
+iroh::endpoint::ConnectingError::from: parameter value: ConnectingError can't be built from C#
+iroh::endpoint::ConnectingError::from: parameter value: ConnectingError can't be built from C#
+iroh::endpoint::ConnectingError::from: parameter value: ConnectingError can't be built from C#
+iroh::endpoint::ConnectingError::from: parameter value: ConnectionError can't be built from C#
+iroh::endpoint::Connection::handshake_data: dyn Any
+iroh::endpoint::Connection::peer_identity: dyn Any
+iroh::endpoint::Connection::read_many_datagrams: parameter out: &mut slice
+iroh::endpoint::ConnectionClose::from: parameter value: Error can't be built from C#
+iroh::endpoint::ConnectionClose::to_string: self: ConnectionClose can't be built from C#
+iroh::endpoint::ConnectionError::from: parameter value: ConnectionError can't be built from C#
+iroh::endpoint::ConnectionError::from: parameter value: Error can't be built from C#
+iroh::endpoint::DatagramInfo::eq: parameter other: Self can't be built from C#
+iroh::endpoint::DatagramInfo::to_string: self: DatagramInfo can't be built from C#
+iroh::endpoint::Endpoint::insert_relay: parameter config: Arc can't be built from C#
+iroh::endpoint::Endpoint::tls_config: type rustls::ClientConfig
+iroh::endpoint::EndpointClosed::run_until: parameter fut: Future
+iroh::endpoint::EndpointError::from: parameter value: EndpointError can't be built from C#
+iroh::endpoint::EndpointError::from: parameter value: EndpointError can't be built from C#
+iroh::endpoint::ExportKeyingMaterialError::eq: parameter other: Self can't be built from C#
+iroh::endpoint::FrameType::to_string: self: FrameType can't be built from C#
+iroh::endpoint::FrameType::try_from: type InvalidFrameId
+iroh::endpoint::Incoming::decrypt: type DecryptedInitial
+iroh::endpoint::IncomingAddr::from: type Addr
+iroh::endpoint::IncomingAlpns::next: type UnexpectedEnd
+iroh::endpoint::InvalidSocketAddr::from: parameter value: AddrParseError can't be built from C#
+iroh::endpoint::InvalidSocketAddr::from: parameter value: InvalidSocketAddr can't be built from C#
+iroh::endpoint::InvalidSocketAddr::from: primitive never
+iroh::endpoint::MaybeFrame::to_string: self: MaybeFrame can't be built from C#
+iroh::endpoint::PathListStream::wait_any: parameter predicate: closure with no known fallback
+iroh::endpoint::PathListStream::wait_none: parameter predicate: closure with no known fallback
+iroh::endpoint::QuicTransportConfigBuilder::qlog_factory: behind a disabled cargo feature
+iroh::endpoint::QuicTransportConfigBuilder::qlog_from_env: behind a disabled cargo feature
+iroh::endpoint::QuicTransportConfigBuilder::qlog_from_path: behind a disabled cargo feature
+iroh::endpoint::ReadError::from: parameter value: ConnectionError can't be built from C#
+iroh::endpoint::ReadError::from: parameter value: ReadError can't be built from C#
+iroh::endpoint::ReadError::from: parameter value: ReadError can't be built from C#
+iroh::endpoint::ReadError::from: parameter value: ReadError can't be built from C#
+iroh::endpoint::ReadError::from: parameter value: ResetError can't be built from C#
+iroh::endpoint::ReadExactError::from: parameter value: ReadError can't be built from C#
+iroh::endpoint::ReadToEndError::from: parameter value: ReadError can't be built from C#
+iroh::endpoint::RecvStream::poll_read: parameter cx: &mut Context
+iroh::endpoint::RecvStream::read_many_chunks: parameter bufs: &mut slice
+iroh::endpoint::RemoteEndpointIdError::from: C# overload clash for From
+iroh::endpoint::RemoteEndpointIdError::from: C# overload clash for From
+iroh::endpoint::ResetError::from: parameter value: ConnectionError can't be built from C#
+iroh::endpoint::ResetError::from: parameter value: ResetError can't be built from C#
+iroh::endpoint::ResetError::from: parameter value: ResetError can't be built from C#
+iroh::endpoint::RetryError::new: type noq::RetryError
+iroh::endpoint::SendDatagramError::from: parameter value: ConnectionError can't be built from C#
+iroh::endpoint::SendStream::poll_write: self: Pin
+iroh::endpoint::SendStream::set_affinity: type StreamAffinity
+iroh::endpoint::SendStream::write_all_chunks: parameter bufs: &mut slice
+iroh::endpoint::SendStream::write_many_chunks: parameter bufs: &mut &slice
+iroh::endpoint::ServerConfigBuilder::set_time_source: dyn TimeSource
+iroh::endpoint::ServerConfigBuilder::set_token_key: dyn HandshakeTokenKey
+iroh::endpoint::StoppedError::from: parameter value: ConnectionError can't be built from C#
+iroh::endpoint::StoppedError::from: parameter value: StoppedError can't be built from C#
+iroh::endpoint::StoppedError::from: parameter value: StoppedError can't be built from C#
+iroh::endpoint::StreamId::from: C# overload clash for From
+iroh::endpoint::StreamInfo::eq: parameter other: Self can't be built from C#
+iroh::endpoint::StreamInfo::to_string: self: StreamInfo can't be built from C#
+iroh::endpoint::TransportError::from: parameter value: Error can't be built from C#
+iroh::endpoint::TransportError::from: parameter value: Error can't be built from C#
+iroh::endpoint::TransportError::from: parameter value: Error can't be built from C#
+iroh::endpoint::TransportError::to_string: self: TransportError can't be built from C#
+iroh::endpoint::TransportErrorCode::from: C# overload clash for From
+iroh::endpoint::TransportParameters::read: parameter r: Buf
+iroh::endpoint::TransportParameters::write: parameter w: BufMut
+iroh::endpoint::ValidationTokenConfig::log: dyn TokenLog
+iroh::endpoint::VarInt::from: C# overload clash for From
+iroh::endpoint::VarInt::from: C# overload clash for From
+iroh::endpoint::VarInt::from: C# overload clash for From
+iroh::endpoint::VarInt::try_from: primitive u128
+iroh::endpoint::WriteError::from: parameter value: ConnectionError can't be built from C#
+iroh::endpoint::WriteError::from: parameter value: StoppedError can't be built from C#
+iroh::endpoint::WriteError::from: parameter value: WriteError can't be built from C#
+iroh::endpoint_info::AddrFilter::apply: type Cow
+iroh::endpoint_info::EndpointData::apply_filter: type Cow
+iroh::endpoint_info::EndpointData::filtered_addrs: type Cow
+iroh::endpoint_info::EndpointInfo::from_pkarr_signed_packet: type pkarr::SignedPacket
+iroh::endpoint_info::EndpointInfo::from_txt_lookup: parameter lookup: Iterator
+iroh::endpoint_info::EndpointInfo::to_pkarr_signed_packet: type pkarr::SignedPacket
+iroh::protocol::AcceptError::from: parameter value: AcceptError can't be built from C#
+iroh::protocol::AcceptError::from: parameter value: AnyError can't be built from C#
+iroh::protocol::AcceptError::from: parameter value: ConnectingError can't be built from C#
+iroh::protocol::AcceptError::from: parameter value: ConnectionError can't be built from C#
+iroh::protocol::AcceptError::from: parameter value: Error can't be built from C#
+iroh::protocol::AcceptError::from_boxed: parameter value: Box can't be built from C#
+iroh::protocol::AcceptError::from_err: parameter value: Error+Send+Sync
+iroh::tls::CaTlsConfig::client_config: type CryptoProvider
+iroh::tls::CaTlsConfig::custom: type CertificateDer
+iroh::tls::CaTlsConfig::custom_roots: type CertificateDer
+iroh::tls::CaTlsConfig::custom_server_cert_verifier: parameter builder: closure with no known fallback
+iroh::tls::CaTlsConfig::insecure_skip_verify: behind a disabled cargo feature
+iroh::tls::CaTlsConfig::server_cert_verifier: type CryptoProvider
+iroh::tls::CaTlsConfig::system: behind a disabled cargo feature
+iroh::tls::CaTlsConfig::with_extra_roots: type CertificateDer
+iroh::tls::TlsConfigError::from: parameter value: Error can't be built from C#
+iroh::tls::TlsConfigError::from: parameter value: NoInitialCipherSuite can't be built from C#
+iroh::tls::TlsConfigError::from: parameter value: TlsConfigError can't be built from C#
+iroh::tls::TlsConfigError::from: parameter value: TlsConfigError can't be built from C#
+iroh_services::ApiToken::expires_at: type SystemTime
+iroh_services::BuildError::from: parameter value: BuildError can't be built from C#
+iroh_services::BuildError::from: parameter value: FromEnvError can't be built from C#
+iroh_services::BuildError::from: parameter value: ParseError can't be built from C#
+iroh_services::BuildError::from: parameter value: ValidateAttributesError can't be built from C#
+iroh_services::BuildError::from: parameter value: ValidateNameError can't be built from C#
+iroh_services::ClientBuilder::register_metrics_group: dyn MetricsGroup
+iroh_services::ClientBuilder::ssh_key_from_file: parameter path: AsRef<Path>
+iroh_services::ClientHost::accept: return impl Future+Send
+iroh_services::ClientHost::on_accepting: return impl Future+Send
+iroh_services::ClientHost::shutdown: return impl Future+Send
+iroh_services::Error::from: parameter value: ConnectError can't be built from C#
+iroh_services::Error::from: parameter value: Error can't be built from C#
+iroh_services::Error::from: parameter value: ValidateAttributesError can't be built from C#
+iroh_services::Error::from: parameter value: ValidateNameError can't be built from C#
+iroh_services::Error::from: type RecvError
+iroh_services::Error::from: type SendError
+iroh_services::PresetError::from: parameter value: FromEnvError can't be built from C#
+iroh_services::PresetError::from: parameter value: ParseError can't be built from C#
+iroh_services::PresetError::from: parameter value: PresetError can't be built from C#
+iroh_services::RemoteError::from: C# overload clash for From
+iroh_services::RemoteError::from: C# overload clash for From
+iroh_services::ValidateAttributesError::from: parameter value: ValidateAttributesError can't be built from C#
+iroh_services::ValidateAttributesError::from: parameter value: ValidateAttributesError can't be built from C#
+iroh_services::ValidateAttributesError::from: parameter value: ValidateAttributesError can't be built from C#
+iroh_services::ValidateAttributesError::from: parameter value: ValidateNameError can't be built from C#
+iroh_services::ValidateNameError::from: parameter value: ValidateNameError can't be built from C#
+iroh_services::ValidateNameError::from: parameter value: ValidateNameError can't be built from C#
+iroh_services::ValidateNameError::from: parameter value: ValidateNameError can't be built from C#
+iroh_services::ValidateNameError::from: parameter value: ValidateNameError can't be built from C#
+iroh_services::api_secret::FromEnvError::from: parameter value: FromEnvError can't be built from C#
+iroh_services::api_secret::FromEnvError::from: parameter value: FromEnvError can't be built from C#
+iroh_services::api_secret::FromEnvError::from: parameter value: FromEnvError can't be built from C#
+iroh_services::caps::OpenSshKeyError::from: C# overload clash for From
