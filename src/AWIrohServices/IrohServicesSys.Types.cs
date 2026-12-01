@@ -723,4 +723,57 @@ public abstract unsafe partial class IrohServicesSys
         Err,
     }
 
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_services_IrohServicesPreset_ptr_iroh_services_PresetError_Union
+    {
+        [FieldOffset(0)] public iroh_services_IrohServicesPreset* Ok;
+        [FieldOffset(0)] public iroh_services_PresetError Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_services_IrohServicesPreset_ptr_iroh_services_PresetError
+    {
+        public awiroh_Result_iroh_services_IrohServicesPreset_ptr_iroh_services_PresetError_Tag tag;
+        public awiroh_Result_iroh_services_IrohServicesPreset_ptr_iroh_services_PresetError_Union u;
+    }
+
+    internal static global::AWIrohServices.IrohServicesPreset Take_awiroh_Result_iroh_services_IrohServicesPreset_ptr_iroh_services_PresetError(ref awiroh_Result_iroh_services_IrohServicesPreset_ptr_iroh_services_PresetError r)
+    {
+        if (r.tag == awiroh_Result_iroh_services_IrohServicesPreset_ptr_iroh_services_PresetError_Tag.Err)
+        {
+            var e = global::AWIrohServices.PresetError.Take(ref r.u.Err);
+            throw global::AWIroh.IrohException.From(e);
+        }
+        return global::AWIrohServices.IrohServicesPreset.Take(ref r.u.Ok);
+    }
+
+    public enum awiroh_Result_iroh_services_ApiToken_ptr_iroh_services_caps_OpenSshKeyError_ptr_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_services_ApiToken_ptr_iroh_services_caps_OpenSshKeyError_ptr_Union
+    {
+        [FieldOffset(0)] public iroh_services_ApiToken* Ok;
+        [FieldOffset(0)] public iroh_services_caps_OpenSshKeyError* Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_services_ApiToken_ptr_iroh_services_caps_OpenSshKeyError_ptr
+    {
+        public awiroh_Result_iroh_services_ApiToken_ptr_iroh_services_caps_OpenSshKeyError_ptr_Tag tag;
+        public awiroh_Result_iroh_services_ApiToken_ptr_iroh_services_caps_OpenSshKeyError_ptr_Union u;
+    }
+
+    internal static global::AWIrohServices.ApiToken Take_awiroh_Result_iroh_services_ApiToken_ptr_iroh_services_caps_OpenSshKeyError_ptr(ref awiroh_Result_iroh_services_ApiToken_ptr_iroh_services_caps_OpenSshKeyError_ptr r)
+    {
+        if (r.tag == awiroh_Result_iroh_services_ApiToken_ptr_iroh_services_caps_OpenSshKeyError_ptr_Tag.Err)
+        {
+            var e = global::AWIrohServices.Caps.OpenSshKeyError.Take(ref r.u.Err);
+            throw new global::AWIroh.IrohException<global::AWIrohServices.Caps.OpenSshKeyError>(e, e.ToString()!);
+        }
+        return global::AWIrohServices.ApiToken.Take(ref r.u.Ok);
+    }
 }
