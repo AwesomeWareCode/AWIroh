@@ -544,4 +544,183 @@ public abstract unsafe partial class IrohServicesSys
         Err,
     }
 
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_awiroh_Unit_iroh_services_Error_Union
+    {
+        [FieldOffset(0)] public awiroh_Unit Ok;
+        [FieldOffset(0)] public iroh_services_Error Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_awiroh_Unit_iroh_services_Error
+    {
+        public awiroh_Result_awiroh_Unit_iroh_services_Error_Tag tag;
+        public awiroh_Result_awiroh_Unit_iroh_services_Error_Union u;
+    }
+
+    internal static void Take_awiroh_Result_awiroh_Unit_iroh_services_Error(ref awiroh_Result_awiroh_Unit_iroh_services_Error r)
+    {
+        if (r.tag == awiroh_Result_awiroh_Unit_iroh_services_Error_Tag.Err)
+        {
+            var e = global::AWIrohServices.Error.Take(ref r.u.Err);
+            throw global::AWIroh.IrohException.From(e);
+        }
+    }
+
+    public enum awiroh_Result_iroh_services_Pong_iroh_services_Error_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_services_Pong_iroh_services_Error_Union
+    {
+        [FieldOffset(0)] public iroh_services_Pong Ok;
+        [FieldOffset(0)] public iroh_services_Error Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_services_Pong_iroh_services_Error
+    {
+        public awiroh_Result_iroh_services_Pong_iroh_services_Error_Tag tag;
+        public awiroh_Result_iroh_services_Pong_iroh_services_Error_Union u;
+    }
+
+    internal static global::AWIrohServices.Pong Take_awiroh_Result_iroh_services_Pong_iroh_services_Error(ref awiroh_Result_iroh_services_Pong_iroh_services_Error r)
+    {
+        if (r.tag == awiroh_Result_iroh_services_Pong_iroh_services_Error_Tag.Err)
+        {
+            var e = global::AWIrohServices.Error.Take(ref r.u.Err);
+            throw global::AWIroh.IrohException.From(e);
+        }
+        return global::AWIrohServices.Pong.Take(ref r.u.Ok);
+    }
+
+    public enum awiroh_Result_iroh_services_net_diagnostics_DiagnosticsReport_iroh_services_Error_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_services_net_diagnostics_DiagnosticsReport_iroh_services_Error_Union
+    {
+        [FieldOffset(0)] public iroh_services_net_diagnostics_DiagnosticsReport Ok;
+        [FieldOffset(0)] public iroh_services_Error Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_services_net_diagnostics_DiagnosticsReport_iroh_services_Error
+    {
+        public awiroh_Result_iroh_services_net_diagnostics_DiagnosticsReport_iroh_services_Error_Tag tag;
+        public awiroh_Result_iroh_services_net_diagnostics_DiagnosticsReport_iroh_services_Error_Union u;
+    }
+
+    internal static global::AWIrohServices.NetDiagnostics.DiagnosticsReport Take_awiroh_Result_iroh_services_net_diagnostics_DiagnosticsReport_iroh_services_Error(ref awiroh_Result_iroh_services_net_diagnostics_DiagnosticsReport_iroh_services_Error r)
+    {
+        if (r.tag == awiroh_Result_iroh_services_net_diagnostics_DiagnosticsReport_iroh_services_Error_Tag.Err)
+        {
+            var e = global::AWIrohServices.Error.Take(ref r.u.Err);
+            throw global::AWIroh.IrohException.From(e);
+        }
+        return global::AWIrohServices.NetDiagnostics.DiagnosticsReport.Take(ref r.u.Ok);
+    }
+
+    public enum awiroh_Result_iroh_services_ClientBuilder_ptr_iroh_services_BuildError_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_services_ClientBuilder_ptr_iroh_services_BuildError_Union
+    {
+        [FieldOffset(0)] public iroh_services_ClientBuilder* Ok;
+        [FieldOffset(0)] public iroh_services_BuildError Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_services_ClientBuilder_ptr_iroh_services_BuildError
+    {
+        public awiroh_Result_iroh_services_ClientBuilder_ptr_iroh_services_BuildError_Tag tag;
+        public awiroh_Result_iroh_services_ClientBuilder_ptr_iroh_services_BuildError_Union u;
+    }
+
+    internal static global::AWIrohServices.ClientBuilder Take_awiroh_Result_iroh_services_ClientBuilder_ptr_iroh_services_BuildError(ref awiroh_Result_iroh_services_ClientBuilder_ptr_iroh_services_BuildError r)
+    {
+        if (r.tag == awiroh_Result_iroh_services_ClientBuilder_ptr_iroh_services_BuildError_Tag.Err)
+        {
+            var e = global::AWIrohServices.BuildError.Take(ref r.u.Err);
+            throw global::AWIroh.IrohException.From(e);
+        }
+        return global::AWIrohServices.ClientBuilder.Take(ref r.u.Ok);
+    }
+
+    public enum awiroh_Result_iroh_services_Client_ptr_iroh_services_BuildError_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_services_Client_ptr_iroh_services_BuildError_Union
+    {
+        [FieldOffset(0)] public iroh_services_Client* Ok;
+        [FieldOffset(0)] public iroh_services_BuildError Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_services_Client_ptr_iroh_services_BuildError
+    {
+        public awiroh_Result_iroh_services_Client_ptr_iroh_services_BuildError_Tag tag;
+        public awiroh_Result_iroh_services_Client_ptr_iroh_services_BuildError_Union u;
+    }
+
+    internal static global::AWIrohServices.Client Take_awiroh_Result_iroh_services_Client_ptr_iroh_services_BuildError(ref awiroh_Result_iroh_services_Client_ptr_iroh_services_BuildError r)
+    {
+        if (r.tag == awiroh_Result_iroh_services_Client_ptr_iroh_services_BuildError_Tag.Err)
+        {
+            var e = global::AWIrohServices.BuildError.Take(ref r.u.Err);
+            throw global::AWIroh.IrohException.From(e);
+        }
+        return global::AWIrohServices.Client.Take(ref r.u.Ok);
+    }
+
+    public enum awiroh_Result_iroh_services_PresetBuilder_ptr_iroh_services_PresetError_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_services_PresetBuilder_ptr_iroh_services_PresetError_Union
+    {
+        [FieldOffset(0)] public iroh_services_PresetBuilder* Ok;
+        [FieldOffset(0)] public iroh_services_PresetError Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_services_PresetBuilder_ptr_iroh_services_PresetError
+    {
+        public awiroh_Result_iroh_services_PresetBuilder_ptr_iroh_services_PresetError_Tag tag;
+        public awiroh_Result_iroh_services_PresetBuilder_ptr_iroh_services_PresetError_Union u;
+    }
+
+    internal static global::AWIrohServices.PresetBuilder Take_awiroh_Result_iroh_services_PresetBuilder_ptr_iroh_services_PresetError(ref awiroh_Result_iroh_services_PresetBuilder_ptr_iroh_services_PresetError r)
+    {
+        if (r.tag == awiroh_Result_iroh_services_PresetBuilder_ptr_iroh_services_PresetError_Tag.Err)
+        {
+            var e = global::AWIrohServices.PresetError.Take(ref r.u.Err);
+            throw global::AWIroh.IrohException.From(e);
+        }
+        return global::AWIrohServices.PresetBuilder.Take(ref r.u.Ok);
+    }
+
+    public enum awiroh_Result_iroh_services_IrohServicesPreset_ptr_iroh_services_PresetError_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
 }
