@@ -182,4 +182,186 @@ public abstract unsafe partial class IrohServicesSys
         public iroh_services_ValidateNameError source;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_services_BuildError_InvalidGroup_Body
+    {
+        public iroh_services_ValidateNameError source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_services_BuildError_InvalidAttributes_Body
+    {
+        public iroh_services_ValidateAttributesError source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_services_BuildError_ApiSecretEnv_Body
+    {
+        public iroh_services_api_secret_FromEnvError source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_services_BuildError_ApiSecretParse_Body
+    {
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_services_BuildError_SshKey_Body
+    {
+        public iroh_services_caps_OpenSshKeyError* source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_services_BuildError_SshKeyFile_Body
+    {
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_services_BuildError_Union
+    {
+        [FieldOffset(0)] public iroh_services_BuildError_Remote_Body Remote;
+        [FieldOffset(0)] public iroh_services_BuildError_InvalidName_Body InvalidName;
+        [FieldOffset(0)] public iroh_services_BuildError_InvalidGroup_Body InvalidGroup;
+        [FieldOffset(0)] public iroh_services_BuildError_InvalidAttributes_Body InvalidAttributes;
+        [FieldOffset(0)] public iroh_services_BuildError_ApiSecretEnv_Body ApiSecretEnv;
+        [FieldOffset(0)] public iroh_services_BuildError_ApiSecretParse_Body ApiSecretParse;
+        [FieldOffset(0)] public iroh_services_BuildError_SshKey_Body SshKey;
+        [FieldOffset(0)] public iroh_services_BuildError_SshKeyFile_Body SshKeyFile;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_services_BuildError
+    {
+        public iroh_services_BuildError_Tag tag;
+        public iroh_services_BuildError_Union u;
+    }
+
+    public enum iroh_services_Error_Tag : uint
+    {
+        InvalidName,
+        InvalidGroup,
+        InvalidAttributes,
+        Remote,
+        Connect,
+        Rpc,
+        ActorStopped,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_services_Error_InvalidName_Body
+    {
+        public iroh_services_ValidateNameError source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_services_Error_InvalidGroup_Body
+    {
+        public iroh_services_ValidateNameError source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_services_Error_InvalidAttributes_Body
+    {
+        public iroh_services_ValidateAttributesError source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_services_Error_Remote_Body
+    {
+        public iroh_services_RemoteError source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_services_Error_Connect_Body
+    {
+        public iroh_endpoint_ConnectError source;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_services_Error_Rpc_Body
+    {
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_services_Error_Union
+    {
+        [FieldOffset(0)] public iroh_services_Error_InvalidName_Body InvalidName;
+        [FieldOffset(0)] public iroh_services_Error_InvalidGroup_Body InvalidGroup;
+        [FieldOffset(0)] public iroh_services_Error_InvalidAttributes_Body InvalidAttributes;
+        [FieldOffset(0)] public iroh_services_Error_Remote_Body Remote;
+        [FieldOffset(0)] public iroh_services_Error_Connect_Body Connect;
+        [FieldOffset(0)] public iroh_services_Error_Rpc_Body Rpc;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_services_Error
+    {
+        public iroh_services_Error_Tag tag;
+        public iroh_services_Error_Union u;
+    }
+
+    public enum iroh_services_ValidateNameError_Tag : uint
+    {
+        TooLong,
+        TooShort,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_services_ValidateNameError_Union
+    {
+    }
+
+    /// <summary>
+    /// Error returned when an endpoint name fails validation.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_services_ValidateNameError
+    {
+        public iroh_services_ValidateNameError_Tag tag;
+    }
+
+    public enum iroh_services_api_secret_FromEnvError_Tag : uint
+    {
+        /// <summary>
+        /// The environment variable is not set, or set to the empty string.
+        /// </summary>
+        NotSet,
+        /// <summary>
+        /// The environment variable is set but does not hold an api secret.
+        /// </summary>
+        Invalid,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_services_api_secret_FromEnvError_Invalid_Body
+    {
+        public awiroh_String source;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_services_api_secret_FromEnvError_Union
+    {
+        [FieldOffset(0)] public iroh_services_api_secret_FromEnvError_Invalid_Body Invalid;
+    }
+
+    /// <summary>
+    /// Error returned by <c>ApiSecret.FromEnvVar</c>.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_services_api_secret_FromEnvError
+    {
+        public iroh_services_api_secret_FromEnvError_Tag tag;
+        public iroh_services_api_secret_FromEnvError_Union u;
+    }
+
+    public enum iroh_services_ValidateAttributesError_Tag : uint
+    {
+        TooManyEntries,
+        InvalidKey,
+        ValueTooLong,
+    }
+
 }
