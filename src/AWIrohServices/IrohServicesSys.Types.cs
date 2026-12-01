@@ -364,4 +364,184 @@ public abstract unsafe partial class IrohServicesSys
         ValueTooLong,
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_services_ValidateAttributesError_InvalidKey_Body
+    {
+        public iroh_services_ValidateNameError source;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_services_ValidateAttributesError_Union
+    {
+        [FieldOffset(0)] public iroh_services_ValidateAttributesError_InvalidKey_Body InvalidKey;
+    }
+
+    /// <summary>
+    /// Error returned when an attributes map fails validation.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_services_ValidateAttributesError
+    {
+        public iroh_services_ValidateAttributesError_Tag tag;
+        public iroh_services_ValidateAttributesError_Union u;
+    }
+
+    public enum iroh_services_RemoteError_Tag : uint
+    {
+        MissingCapability,
+        AuthError,
+        InternalServerError,
+        InvalidInput,
+        RateLimited,
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_services_RemoteError_MissingCapability_Body
+    {
+        public iroh_services_caps_Caps* _0;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_services_RemoteError_AuthError_Body
+    {
+        public awiroh_String _0;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct iroh_services_RemoteError_InvalidInput_Body
+    {
+        public awiroh_String _0;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public struct iroh_services_RemoteError_Union
+    {
+        [FieldOffset(0)] public iroh_services_RemoteError_MissingCapability_Body MissingCapability;
+        [FieldOffset(0)] public iroh_services_RemoteError_AuthError_Body AuthError;
+        [FieldOffset(0)] public iroh_services_RemoteError_InvalidInput_Body InvalidInput;
+    }
+
+    /// <summary>
+    /// An error returned by the remote iroh-services endpoint.
+    /// </summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct iroh_services_RemoteError
+    {
+        public iroh_services_RemoteError_Tag tag;
+        public iroh_services_RemoteError_Union u;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct awiroh_Option_iroh_services_net_diagnostics_PortMapProbe
+    {
+        public bool is_some;
+        public iroh_services_net_diagnostics_PortMapProbe value;
+    }
+
+    internal static global::AWIrohServices.NetDiagnostics.PortMapProbe? Take_awiroh_Option_iroh_services_net_diagnostics_PortMapProbe(ref awiroh_Option_iroh_services_net_diagnostics_PortMapProbe o)
+    {
+        return o.is_some ? new global::AWIrohServices.NetDiagnostics.PortMapProbe(o.value) : null;
+    }
+
+    internal static awiroh_Option_iroh_services_net_diagnostics_PortMapProbe ToSys_awiroh_Option_iroh_services_net_diagnostics_PortMapProbe(global::AWIrohServices.NetDiagnostics.PortMapProbe? w, Arena a)
+    {
+        return w is { } v ? new awiroh_Option_iroh_services_net_diagnostics_PortMapProbe { is_some = true, value = v.inner } : default;
+    }
+
+    public enum awiroh_Result_iroh_services_api_secret_ApiSecret_ptr_iroh_services_api_secret_FromEnvError_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_services_api_secret_ApiSecret_ptr_iroh_services_api_secret_FromEnvError_Union
+    {
+        [FieldOffset(0)] public iroh_services_api_secret_ApiSecret* Ok;
+        [FieldOffset(0)] public iroh_services_api_secret_FromEnvError Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_services_api_secret_ApiSecret_ptr_iroh_services_api_secret_FromEnvError
+    {
+        public awiroh_Result_iroh_services_api_secret_ApiSecret_ptr_iroh_services_api_secret_FromEnvError_Tag tag;
+        public awiroh_Result_iroh_services_api_secret_ApiSecret_ptr_iroh_services_api_secret_FromEnvError_Union u;
+    }
+
+    internal static global::AWIrohServices.ApiSecret.ApiSecret Take_awiroh_Result_iroh_services_api_secret_ApiSecret_ptr_iroh_services_api_secret_FromEnvError(ref awiroh_Result_iroh_services_api_secret_ApiSecret_ptr_iroh_services_api_secret_FromEnvError r)
+    {
+        if (r.tag == awiroh_Result_iroh_services_api_secret_ApiSecret_ptr_iroh_services_api_secret_FromEnvError_Tag.Err)
+        {
+            var e = global::AWIrohServices.ApiSecret.FromEnvError.Take(ref r.u.Err);
+            throw global::AWIroh.IrohException.From(e);
+        }
+        return global::AWIrohServices.ApiSecret.ApiSecret.Take(ref r.u.Ok);
+    }
+
+    public enum awiroh_Result_iroh_services_api_secret_ApiSecret_ptr_awiroh_String_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_iroh_services_api_secret_ApiSecret_ptr_awiroh_String_Union
+    {
+        [FieldOffset(0)] public iroh_services_api_secret_ApiSecret* Ok;
+        [FieldOffset(0)] public awiroh_String Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_iroh_services_api_secret_ApiSecret_ptr_awiroh_String
+    {
+        public awiroh_Result_iroh_services_api_secret_ApiSecret_ptr_awiroh_String_Tag tag;
+        public awiroh_Result_iroh_services_api_secret_ApiSecret_ptr_awiroh_String_Union u;
+    }
+
+    internal static global::AWIrohServices.ApiSecret.ApiSecret Take_awiroh_Result_iroh_services_api_secret_ApiSecret_ptr_awiroh_String(ref awiroh_Result_iroh_services_api_secret_ApiSecret_ptr_awiroh_String r)
+    {
+        if (r.tag == awiroh_Result_iroh_services_api_secret_ApiSecret_ptr_awiroh_String_Tag.Err)
+        {
+            var e = IrohSys.ToManagedString(r.u.Err);
+            throw new global::AWIroh.IrohException(e);
+        }
+        return global::AWIrohServices.ApiSecret.ApiSecret.Take(ref r.u.Ok);
+    }
+
+    public enum awiroh_Result_awiroh_Option_awiroh_String_iroh_services_Error_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct awiroh_Result_awiroh_Option_awiroh_String_iroh_services_Error_Union
+    {
+        [FieldOffset(0)] public awiroh_Option_awiroh_String Ok;
+        [FieldOffset(0)] public iroh_services_Error Err;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct awiroh_Result_awiroh_Option_awiroh_String_iroh_services_Error
+    {
+        public awiroh_Result_awiroh_Option_awiroh_String_iroh_services_Error_Tag tag;
+        public awiroh_Result_awiroh_Option_awiroh_String_iroh_services_Error_Union u;
+    }
+
+    internal static string? Take_awiroh_Result_awiroh_Option_awiroh_String_iroh_services_Error(ref awiroh_Result_awiroh_Option_awiroh_String_iroh_services_Error r)
+    {
+        if (r.tag == awiroh_Result_awiroh_Option_awiroh_String_iroh_services_Error_Tag.Err)
+        {
+            var e = global::AWIrohServices.Error.Take(ref r.u.Err);
+            throw global::AWIroh.IrohException.From(e);
+        }
+        return IrohSys.Take_awiroh_Option_awiroh_String(ref r.u.Ok);
+    }
+
+    public enum awiroh_Result_awiroh_Unit_iroh_services_Error_Tag : uint
+    {
+        Ok,
+        Err,
+    }
+
 }
