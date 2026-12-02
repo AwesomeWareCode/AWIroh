@@ -351,5 +351,235 @@ public sealed unsafe partial class Client : global::System.IDisposable
         handle = 0;
     }
 
+    public static unsafe global::AWIrohServices.ClientBuilder Builder(global::AWIroh.Endpoint.Endpoint @endpoint)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_services_Client_builder(__a.Keep(@endpoint).Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIrohServices.ClientBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Read the current endpoint name from the local client.
+    /// </summary>
+    public unsafe global::System.Threading.Tasks.Task<string?> Name(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<string?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Option_awiroh_String_iroh_services_Error*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Option_awiroh_String_iroh_services_Error(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_services_Client_name(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Read the current endpoint group from the local client.
+    /// </summary>
+    public unsafe global::System.Threading.Tasks.Task<string?> Group(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<string?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Option_awiroh_String_iroh_services_Error*)__r;
+            return IrohSys.Take_awiroh_Result_awiroh_Option_awiroh_String_iroh_services_Error(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_services_Client_group(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Name the active endpoint cloud-side.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// names can be any UTF-8 string, with a min length of 2 bytes, and maximum length of 128 bytes. **name uniqueness is not enforced.**
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task SetName(string @name, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<object?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Unit_iroh_services_Error*)__r;
+            IrohSys.Take_awiroh_Result_awiroh_Unit_iroh_services_Error(ref __v);
+            return null;
+        }, cancellationToken);
+        __op.Keep(this);
+        var __a_name = __a.String(@name);
+        __op.Start(IrohSys.iroh_services_Client_set_name(Ptr, &__a_name, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Attach the active endpoint to a single named group cloud-side.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A group name must be 2 to 128 bytes of UTF-8.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task SetGroup(string @group, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<object?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Unit_iroh_services_Error*)__r;
+            IrohSys.Take_awiroh_Result_awiroh_Unit_iroh_services_Error(ref __v);
+            return null;
+        }, cancellationToken);
+        __op.Keep(this);
+        var __a_group = __a.String(@group);
+        __op.Start(IrohSys.iroh_services_Client_set_group(Ptr, &__a_group, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Replace the arbitrary key-value attributes on the active endpoint cloud-side.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Accepts any iterable of <c>(key, value)</c> pairs (arrays of tuples, <c>Vec</c>s, <c>HashMap</c>s, <c>BTreeMap</c>s, etc.), so most calls fit on a single line:
+    /// </para>
+    /// <code>
+    /// client
+    ///     .set_attributes([("env", "prod"), ("region", "us-west")])
+    ///     .await?;
+    /// </code>
+    /// <para>
+    /// Each key must be 2 to 128 bytes of UTF-8; values may be empty and are limited to 128 bytes; at most 128 entries are allowed. Each call fully replaces the prior set; passing an empty iterator clears all attributes.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task SetAttributes((string, string)[] @attrs, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<object?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Unit_iroh_services_Error*)__r;
+            IrohSys.Take_awiroh_Result_awiroh_Unit_iroh_services_Error(ref __v);
+            return null;
+        }, cancellationToken);
+        __op.Keep(this);
+        var __a_attrs = IrohSys.ToSys_awiroh_Vec_awiroh_Tuple2_awiroh_String_awiroh_String(@attrs, __a);
+        __op.Start(IrohSys.iroh_services_Client_set_attributes(Ptr, &__a_attrs, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Set or replace a single attribute, merging it into the endpoint's existing attributes rather than replacing the whole set.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A convenience over <c>set_attributes</c> when you only need to change one value. The key must be 2 to 128 bytes of UTF-8 and the value is limited to 128 bytes; the merged set must stay within 128 entries.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task SetAttribute(string @key, string @value, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<object?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Unit_iroh_services_Error*)__r;
+            IrohSys.Take_awiroh_Result_awiroh_Unit_iroh_services_Error(ref __v);
+            return null;
+        }, cancellationToken);
+        __op.Keep(this);
+        var __a_key = __a.String(@key);
+        var __a_value = __a.String(@value);
+        __op.Start(IrohSys.iroh_services_Client_set_attribute(Ptr, &__a_key, &__a_value, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Pings the remote node.
+    /// </summary>
+    public unsafe global::System.Threading.Tasks.Task<global::AWIrohServices.Pong> Ping(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIrohServices.Pong>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_iroh_services_Pong_iroh_services_Error*)__r;
+            return IrohSys.Take_awiroh_Result_iroh_services_Pong_iroh_services_Error(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_services_Client_ping(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// immediately send a single dump of metrics to iroh-services. It's not necessary to call this function if you're using a non-zero metrics interval, which will automatically propagate metrics on the set interval for you
+    /// </summary>
+    public unsafe global::System.Threading.Tasks.Task PushMetrics(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<object?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Unit_iroh_services_Error*)__r;
+            IrohSys.Take_awiroh_Result_awiroh_Unit_iroh_services_Error(ref __v);
+            return null;
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_services_Client_push_metrics(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Shuts down the client, after pushing one final round of metrics.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Calling this aborts any inflight requests, and all subsequent requests triggered via methods on <c>Self</c> will fail. If the client is currently connected, it will send one final metrics update before shutting down the client actor.
+    /// </para>
+    /// <para>
+    /// Dropping the client without calling this method immediately stops the actor without a final metrics push.
+    /// </para>
+    /// </remarks>
+    public unsafe global::System.Threading.Tasks.Task Shutdown(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<object?>(static __r =>
+        {
+            return null;
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_services_Client_shutdown(Ptr, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// Grant capabilities to a remote endpoint. Creates a signed RCAN token and sends it to iroh-services for storage. The remote can then use this token when dialing back to authorize its requests.
+    /// </summary>
+    public unsafe global::System.Threading.Tasks.Task GrantCapability(global::AWIroh.PublicKey @remote_id, global::AWIrohServices.Caps.Caps @caps, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<object?>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_awiroh_Unit_iroh_services_Error*)__r;
+            IrohSys.Take_awiroh_Result_awiroh_Unit_iroh_services_Error(ref __v);
+            return null;
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_services_Client_grant_capability(Ptr, @remote_id.inner, @caps.Release(), &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
+    /// <summary>
+    /// run local network status diagnostics, optionally uploading the results
+    /// </summary>
+    public unsafe global::System.Threading.Tasks.Task<global::AWIrohServices.NetDiagnostics.DiagnosticsReport> NetDiagnostics(bool @send, global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIrohServices.NetDiagnostics.DiagnosticsReport>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_iroh_services_net_diagnostics_DiagnosticsReport_iroh_services_Error*)__r;
+            return IrohSys.Take_awiroh_Result_iroh_services_net_diagnostics_DiagnosticsReport_iroh_services_Error(ref __v);
+        }, cancellationToken);
+        __op.Keep(this);
+        __op.Start(IrohSys.iroh_services_Client_net_diagnostics(Ptr, @send, &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+
 }
 
