@@ -581,5 +581,87 @@ public sealed unsafe partial class Client : global::System.IDisposable
         return __op.Task;
     }
 
+    public unsafe global::AWIrohServices.Client Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_services_Client_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIrohServices.Client.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// ClientBuilder provides configures and builds a iroh-services client, typically created with <c>Client.Builder</c>
+/// </summary>
+public sealed unsafe partial class ClientBuilder : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal ClientBuilder(IrohSys.iroh_services_ClientBuilder* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~ClientBuilder()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_services_ClientBuilder_free((IrohSys.iroh_services_ClientBuilder*)h);
+    }
+
+    internal IrohSys.iroh_services_ClientBuilder* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(ClientBuilder));
+            return (IrohSys.iroh_services_ClientBuilder*)h;
+        }
+    }
+
+    internal IrohSys.iroh_services_ClientBuilder* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This ClientBuilder is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(ClientBuilder));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_services_ClientBuilder*)h;
+    }
+
+    internal static global::AWIrohServices.ClientBuilder Take(ref IrohSys.iroh_services_ClientBuilder* p)
+    {
+        var r = new global::AWIrohServices.ClientBuilder(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIrohServices.ClientBuilder Borrow(IrohSys.iroh_services_ClientBuilder* p)
+    {
+        var r = new global::AWIrohServices.ClientBuilder(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
 }
 
