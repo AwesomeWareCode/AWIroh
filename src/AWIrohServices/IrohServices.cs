@@ -1602,5 +1602,190 @@ public unsafe partial struct Error : global::AWIroh.IIrohError
         public global::AWIrohServices.ValidateNameError Source;
     }
 
+    public struct InvalidAttributesBody
+    {
+        public global::AWIrohServices.ValidateAttributesError Source;
+    }
+
+    public struct RemoteBody
+    {
+        public global::AWIrohServices.RemoteError Source;
+    }
+
+    public struct ConnectBody
+    {
+        public global::AWIroh.Endpoint.ConnectError Source;
+    }
+
+    public struct RpcBody
+    {
+        public string Source;
+    }
+
+    public Kind Tag;
+
+    public InvalidNameBody InvalidName;
+
+    public InvalidGroupBody InvalidGroup;
+
+    public InvalidAttributesBody InvalidAttributes;
+
+    public RemoteBody Remote;
+
+    public ConnectBody Connect;
+
+    public RpcBody Rpc;
+
+    internal static global::AWIrohServices.Error Take(ref IrohSys.iroh_services_Error s)
+    {
+        var r = new global::AWIrohServices.Error { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_services_Error_Tag.InvalidName:
+                r.InvalidName.Source = new global::AWIrohServices.ValidateNameError(s.u.InvalidName.source);
+                break;
+            case IrohSys.iroh_services_Error_Tag.InvalidGroup:
+                r.InvalidGroup.Source = new global::AWIrohServices.ValidateNameError(s.u.InvalidGroup.source);
+                break;
+            case IrohSys.iroh_services_Error_Tag.InvalidAttributes:
+                r.InvalidAttributes.Source = new global::AWIrohServices.ValidateAttributesError(s.u.InvalidAttributes.source);
+                break;
+            case IrohSys.iroh_services_Error_Tag.Remote:
+                r.Remote.Source = global::AWIrohServices.RemoteError.Take(ref s.u.Remote.source);
+                break;
+            case IrohSys.iroh_services_Error_Tag.Connect:
+                r.Connect.Source = global::AWIroh.Endpoint.ConnectError.Take(ref s.u.Connect.source);
+                break;
+            case IrohSys.iroh_services_Error_Tag.Rpc:
+                r.Rpc.Source = IrohSys.ToManagedString(s.u.Rpc.source);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_services_Error ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_services_Error { tag = (IrohSys.iroh_services_Error_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.InvalidName:
+                s.u.InvalidName.source = InvalidName.Source.inner;
+                break;
+            case Kind.InvalidGroup:
+                s.u.InvalidGroup.source = InvalidGroup.Source.inner;
+                break;
+            case Kind.InvalidAttributes:
+                s.u.InvalidAttributes.source = InvalidAttributes.Source.inner;
+                break;
+            case Kind.Remote:
+                s.u.Remote.source = Remote.Source.ToSys(a);
+                break;
+            case Kind.Connect:
+                s.u.Connect.source = Connect.Source.ToSys(a);
+                break;
+            case Kind.Rpc:
+                s.u.Rpc.source = a.String(Rpc.Source);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.InvalidName:
+                return $"Invalid endpoint name";
+            case Kind.InvalidGroup:
+                return $"Invalid endpoint group";
+            case Kind.InvalidAttributes:
+                return $"Invalid endpoint attributes";
+            case Kind.Remote:
+                return $"Remote error";
+            case Kind.Connect:
+                return $"Connection error";
+            case Kind.Rpc:
+                return $"Rpc error";
+            case Kind.ActorStopped:
+                return $"Local client actor is stopped, cannot send requests";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.InvalidName:
+                return global::AWIroh.IrohException.From(InvalidName.Source);
+            case Kind.InvalidGroup:
+                return global::AWIroh.IrohException.From(InvalidGroup.Source);
+            case Kind.InvalidAttributes:
+                return global::AWIroh.IrohException.From(InvalidAttributes.Source);
+            case Kind.Remote:
+                return global::AWIroh.IrohException.From(Remote.Source);
+            case Kind.Connect:
+                return global::AWIroh.IrohException.From(Connect.Source);
+            case Kind.Rpc:
+                return new global::AWIroh.IrohException(Rpc.Source);
+        }
+        return null;
+    }
+
+    public static unsafe global::AWIrohServices.Error From(global::AWIrohServices.RemoteError @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_value = @value.ToSys(__a);
+        var __r = IrohSys.iroh_services_Error_from_3(&__a_value);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIrohServices.Error.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_services_Error(&__r);
+        }
+    }
+}
+
+/// <summary>
+/// Error returned when an endpoint name fails validation.
+/// </summary>
+public unsafe partial struct ValidateNameError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        TooLong = IrohSys.iroh_services_ValidateNameError_Tag.TooLong,
+        TooShort = IrohSys.iroh_services_ValidateNameError_Tag.TooShort,
+    }
+
+    internal IrohSys.iroh_services_ValidateNameError inner;
+
+    internal ValidateNameError(IrohSys.iroh_services_ValidateNameError inner)
+    {
+        this.inner = inner;
+    }
+
+    public Kind Tag
+    {
+        readonly get { return (Kind)inner.tag; }
+        set { inner.tag = (IrohSys.iroh_services_ValidateNameError_Tag)value; }
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.TooLong:
+                return $"Name is too long (must be no more than 128 bytes).";
+            case Kind.TooShort:
+                return $"Name is too short (must be at least 2 bytes).";
+            default:
+                return Tag.ToString();
+        }
+    }
+
 }
 
