@@ -1418,5 +1418,189 @@ public unsafe partial struct BuildError : global::AWIroh.IIrohError
 
     public InvalidAttributesBody InvalidAttributes;
 
+    public ApiSecretEnvBody ApiSecretEnv;
+
+    public ApiSecretParseBody ApiSecretParse;
+
+    public SshKeyBody SshKey;
+
+    public SshKeyFileBody SshKeyFile;
+
+    internal static global::AWIrohServices.BuildError Take(ref IrohSys.iroh_services_BuildError s)
+    {
+        var r = new global::AWIrohServices.BuildError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_services_BuildError_Tag.Remote:
+                r.Remote.Source = global::AWIrohServices.RemoteError.Take(ref s.u.Remote.source);
+                break;
+            case IrohSys.iroh_services_BuildError_Tag.InvalidName:
+                r.InvalidName.Source = new global::AWIrohServices.ValidateNameError(s.u.InvalidName.source);
+                break;
+            case IrohSys.iroh_services_BuildError_Tag.InvalidGroup:
+                r.InvalidGroup.Source = new global::AWIrohServices.ValidateNameError(s.u.InvalidGroup.source);
+                break;
+            case IrohSys.iroh_services_BuildError_Tag.InvalidAttributes:
+                r.InvalidAttributes.Source = new global::AWIrohServices.ValidateAttributesError(s.u.InvalidAttributes.source);
+                break;
+            case IrohSys.iroh_services_BuildError_Tag.ApiSecretEnv:
+                r.ApiSecretEnv.Source = global::AWIrohServices.ApiSecret.FromEnvError.Take(ref s.u.ApiSecretEnv.source);
+                break;
+            case IrohSys.iroh_services_BuildError_Tag.ApiSecretParse:
+                r.ApiSecretParse.Source = IrohSys.ToManagedString(s.u.ApiSecretParse.source);
+                break;
+            case IrohSys.iroh_services_BuildError_Tag.SshKey:
+                r.SshKey.Source = global::AWIrohServices.Caps.OpenSshKeyError.Take(ref s.u.SshKey.source);
+                break;
+            case IrohSys.iroh_services_BuildError_Tag.SshKeyFile:
+                r.SshKeyFile.Source = IrohSys.ToManagedString(s.u.SshKeyFile.source);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_services_BuildError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_services_BuildError { tag = (IrohSys.iroh_services_BuildError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.Remote:
+                s.u.Remote.source = Remote.Source.ToSys(a);
+                break;
+            case Kind.InvalidName:
+                s.u.InvalidName.source = InvalidName.Source.inner;
+                break;
+            case Kind.InvalidGroup:
+                s.u.InvalidGroup.source = InvalidGroup.Source.inner;
+                break;
+            case Kind.InvalidAttributes:
+                s.u.InvalidAttributes.source = InvalidAttributes.Source.inner;
+                break;
+            case Kind.ApiSecretEnv:
+                s.u.ApiSecretEnv.source = ApiSecretEnv.Source.ToSys(a);
+                break;
+            case Kind.ApiSecretParse:
+                s.u.ApiSecretParse.source = a.String(ApiSecretParse.Source);
+                break;
+            case Kind.SshKey:
+                s.u.SshKey.source = a.Keep(SshKey.Source).Ptr;
+                break;
+            case Kind.SshKeyFile:
+                s.u.SshKeyFile.source = a.String(SshKeyFile.Source);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.MissingRemote:
+                return $"Missing remote endpoint to dial";
+            case Kind.MissingCapability:
+                return $"Missing capability";
+            case Kind.Unauthorized:
+                return $"Unauthorized";
+            case Kind.Remote:
+                return $"Remote error";
+            case Kind.InvalidName:
+                return $"Invalid endpoint name";
+            case Kind.InvalidGroup:
+                return $"Invalid endpoint group";
+            case Kind.InvalidAttributes:
+                return $"Invalid endpoint attributes";
+            case Kind.ApiSecretEnv:
+                return $"Failed to read the api secret from {IrohSys.iroh_services_api_secret_API_SECRET_ENV_VAR_NAME}";
+            case Kind.ApiSecretParse:
+                return $"Invalid api secret";
+            case Kind.SshKey:
+                return $"Invalid OpenSSH key";
+            case Kind.SshKeyFile:
+                return $"Failed to read the OpenSSH key file";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.Remote:
+                return global::AWIroh.IrohException.From(Remote.Source);
+            case Kind.InvalidName:
+                return global::AWIroh.IrohException.From(InvalidName.Source);
+            case Kind.InvalidGroup:
+                return global::AWIroh.IrohException.From(InvalidGroup.Source);
+            case Kind.InvalidAttributes:
+                return global::AWIroh.IrohException.From(InvalidAttributes.Source);
+            case Kind.ApiSecretEnv:
+                return global::AWIroh.IrohException.From(ApiSecretEnv.Source);
+            case Kind.ApiSecretParse:
+                return new global::AWIroh.IrohException(ApiSecretParse.Source);
+            case Kind.SshKey:
+                return new global::AWIroh.IrohException<global::AWIrohServices.Caps.OpenSshKeyError>(SshKey.Source, SshKey.Source.ToString()!);
+            case Kind.SshKeyFile:
+                return new global::AWIroh.IrohException(SshKeyFile.Source);
+        }
+        return null;
+    }
+
+    public static unsafe global::AWIrohServices.BuildError From(global::AWIrohServices.RemoteError @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_value = @value.ToSys(__a);
+        var __r = IrohSys.iroh_services_BuildError_from_1(&__a_value);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIrohServices.BuildError.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_services_BuildError(&__r);
+        }
+    }
+
+    public static unsafe global::AWIrohServices.BuildError From(global::AWIrohServices.Caps.OpenSshKeyError @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_services_BuildError_from_6(@value.Release());
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIrohServices.BuildError.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_services_BuildError(&__r);
+        }
+    }
+}
+
+public unsafe partial struct Error : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        InvalidName = IrohSys.iroh_services_Error_Tag.InvalidName,
+        InvalidGroup = IrohSys.iroh_services_Error_Tag.InvalidGroup,
+        InvalidAttributes = IrohSys.iroh_services_Error_Tag.InvalidAttributes,
+        Remote = IrohSys.iroh_services_Error_Tag.Remote,
+        Connect = IrohSys.iroh_services_Error_Tag.Connect,
+        Rpc = IrohSys.iroh_services_Error_Tag.Rpc,
+        ActorStopped = IrohSys.iroh_services_Error_Tag.ActorStopped,
+    }
+
+    public struct InvalidNameBody
+    {
+        public global::AWIrohServices.ValidateNameError Source;
+    }
+
+    public struct InvalidGroupBody
+    {
+        public global::AWIrohServices.ValidateNameError Source;
+    }
+
 }
 
