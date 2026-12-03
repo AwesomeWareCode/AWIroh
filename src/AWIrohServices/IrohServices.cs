@@ -1062,5 +1062,176 @@ public sealed unsafe partial class PresetBuilder : global::System.IDisposable
         return r;
     }
 
+    internal static global::AWIrohServices.PresetBuilder Borrow(IrohSys.iroh_services_PresetBuilder* p)
+    {
+        var r = new global::AWIrohServices.PresetBuilder(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Set the endpoint's long-lived <see cref="AWIroh.SecretKey"/>. If left unset the endpoint will generate a fresh random key at bind time.
+    /// </summary>
+    public unsafe global::AWIrohServices.PresetBuilder SecretKey(global::AWIroh.SecretKey @secret_key)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_services_PresetBuilder_secret_key(Release(), @secret_key.Release());
+        IrohSys.CheckPanic();
+        return global::AWIrohServices.PresetBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Set relay URLs. This method accepts any iterator of &amp;str, allowing the common pattern:
+    /// </summary>
+    /// <remarks>
+    /// <code>
+    /// fn build() -&gt; anyhow::Result&lt;()&gt; {
+    ///     let _preset = iroh_services::preset()
+    ///         .relays([
+    ///             "https://us-east1.project_username.iroh.link",
+    ///             "https://eu-west1.project_username.iroh.link",
+    ///             "https://eu-central1.project_username.iroh.link",
+    ///         ])?
+    ///         .api_secret_from_env()?
+    ///         .build()?;
+    ///     Ok(())
+    /// }
+    /// </code>
+    /// </remarks>
+    public unsafe global::AWIrohServices.PresetBuilder Relays(string[] @relays)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_relays = IrohSys.ToSys_awiroh_Vec_awiroh_String(@relays, __a);
+        var __r = IrohSys.iroh_services_PresetBuilder_relays(Release(), &__a_relays);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_services_PresetBuilder_ptr_iroh_services_PresetError(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_services_PresetBuilder_ptr_iroh_services_PresetError(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Pick relays via a <see cref="AWIroh.Endpoint.RelayMode"/> (e.g. <c>RelayMode::Staging</c> or a pre-built <c>RelayMode::Custom(RelayMap)</c>).
+    /// </summary>
+    public unsafe global::AWIrohServices.PresetBuilder RelayMode(global::AWIroh.Endpoint.RelayMode @mode)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_mode = @mode.ToSys(__a);
+        var __r = IrohSys.iroh_services_PresetBuilder_relay_mode(Release(), &__a_mode);
+        IrohSys.CheckPanic();
+        return global::AWIrohServices.PresetBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Pass in a <see cref="AWIroh.RelayMap"/> directly, bypassing URL parsing.
+    /// </summary>
+    public unsafe global::AWIrohServices.PresetBuilder RelayMap(global::AWIroh.RelayMap @map)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_services_PresetBuilder_relay_map(Release(), @map.Release());
+        IrohSys.CheckPanic();
+        return global::AWIrohServices.PresetBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Check IROH_SERVICES_API_SECRET environment variable for a valid API secret
+    /// </summary>
+    public unsafe global::AWIrohServices.PresetBuilder ApiSecretFromEnv()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_services_PresetBuilder_api_secret_from_env(Release());
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_services_PresetBuilder_ptr_iroh_services_PresetError(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_services_PresetBuilder_ptr_iroh_services_PresetError(&__r);
+        }
+    }
+
+    /// <summary>
+    /// set client API secret from an encoded string
+    /// </summary>
+    public unsafe global::AWIrohServices.PresetBuilder ApiSecretFromStr(string @secret_key)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_secret_key = __a.String(@secret_key);
+        var __r = IrohSys.iroh_services_PresetBuilder_api_secret_from_str(Release(), &__a_secret_key);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_services_PresetBuilder_ptr_iroh_services_PresetError(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_services_PresetBuilder_ptr_iroh_services_PresetError(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Stash an <see cref="AWIrohServices.ApiSecret.ApiSecret"/> on the preset so callers can retrieve it later via <c>IrohServicesPreset.ApiSecret</c> when constructing a client.
+    /// </summary>
+    public unsafe global::AWIrohServices.PresetBuilder ApiSecret(global::AWIrohServices.ApiSecret.ApiSecret @api_secret)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_services_PresetBuilder_api_secret(Release(), @api_secret.Release());
+        IrohSys.CheckPanic();
+        return global::AWIrohServices.PresetBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Finalize the configuration into an <see cref="AWIrohServices.IrohServicesPreset"/>.
+    /// </summary>
+    public unsafe global::AWIrohServices.IrohServicesPreset Build()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_services_PresetBuilder_build(Release());
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_services_IrohServicesPreset_ptr_iroh_services_PresetError(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_services_IrohServicesPreset_ptr_iroh_services_PresetError(&__r);
+        }
+    }
+
+    public unsafe global::AWIrohServices.PresetBuilder Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_services_PresetBuilder_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIrohServices.PresetBuilder.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// A response to <c>Client.Ping</c>.
+/// </summary>
+public sealed unsafe partial record Pong
+{
+    public required byte[] ReqId { get; init; }
+
+    internal static global::AWIrohServices.Pong Take(ref IrohSys.iroh_services_Pong s)
+    {
+        return new global::AWIrohServices.Pong
+        {
+            ReqId = global::System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(ref s.req_id[0], 16).ToArray(),
+        };
+    }
+
 }
 
