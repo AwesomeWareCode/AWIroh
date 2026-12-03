@@ -884,5 +884,183 @@ public sealed unsafe partial class IrohServicesPreset : global::System.IDisposab
     private nint handle;
     private bool borrowed;
 
+    internal IrohServicesPreset(IrohSys.iroh_services_IrohServicesPreset* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~IrohServicesPreset()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_services_IrohServicesPreset_free((IrohSys.iroh_services_IrohServicesPreset*)h);
+    }
+
+    internal IrohSys.iroh_services_IrohServicesPreset* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(IrohServicesPreset));
+            return (IrohSys.iroh_services_IrohServicesPreset*)h;
+        }
+    }
+
+    internal IrohSys.iroh_services_IrohServicesPreset* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This IrohServicesPreset is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(IrohServicesPreset));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_services_IrohServicesPreset*)h;
+    }
+
+    internal static global::AWIrohServices.IrohServicesPreset Take(ref IrohSys.iroh_services_IrohServicesPreset* p)
+    {
+        var r = new global::AWIrohServices.IrohServicesPreset(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIrohServices.IrohServicesPreset Borrow(IrohSys.iroh_services_IrohServicesPreset* p)
+    {
+        var r = new global::AWIrohServices.IrohServicesPreset(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Start a new builder seeded with iroh-services defaults. Equivalent to the free-standing <c>preset</c> function.
+    /// </summary>
+    public static unsafe global::AWIrohServices.PresetBuilder Builder()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_services_IrohServicesPreset_builder();
+        IrohSys.CheckPanic();
+        return global::AWIrohServices.PresetBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Returns the <see cref="AWIrohServices.ApiSecret.ApiSecret"/> used to create this preset. Useful for handing the same secret to a <see cref="AWIrohServices.Client"/> without plumbing it through twice.
+    /// </summary>
+    public unsafe global::AWIrohServices.ApiSecret.ApiSecret ApiSecret()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_services_IrohServicesPreset_api_secret(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIrohServices.ApiSecret.ApiSecret.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Returns a <see cref="AWIrohServices.ClientBuilder"/> pre-configured with this preset's API secret.
+    /// </summary>
+    public unsafe global::AWIrohServices.ClientBuilder ClientBuilder(global::AWIroh.Endpoint.Endpoint @endpoint)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_services_IrohServicesPreset_client_builder(Ptr, __a.Keep(@endpoint).Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIrohServices.ClientBuilder.Take(ref __r);
+    }
+
+    public unsafe global::AWIrohServices.IrohServicesPreset Clone()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_services_IrohServicesPreset_clone(Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIrohServices.IrohServicesPreset.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Applies the configuration to the passed in <see cref="AWIroh.Endpoint.Builder"/>.
+    /// </summary>
+    public unsafe global::AWIroh.Endpoint.Builder Apply(global::AWIroh.Endpoint.Builder @builder)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_services_IrohServicesPreset_Preset_apply(Release(), @builder.Release());
+        IrohSys.CheckPanic();
+        return global::AWIroh.Endpoint.Builder.Take(ref __r);
+    }
+}
+
+/// <summary>
+/// Fluent builder for <see cref="AWIrohServices.IrohServicesPreset"/>. Construct one through <c>preset</c> or <c>IrohServicesPreset.Builder</c>.
+/// </summary>
+public sealed unsafe partial class PresetBuilder : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal PresetBuilder(IrohSys.iroh_services_PresetBuilder* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~PresetBuilder()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_services_PresetBuilder_free((IrohSys.iroh_services_PresetBuilder*)h);
+    }
+
+    internal IrohSys.iroh_services_PresetBuilder* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(PresetBuilder));
+            return (IrohSys.iroh_services_PresetBuilder*)h;
+        }
+    }
+
+    internal IrohSys.iroh_services_PresetBuilder* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This PresetBuilder is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(PresetBuilder));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_services_PresetBuilder*)h;
+    }
+
+    internal static global::AWIrohServices.PresetBuilder Take(ref IrohSys.iroh_services_PresetBuilder* p)
+    {
+        var r = new global::AWIrohServices.PresetBuilder(p);
+        p = null;
+        return r;
+    }
+
 }
 
