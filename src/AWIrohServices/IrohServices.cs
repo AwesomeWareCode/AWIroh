@@ -663,5 +663,226 @@ public sealed unsafe partial class ClientBuilder : global::System.IDisposable
         handle = 0;
     }
 
+    public static unsafe global::AWIrohServices.ClientBuilder New(global::AWIroh.Endpoint.Endpoint @endpoint)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_services_ClientBuilder_new(__a.Keep(@endpoint).Ptr);
+        IrohSys.CheckPanic();
+        return global::AWIrohServices.ClientBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Set the metrics collection interval
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Defaults to enabled, every 60 seconds.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIrohServices.ClientBuilder MetricsInterval(global::System.TimeSpan @interval)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_services_ClientBuilder_metrics_interval(Release(), IrohSys.FromTimeSpan(@interval));
+        IrohSys.CheckPanic();
+        return global::AWIrohServices.ClientBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Disable metrics collection.
+    /// </summary>
+    public unsafe global::AWIrohServices.ClientBuilder DisableMetricsInterval()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_services_ClientBuilder_disable_metrics_interval(Release());
+        IrohSys.CheckPanic();
+        return global::AWIrohServices.ClientBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Set an optional human-readable name for the endpoint, making its metrics easier to identify.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Often a database user id, machine name, or other stable identifier from your application. A name must be 2 to 128 bytes of UTF-8; uniqueness is not enforced, so different endpoints may share a name.
+    /// </para>
+    /// <para>
+    /// Validation errors are returned here. The name is sent to the server after the client authenticates; a failure to send it at that point is logged at warn level rather than returned; use <c>Client.SetName</c> to set it later with explicit error handling.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIrohServices.ClientBuilder Name(string @name)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_name = __a.String(@name);
+        var __r = IrohSys.iroh_services_ClientBuilder_name(Release(), &__a_name);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_services_ClientBuilder_ptr_iroh_services_BuildError(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_services_ClientBuilder_ptr_iroh_services_BuildError(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Attach the endpoint to a single named group when the client first authenticates.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A group name must be 2 to 128 bytes of UTF-8. Validation errors are returned here. The group is sent to the server after the client authenticates; a failure to send it at that point is logged at warn level rather than returned; use <c>Client.SetGroup</c> to set it later with explicit error handling.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIrohServices.ClientBuilder Group(string @group)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_group = __a.String(@group);
+        var __r = IrohSys.iroh_services_ClientBuilder_group(Release(), &__a_group);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_services_ClientBuilder_ptr_iroh_services_BuildError(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_services_ClientBuilder_ptr_iroh_services_BuildError(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Attach arbitrary key-value attributes to the endpoint when the client first authenticates. Accepts any iterable of <c>(key, value)</c> pairs:
+    /// </summary>
+    /// <remarks>
+    /// <code>
+    /// let _ = Client::builder(endpoint).attributes([("env", "prod"), ("region", "us-west")])?;
+    /// </code>
+    /// <para>
+    /// Each key must be 2 to 128 bytes of UTF-8; values may be empty and are capped at 128 bytes; at most 128 entries are allowed. Validation errors are returned here. The attributes are sent to the server after the client authenticates; a failure to send them at that point is logged at warn level rather than returned; use <c>Client.SetAttributes</c> to set them later with explicit error handling.
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIrohServices.ClientBuilder Attributes((string, string)[] @attrs)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_attrs = IrohSys.ToSys_awiroh_Vec_awiroh_Tuple2_awiroh_String_awiroh_String(@attrs, __a);
+        var __r = IrohSys.iroh_services_ClientBuilder_attributes(Release(), &__a_attrs);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_services_ClientBuilder_ptr_iroh_services_BuildError(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_services_ClientBuilder_ptr_iroh_services_BuildError(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Check IROH_SERVICES_API_SECRET environment variable for a valid API secret
+    /// </summary>
+    public unsafe global::AWIrohServices.ClientBuilder ApiSecretFromEnv()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_services_ClientBuilder_api_secret_from_env(Release());
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_services_ClientBuilder_ptr_iroh_services_BuildError(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_services_ClientBuilder_ptr_iroh_services_BuildError(&__r);
+        }
+    }
+
+    /// <summary>
+    /// set client API secret from an encoded string
+    /// </summary>
+    public unsafe global::AWIrohServices.ClientBuilder ApiSecretFromStr(string @secret_key)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_secret_key = __a.String(@secret_key);
+        var __r = IrohSys.iroh_services_ClientBuilder_api_secret_from_str(Release(), &__a_secret_key);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_services_ClientBuilder_ptr_iroh_services_BuildError(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_services_ClientBuilder_ptr_iroh_services_BuildError(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Use a shared secret &amp; remote iroh-services endpoint ID contained within a ticket to construct a iroh-services client. The resulting client will have "Client" capabilities.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// API secrets include remote details within them, and will set both the remote and capability token values on the builder
+    /// </para>
+    /// </remarks>
+    public unsafe global::AWIrohServices.ClientBuilder ApiSecret(global::AWIrohServices.ApiSecret.ApiSecret @ticket)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_services_ClientBuilder_api_secret(Release(), @ticket.Release());
+        IrohSys.CheckPanic();
+        return global::AWIrohServices.ClientBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Creates the capability from the provided PEM-encoded OpenSSH ed25519 private key.
+    /// </summary>
+    public unsafe global::AWIrohServices.ClientBuilder SshKey(string @pem)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_pem = __a.String(@pem);
+        var __r = IrohSys.iroh_services_ClientBuilder_ssh_key(Release(), &__a_pem);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_services_ClientBuilder_ptr_iroh_services_BuildError(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_services_ClientBuilder_ptr_iroh_services_BuildError(&__r);
+        }
+    }
+
+    /// <summary>
+    /// Sets the remote to dial, must be provided either directly by calling this method, or through calling the api_secret builder methods.
+    /// </summary>
+    public unsafe global::AWIrohServices.ClientBuilder Remote(global::AWIroh.EndpointAddr @remote)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_remote = @remote.ToSys(__a);
+        var __r = IrohSys.iroh_services_ClientBuilder_remote(Release(), &__a_remote);
+        IrohSys.CheckPanic();
+        return global::AWIrohServices.ClientBuilder.Take(ref __r);
+    }
+
+    /// <summary>
+    /// Create a new client, connected to the provide service node
+    /// </summary>
+    public unsafe global::System.Threading.Tasks.Task<global::AWIrohServices.Client> Build(global::System.Threading.CancellationToken cancellationToken = default)
+    {
+        using var __a = new IrohSys.Arena();
+        var __op = new IrohSys.Pending<global::AWIrohServices.Client>(static __r =>
+        {
+            ref var __v = ref *(IrohSys.awiroh_Result_iroh_services_Client_ptr_iroh_services_BuildError*)__r;
+            return IrohSys.Take_awiroh_Result_iroh_services_Client_ptr_iroh_services_BuildError(ref __v);
+        }, cancellationToken);
+        __op.Start(IrohSys.iroh_services_ClientBuilder_build(Release(), &IrohSys.OnComplete, __op.UserData));
+        return __op.Task;
+    }
+}
+
+/// <summary>
+/// An iroh endpoint preset configured for iroh-services. Build one with <c>preset</c> or <c>IrohServicesPreset.Builder</c>, then pass it to <c>Endpoint.Builder</c>.
+/// </summary>
+public sealed unsafe partial class IrohServicesPreset : global::System.IDisposable, global::AWIroh.Endpoint.Presets.Preset
+{
+    private nint handle;
+    private bool borrowed;
+
 }
 
