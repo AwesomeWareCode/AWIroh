@@ -1233,5 +1233,190 @@ public sealed unsafe partial record Pong
         };
     }
 
+    internal IrohSys.iroh_services_Pong ToSys(IrohSys.Arena a)
+    {
+        var r = new IrohSys.iroh_services_Pong
+        {
+        };
+        global::System.MemoryExtensions.AsSpan(ReqId, 0, global::System.Math.Min(ReqId.Length, 16)).CopyTo(global::System.Runtime.InteropServices.MemoryMarshal.CreateSpan(ref r.req_id[0], 16));
+        return r;
+    }
+}
+
+/// <summary>
+/// Error returned by <see cref="AWIrohServices.PresetBuilder"/>.
+/// </summary>
+public unsafe partial struct PresetError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        InvalidRelayUrl = IrohSys.iroh_services_PresetError_Tag.InvalidRelayUrl,
+        ApiSecretEnv = IrohSys.iroh_services_PresetError_Tag.ApiSecretEnv,
+        ApiSecretParse = IrohSys.iroh_services_PresetError_Tag.ApiSecretParse,
+        MissingApiSecret = IrohSys.iroh_services_PresetError_Tag.MissingApiSecret,
+    }
+
+    public struct InvalidRelayUrlBody
+    {
+        public string Url;
+
+        public global::AWIroh.RelayUrlParseError Source;
+    }
+
+    public struct ApiSecretEnvBody
+    {
+        public global::AWIrohServices.ApiSecret.FromEnvError Source;
+    }
+
+    public struct ApiSecretParseBody
+    {
+        public string Source;
+    }
+
+    public Kind Tag;
+
+    public InvalidRelayUrlBody InvalidRelayUrl;
+
+    public ApiSecretEnvBody ApiSecretEnv;
+
+    public ApiSecretParseBody ApiSecretParse;
+
+    internal static global::AWIrohServices.PresetError Take(ref IrohSys.iroh_services_PresetError s)
+    {
+        var r = new global::AWIrohServices.PresetError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_services_PresetError_Tag.InvalidRelayUrl:
+                r.InvalidRelayUrl.Url = IrohSys.ToManagedString(s.u.InvalidRelayUrl.url);
+                r.InvalidRelayUrl.Source = global::AWIroh.RelayUrlParseError.Take(ref s.u.InvalidRelayUrl.source);
+                break;
+            case IrohSys.iroh_services_PresetError_Tag.ApiSecretEnv:
+                r.ApiSecretEnv.Source = global::AWIrohServices.ApiSecret.FromEnvError.Take(ref s.u.ApiSecretEnv.source);
+                break;
+            case IrohSys.iroh_services_PresetError_Tag.ApiSecretParse:
+                r.ApiSecretParse.Source = IrohSys.ToManagedString(s.u.ApiSecretParse.source);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_services_PresetError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_services_PresetError { tag = (IrohSys.iroh_services_PresetError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.InvalidRelayUrl:
+                s.u.InvalidRelayUrl.url = a.String(InvalidRelayUrl.Url);
+                s.u.InvalidRelayUrl.source = a.Keep(InvalidRelayUrl.Source).Ptr;
+                break;
+            case Kind.ApiSecretEnv:
+                s.u.ApiSecretEnv.source = ApiSecretEnv.Source.ToSys(a);
+                break;
+            case Kind.ApiSecretParse:
+                s.u.ApiSecretParse.source = a.String(ApiSecretParse.Source);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.InvalidRelayUrl:
+                return $"Invalid relay url {InvalidRelayUrl.Url}";
+            case Kind.ApiSecretEnv:
+                return $"Failed to read the api secret from {IrohSys.iroh_services_api_secret_API_SECRET_ENV_VAR_NAME}";
+            case Kind.ApiSecretParse:
+                return $"Invalid api secret";
+            case Kind.MissingApiSecret:
+                return $"An api secret is required to build the iroh-services preset";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.InvalidRelayUrl:
+                return new global::AWIroh.IrohException<global::AWIroh.RelayUrlParseError>(InvalidRelayUrl.Source, InvalidRelayUrl.Source.ToString()!);
+            case Kind.ApiSecretEnv:
+                return global::AWIroh.IrohException.From(ApiSecretEnv.Source);
+            case Kind.ApiSecretParse:
+                return new global::AWIroh.IrohException(ApiSecretParse.Source);
+        }
+        return null;
+    }
+}
+
+public unsafe partial struct BuildError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        MissingRemote = IrohSys.iroh_services_BuildError_Tag.MissingRemote,
+        MissingCapability = IrohSys.iroh_services_BuildError_Tag.MissingCapability,
+        Unauthorized = IrohSys.iroh_services_BuildError_Tag.Unauthorized,
+        Remote = IrohSys.iroh_services_BuildError_Tag.Remote,
+        InvalidName = IrohSys.iroh_services_BuildError_Tag.InvalidName,
+        InvalidGroup = IrohSys.iroh_services_BuildError_Tag.InvalidGroup,
+        InvalidAttributes = IrohSys.iroh_services_BuildError_Tag.InvalidAttributes,
+        ApiSecretEnv = IrohSys.iroh_services_BuildError_Tag.ApiSecretEnv,
+        ApiSecretParse = IrohSys.iroh_services_BuildError_Tag.ApiSecretParse,
+        SshKey = IrohSys.iroh_services_BuildError_Tag.SshKey,
+        SshKeyFile = IrohSys.iroh_services_BuildError_Tag.SshKeyFile,
+    }
+
+    public struct RemoteBody
+    {
+        public global::AWIrohServices.RemoteError Source;
+    }
+
+    public struct InvalidNameBody
+    {
+        public global::AWIrohServices.ValidateNameError Source;
+    }
+
+    public struct InvalidGroupBody
+    {
+        public global::AWIrohServices.ValidateNameError Source;
+    }
+
+    public struct InvalidAttributesBody
+    {
+        public global::AWIrohServices.ValidateAttributesError Source;
+    }
+
+    public struct ApiSecretEnvBody
+    {
+        public global::AWIrohServices.ApiSecret.FromEnvError Source;
+    }
+
+    public struct ApiSecretParseBody
+    {
+        public string Source;
+    }
+
+    public struct SshKeyBody
+    {
+        public global::AWIrohServices.Caps.OpenSshKeyError Source;
+    }
+
+    public struct SshKeyFileBody
+    {
+        public string Source;
+    }
+
+    public Kind Tag;
+
+    public RemoteBody Remote;
+
+    public InvalidNameBody InvalidName;
+
+    public InvalidGroupBody InvalidGroup;
+
+    public InvalidAttributesBody InvalidAttributes;
+
 }
 
