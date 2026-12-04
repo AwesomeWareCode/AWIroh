@@ -180,4 +180,132 @@ public sealed unsafe partial class Caps : global::System.IDisposable, global::Sy
         return global::AWIrohServices.Caps.Caps.Take(ref __r);
     }
 
+    public override bool Equals(object? obj)
+    {
+        return obj is global::AWIrohServices.Caps.Caps other && Equals(other);
+    }
+
+    public static bool operator ==(global::AWIrohServices.Caps.Caps? left, global::AWIrohServices.Caps.Caps? right)
+    {
+        return left is null ? right is null : right is not null && left.Equals(right);
+    }
+
+    public static bool operator !=(global::AWIrohServices.Caps.Caps? left, global::AWIrohServices.Caps.Caps? right)
+    {
+        return !(left == right);
+    }
+
+    public override int GetHashCode()
+    {
+        return 0;
+    }
+}
+
+/// <summary>
+/// Error returned when a PEM string is not an unencrypted OpenSSH ed25519 private key.
+/// </summary>
+public sealed unsafe partial class OpenSshKeyError : global::System.IDisposable
+{
+    private nint handle;
+    private bool borrowed;
+
+    internal OpenSshKeyError(IrohSys.iroh_services_caps_OpenSshKeyError* handle)
+    {
+        this.handle = (nint)handle;
+    }
+
+    ~OpenSshKeyError()
+    {
+        Free();
+    }
+
+    public void Dispose()
+    {
+        Free();
+        global::System.GC.SuppressFinalize(this);
+    }
+
+    private void Free()
+    {
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h != 0 && !borrowed)
+            IrohSys.iroh_services_caps_OpenSshKeyError_free((IrohSys.iroh_services_caps_OpenSshKeyError*)h);
+    }
+
+    internal IrohSys.iroh_services_caps_OpenSshKeyError* Ptr
+    {
+        get
+        {
+            nint h = handle;
+            if (h == 0)
+                throw new global::System.ObjectDisposedException(nameof(OpenSshKeyError));
+            return (IrohSys.iroh_services_caps_OpenSshKeyError*)h;
+        }
+    }
+
+    internal IrohSys.iroh_services_caps_OpenSshKeyError* Release()
+    {
+        if (borrowed)
+            throw new global::System.InvalidOperationException("This OpenSshKeyError is only borrowed for the duration of a callback, and can't be moved into iroh.");
+        nint h = global::System.Threading.Interlocked.Exchange(ref handle, 0);
+        if (h == 0)
+            throw new global::System.ObjectDisposedException(nameof(OpenSshKeyError));
+        global::System.GC.SuppressFinalize(this);
+        return (IrohSys.iroh_services_caps_OpenSshKeyError*)h;
+    }
+
+    internal static global::AWIrohServices.Caps.OpenSshKeyError Take(ref IrohSys.iroh_services_caps_OpenSshKeyError* p)
+    {
+        var r = new global::AWIrohServices.Caps.OpenSshKeyError(p);
+        p = null;
+        return r;
+    }
+
+    internal static global::AWIrohServices.Caps.OpenSshKeyError Borrow(IrohSys.iroh_services_caps_OpenSshKeyError* p)
+    {
+        var r = new global::AWIrohServices.Caps.OpenSshKeyError(p);
+        r.borrowed = true;
+        global::System.GC.SuppressFinalize(r);
+        return r;
+    }
+
+    internal void Invalidate()
+    {
+        handle = 0;
+    }
+
+    /// <summary>
+    /// Creates a new <see cref="AWIrohServices.Caps.OpenSshKeyError"/> error.
+    /// </summary>
+    public static unsafe global::AWIrohServices.Caps.OpenSshKeyError New(string @reason)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_reason = __a.String(@reason);
+        var __r = IrohSys.iroh_services_caps_OpenSshKeyError_new(&__a_reason);
+        IrohSys.CheckPanic();
+        return global::AWIrohServices.Caps.OpenSshKeyError.Take(ref __r);
+    }
+
+    public static unsafe global::AWIrohServices.Caps.OpenSshKeyError From(global::AWIrohServices.Caps.OpenSshKeyError @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_services_caps_OpenSshKeyError_from_0(@value.Release());
+        IrohSys.CheckPanic();
+        return global::AWIrohServices.Caps.OpenSshKeyError.Take(ref __r);
+    }
+
+    public override unsafe string ToString()
+    {
+        using var __a = new IrohSys.Arena();
+        var __r = IrohSys.iroh_services_caps_OpenSshKeyError_to_string(Ptr);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.ToManagedString(__r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_String(&__r);
+        }
+    }
 }
