@@ -1963,5 +1963,115 @@ public unsafe partial struct RemoteError : global::AWIroh.IIrohError
         return null;
     }
 
+    public static unsafe global::AWIrohServices.RemoteError From(global::AWIrohServices.RemoteError @value)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_value = @value.ToSys(__a);
+        var __r = IrohSys.iroh_services_RemoteError_from_0(&__a_value);
+        IrohSys.CheckPanic();
+        try
+        {
+            return global::AWIrohServices.RemoteError.Take(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_iroh_services_RemoteError(&__r);
+        }
+    }
 }
 
+public static unsafe partial class EndpointBuilderExtensions
+{
+    extension(global::AWIroh.Endpoint.Builder)
+    {
+        /// <summary>
+        /// Creates a new <see cref="AWIroh.Endpoint.Builder"/> using the given <c>Preset</c>.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// See <c>presets</c> for more.
+        /// </para>
+        /// </remarks>
+        public static unsafe global::AWIroh.Endpoint.Builder New(global::AWIrohServices.IrohServicesPreset @preset)
+        {
+            using var __a = new IrohSys.Arena();
+            var __r = IrohSys.iroh_endpoint_Builder_new_IrohServicesPreset(@preset.Release());
+            IrohSys.CheckPanic();
+            return global::AWIroh.Endpoint.Builder.Take(ref __r);
+        }
+    }
+
+    extension(global::AWIroh.Endpoint.Builder self)
+    {
+        /// <summary>
+        /// Applies the given <c>Preset</c>.
+        /// </summary>
+        public unsafe global::AWIroh.Endpoint.Builder Preset(global::AWIrohServices.IrohServicesPreset @preset)
+        {
+            using var __a = new IrohSys.Arena();
+            var __r = IrohSys.iroh_endpoint_Builder_preset_IrohServicesPreset(self.Release(), @preset.Release());
+            IrohSys.CheckPanic();
+            return global::AWIroh.Endpoint.Builder.Take(ref __r);
+        }
+    }
+}
+
+public static unsafe partial class EndpointEndpointExtensions
+{
+    extension(global::AWIroh.Endpoint.Endpoint)
+    {
+        /// <summary>
+        /// Returns the builder for an <see cref="AWIroh.Endpoint.Endpoint"/>, with the given <c>Preset</c> configuration.
+        /// </summary>
+        public static unsafe global::AWIroh.Endpoint.Builder Builder(global::AWIrohServices.IrohServicesPreset @preset)
+        {
+            using var __a = new IrohSys.Arena();
+            var __r = IrohSys.iroh_endpoint_Endpoint_builder_IrohServicesPreset(@preset.Release());
+            IrohSys.CheckPanic();
+            return global::AWIroh.Endpoint.Builder.Take(ref __r);
+        }
+
+        /// <summary>
+        /// Constructs a default <see cref="AWIroh.Endpoint.Endpoint"/> using the provided <c>Preset</c> and binds it immediately.
+        /// </summary>
+        public static unsafe global::System.Threading.Tasks.Task<global::AWIroh.Endpoint.Endpoint> Bind(global::AWIrohServices.IrohServicesPreset @preset, global::System.Threading.CancellationToken cancellationToken = default)
+        {
+            using var __a = new IrohSys.Arena();
+            var __op = new IrohSys.Pending<global::AWIroh.Endpoint.Endpoint>(static __r =>
+            {
+                ref var __v = ref *(IrohSys.awiroh_Result_iroh_endpoint_Endpoint_ptr_iroh_endpoint_BindError*)__r;
+                return IrohSys.Take_awiroh_Result_iroh_endpoint_Endpoint_ptr_iroh_endpoint_BindError(ref __v);
+            }, cancellationToken);
+            __op.Start(IrohSys.iroh_endpoint_Endpoint_bind_IrohServicesPreset(@preset.Release(), &IrohSys.OnComplete, __op.UserData));
+            return __op.Task;
+        }
+    }
+}
+
+public static unsafe partial class ProtocolRouterBuilderExtensions
+{
+    extension(global::AWIroh.Protocol.RouterBuilder self)
+    {
+        /// <summary>
+        /// Configures the router to accept the <c>ProtocolHandler</c> when receiving a connection with this <c>alpn</c>.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// <c>handler</c> can either be a type that implements <c>ProtocolHandler</c> or a <c>Box&lt;dyn DynProtocolHandler&gt;</c>.
+        /// </para>
+        /// <para>
+        /// The protocols registered on the router are passed to <c>Endpoint.SetAlpns</c> in the order of the calls to <c>accept</c>. Ordering matters for protocol negotiation. When an incoming connection offers multiple ALPNs, the first matching ALPN will be chosen. This means that your preferred protocol should be registered first on the router builder.
+        /// </para>
+        /// </remarks>
+        public unsafe global::AWIroh.Protocol.RouterBuilder Accept(global::System.ReadOnlySpan<byte> @alpn, global::AWIrohServices.ClientHost @handler)
+        {
+            using var __a = new IrohSys.Arena();
+            fixed (byte* __a_alpn = @alpn)
+            {
+                var __r = IrohSys.iroh_protocol_RouterBuilder_accept_ClientHost(self.Release(), __a_alpn, (nuint)@alpn.Length, @handler.Release());
+                IrohSys.CheckPanic();
+                return global::AWIroh.Protocol.RouterBuilder.Take(ref __r);
+            }
+        }
+    }
+}
