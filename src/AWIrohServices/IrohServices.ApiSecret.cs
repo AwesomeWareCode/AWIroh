@@ -157,4 +157,96 @@ public sealed unsafe partial class ApiSecret : global::System.IDisposable
         }
     }
 
+    public static unsafe global::AWIrohServices.ApiSecret.ApiSecret Parse(string @s)
+    {
+        using var __a = new IrohSys.Arena();
+        var __a_s = __a.String(@s);
+        var __r = IrohSys.iroh_services_api_secret_ApiSecret_from_str(&__a_s);
+        IrohSys.CheckPanic();
+        try
+        {
+            return IrohSys.Take_awiroh_Result_iroh_services_api_secret_ApiSecret_ptr_awiroh_String(ref __r);
+        }
+        finally
+        {
+            IrohSys.awiroh_drop_awiroh_Result_iroh_services_api_secret_ApiSecret_ptr_awiroh_String(&__r);
+        }
+    }
+}
+
+/// <summary>
+/// Error returned by <c>ApiSecret.FromEnvVar</c>.
+/// </summary>
+public unsafe partial struct FromEnvError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        /// <summary>
+        /// The environment variable is not set, or set to the empty string.
+        /// </summary>
+        NotSet = IrohSys.iroh_services_api_secret_FromEnvError_Tag.NotSet,
+        /// <summary>
+        /// The environment variable is set but does not hold an api secret.
+        /// </summary>
+        Invalid = IrohSys.iroh_services_api_secret_FromEnvError_Tag.Invalid,
+    }
+
+    public struct InvalidBody
+    {
+        public string Source;
+    }
+
+    public Kind Tag;
+
+    /// <summary>
+    /// The environment variable is set but does not hold an api secret.
+    /// </summary>
+    public InvalidBody Invalid;
+
+    internal static global::AWIrohServices.ApiSecret.FromEnvError Take(ref IrohSys.iroh_services_api_secret_FromEnvError s)
+    {
+        var r = new global::AWIrohServices.ApiSecret.FromEnvError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_services_api_secret_FromEnvError_Tag.Invalid:
+                r.Invalid.Source = IrohSys.ToManagedString(s.u.Invalid.source);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_services_api_secret_FromEnvError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_services_api_secret_FromEnvError { tag = (IrohSys.iroh_services_api_secret_FromEnvError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.Invalid:
+                s.u.Invalid.source = a.String(Invalid.Source);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.NotSet:
+                return $"environment variable is not set";
+            case Kind.Invalid:
+                return $"environment variable does not hold a valid api secret";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.Invalid:
+                return new global::AWIroh.IrohException(Invalid.Source);
+        }
+        return null;
+    }
 }
