@@ -1787,5 +1787,181 @@ public unsafe partial struct ValidateNameError : global::AWIroh.IIrohError
         }
     }
 
+    public readonly global::System.Exception? ToInnerException()
+    {
+        return null;
+    }
+}
+
+/// <summary>
+/// Error returned when an attributes map fails validation.
+/// </summary>
+public unsafe partial struct ValidateAttributesError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        TooManyEntries = IrohSys.iroh_services_ValidateAttributesError_Tag.TooManyEntries,
+        InvalidKey = IrohSys.iroh_services_ValidateAttributesError_Tag.InvalidKey,
+        ValueTooLong = IrohSys.iroh_services_ValidateAttributesError_Tag.ValueTooLong,
+    }
+
+    public unsafe struct InvalidKeyBody
+    {
+        internal IrohSys.iroh_services_ValidateAttributesError_InvalidKey_Body inner;
+
+        internal InvalidKeyBody(IrohSys.iroh_services_ValidateAttributesError_InvalidKey_Body inner)
+        {
+            this.inner = inner;
+        }
+
+        public global::AWIrohServices.ValidateNameError Source
+        {
+            readonly get { return new global::AWIrohServices.ValidateNameError(inner.source); }
+            set { inner.source = value.inner; }
+        }
+    }
+
+    internal IrohSys.iroh_services_ValidateAttributesError inner;
+
+    internal ValidateAttributesError(IrohSys.iroh_services_ValidateAttributesError inner)
+    {
+        this.inner = inner;
+    }
+
+    public Kind Tag
+    {
+        readonly get { return (Kind)inner.tag; }
+        set { inner.tag = (IrohSys.iroh_services_ValidateAttributesError_Tag)value; }
+    }
+
+    public InvalidKeyBody InvalidKey
+    {
+        readonly get { return new InvalidKeyBody(inner.u.InvalidKey); }
+        set { inner.u.InvalidKey = value.inner; }
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.TooManyEntries:
+                return $"Too many attributes (must be no more than 128).";
+            case Kind.InvalidKey:
+                return $"Invalid attribute key";
+            case Kind.ValueTooLong:
+                return $"Attribute value too long (must be no more than 128 bytes).";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        switch (Tag)
+        {
+            case Kind.InvalidKey:
+                return global::AWIroh.IrohException.From(InvalidKey.Source);
+        }
+        return null;
+    }
+}
+
+/// <summary>
+/// An error returned by the remote iroh-services endpoint.
+/// </summary>
+public unsafe partial struct RemoteError : global::AWIroh.IIrohError
+{
+    public enum Kind : uint
+    {
+        MissingCapability = IrohSys.iroh_services_RemoteError_Tag.MissingCapability,
+        AuthError = IrohSys.iroh_services_RemoteError_Tag.AuthError,
+        InternalServerError = IrohSys.iroh_services_RemoteError_Tag.InternalServerError,
+        InvalidInput = IrohSys.iroh_services_RemoteError_Tag.InvalidInput,
+        RateLimited = IrohSys.iroh_services_RemoteError_Tag.RateLimited,
+    }
+
+    public struct MissingCapabilityBody
+    {
+        public global::AWIrohServices.Caps.Caps Item1;
+    }
+
+    public struct AuthErrorBody
+    {
+        public string Item1;
+    }
+
+    public struct InvalidInputBody
+    {
+        public string Item1;
+    }
+
+    public Kind Tag;
+
+    public MissingCapabilityBody MissingCapability;
+
+    public AuthErrorBody AuthError;
+
+    public InvalidInputBody InvalidInput;
+
+    internal static global::AWIrohServices.RemoteError Take(ref IrohSys.iroh_services_RemoteError s)
+    {
+        var r = new global::AWIrohServices.RemoteError { Tag = (Kind)s.tag };
+        switch (s.tag)
+        {
+            case IrohSys.iroh_services_RemoteError_Tag.MissingCapability:
+                r.MissingCapability.Item1 = global::AWIrohServices.Caps.Caps.Take(ref s.u.MissingCapability._0);
+                break;
+            case IrohSys.iroh_services_RemoteError_Tag.AuthError:
+                r.AuthError.Item1 = IrohSys.ToManagedString(s.u.AuthError._0);
+                break;
+            case IrohSys.iroh_services_RemoteError_Tag.InvalidInput:
+                r.InvalidInput.Item1 = IrohSys.ToManagedString(s.u.InvalidInput._0);
+                break;
+        }
+        return r;
+    }
+
+    internal readonly IrohSys.iroh_services_RemoteError ToSys(IrohSys.Arena a)
+    {
+        var s = new IrohSys.iroh_services_RemoteError { tag = (IrohSys.iroh_services_RemoteError_Tag)Tag };
+        switch (Tag)
+        {
+            case Kind.MissingCapability:
+                s.u.MissingCapability._0 = a.Keep(MissingCapability.Item1).Ptr;
+                break;
+            case Kind.AuthError:
+                s.u.AuthError._0 = a.String(AuthError.Item1);
+                break;
+            case Kind.InvalidInput:
+                s.u.InvalidInput._0 = a.String(InvalidInput.Item1);
+                break;
+        }
+        return s;
+    }
+
+    public override readonly string ToString()
+    {
+        switch (Tag)
+        {
+            case Kind.MissingCapability:
+                return $"Missing capability: ";
+            case Kind.AuthError:
+                return $"Unauthorized: {AuthError.Item1}";
+            case Kind.InternalServerError:
+                return $"Internal server error";
+            case Kind.InvalidInput:
+                return $"Invalid input: {InvalidInput.Item1}";
+            case Kind.RateLimited:
+                return $"Rate limit exceeded";
+            default:
+                return Tag.ToString();
+        }
+    }
+
+    public readonly global::System.Exception? ToInnerException()
+    {
+        return null;
+    }
+
 }
 
