@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AWIroh/AWIroh.csproj" />
+    <Project Path="src/AWIrohServices/AWIrohServices.csproj" />
+  </Folder>
+  <Folder Name="/examples/">
+    <Project Path="examples/Receiver/Receiver.csproj" />
+    <Project Path="examples/Sender/Sender.csproj" />
+  </Folder>
+</Solution>
